@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroSim – kostenloser EEG-Simulator für Ausbildung und Praxis</title>
+<meta name="description" content="NeuroSim ist ein kostenloser EEG-Simulator für Windows: Filter, Impedanzen, Verschaltungen und Artefakte an simulierten EEG-Kurven verstehen. 23 geführte Lektionen für MTF-Schulen, EEG-Assistenz, Studium und Neurologie.">
+<meta name="keywords" content="EEG Simulator, EEG lernen, EEG Filter, Impedanz EEG, EEG Montage, Verschaltung, LowCut, HiCut, Zeitkonstante, 50-Hz-Filter, EEG Artefakte, MTF, MTA-F, Funktionsdiagnostik, Neurophysiologie, Neurologie, Ausbildung">
+<meta name="author" content="F. Soetbeer">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1B2838">
+<link rel="canonical" href="https://soetbaer.github.io/EEGSimulator/">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="NeuroSim">
+<meta property="og:title" content="NeuroSim – kostenloser EEG-Simulator">
+<meta property="og:description" content="Filter, Impedanzen, Verschaltungen und Artefakte an simulierten EEG-Kurven verstehen. 23 geführte Lektionen, kostenlos für Windows.">
+<meta property="og:url" content="https://soetbaer.github.io/EEGSimulator/">
+<meta property="og:image" content="https://soetbaer.github.io/EEGSimulator/willkommen.png">
+<meta property="og:image:width" content="1500">
+<meta property="og:image:height" content="894">
+<meta property="og:image:alt" content="Startseite von NeuroSim mit simulierten EEG-Kurven">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NeuroSim – kostenloser EEG-Simulator">
+<meta name="twitter:description" content="Filter, Impedanzen, Verschaltungen und Artefakte an simulierten EEG-Kurven verstehen.">
+<meta name="twitter:image" content="https://soetbaer.github.io/EEGSimulator/willkommen.png">
+
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "NeuroSim",
+  "alternateName": "NeuroSim EEG-Simulator",
+  "description": "Interaktive Schulungsanwendung, die an simulierten EEG-Kurven zeigt, wie Verstärker, Verschaltungen, Filter und Impedanzen das EEG beeinflussen.",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Windows 10, Windows 11 (64 Bit)",
+  "inLanguage": "de",
+  "isAccessibleForFree": true,
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "url": "https://soetbaer.github.io/EEGSimulator/",
+  "downloadUrl": "https://github.com/soetbaer/EEGSimulator/releases/latest/download/NeuroSim.exe",
+  "screenshot": "https://soetbaer.github.io/EEGSimulator/willkommen.png",
+  "image": "https://soetbaer.github.io/EEGSimulator/apple-touch-icon.png",
+  "author": { "@type": "Person", "name": "F. Soetbeer" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "audience": { "@type": "Audience", "audienceType": "MTF-Auszubildende, EEG-Assistenz, Studierende, Neurologie" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Was kostet NeuroSim?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Nichts. NeuroSim ist kostenlos und freie Software unter der GPL-3.0. Wer möchte, kann die Entwicklung freiwillig über Ko-fi unterstützen." } },
+    { "@type": "Question", "name": "Muss NeuroSim installiert werden?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Nein. NeuroSim ist eine einzelne EXE-Datei, die ohne Installation und ohne .NET auf Windows 10 und 11 (64 Bit) läuft." } },
+    { "@type": "Question", "name": "Warum warnt Windows beim Download oder Start?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Die EXE ist nicht mit einem kostenpflichtigen Zertifikat signiert und wird noch selten heruntergeladen. In Edge über „…“, „Beibehalten“, „Weitere anzeigen“ und „Trotzdem behalten“ speichern, beim Start über „Weitere Informationen“ und „Trotzdem ausführen“ öffnen." } },
+    { "@type": "Question", "name": "Ist NeuroSim ein Medizinprodukt?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Nein. NeuroSim dient ausschließlich der Aus-, Fort- und Weiterbildung. Alle Kurven sind simuliert. Es ist nicht für Diagnose, Befundung, Therapie oder Überwachung bestimmt." } },
+    { "@type": "Question", "name": "Sendet NeuroSim Daten?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Nein, keine Nutzungsdaten. Nur wenn Sie die Update-Suche ausdrücklich einschalten, fragt NeuroSim höchstens einmal am Tag bei GitHub nach einer neuen Version." } }
+  ]
+}
+</script>
+
+<style>
+:root {
+  --head: #1B2838;
+  --head-2: #24405C;
+  --head-muted: #9FB3C8;
+  --bg: #EEF2F6;
+  --card: #FFFFFF;
+  --border: #D9E1EA;
+  --text: #1F2D3D;
+  --muted: #566475;
+  --accent: #1A6FC0;
+  --accent-dark: #155E9F;
+  --accent-light: #E3F0FC;
+  --teal: #0B8080;
+  --wave-a: #2EE6D6;
+  --wave-b: #4AA8FF;
+  --tip-bg: #FFF7E0;
+  --tip-accent: #E8A317;
+  --kofi: #C2410C;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(20,35,58,.06), 0 6px 24px rgba(20,35,58,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F1823;
+    --card: #17222F;
+    --border: #2A3A4D;
+    --text: #E4EBF2;
+    --muted: #A5B3C2;
+    --accent: #4AA8FF;
+    --accent-dark: #7CC0FF;
+    --accent-light: #1A2D44;
+    --teal: #2EC4B6;
+    --tip-bg: #2B2414;
+    --tip-accent: #E8A317;
+    --kofi: #FB923C;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 24px rgba(0,0,0,.35);
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); }
+a:hover { color: var(--accent-dark); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 16px; background: #fff; color: #000; padding: 8px 12px; z-index: 10; }
+
+/* Kopf */
+.hero {
+  color: #fff;
+  background:
+    radial-gradient(1200px 400px at 85% -10%, rgba(74,168,255,.25), transparent 60%),
+    linear-gradient(160deg, var(--head-2), var(--head));
+  padding: 20px 0 72px;
+  overflow: hidden;
+}
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 20px; }
+.brand img { width: 36px; height: 36px; }
+.nav ul { list-style: none; display: flex; gap: 22px; margin: 0; padding: 0; font-size: 15px; }
+.nav a.l { color: var(--head-muted); text-decoration: none; }
+.nav a.l:hover { color: #fff; }
+.hero-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; margin-top: 56px; }
+.eyebrow { display: inline-block; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--wave-a); background: rgba(46,230,214,.1); border: 1px solid rgba(46,230,214,.3); padding: 3px 12px; border-radius: 999px; }
+h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.1; margin: 16px 0 16px; letter-spacing: -.01em; }
+h1 span { background: linear-gradient(90deg, var(--wave-a), var(--wave-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { font-size: 19px; color: #D2DEEA; margin: 0 0 28px; max-width: 34em; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 13px 22px; border-radius: 10px; font-weight: 600; font-size: 16px;
+  text-decoration: none; border: 1px solid transparent; transition: transform .1s, background .15s;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: #1A6FC0; color: #fff; }
+.btn-primary:hover { background: #155E9F; color: #fff; }
+.btn-ghost { color: #fff; border-color: rgba(255,255,255,.35); }
+.btn-ghost:hover { background: rgba(255,255,255,.08); color: #fff; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.meta { margin-top: 14px; font-size: 14px; color: var(--head-muted); }
+.shot-hero { border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.12); }
+
+/* Abschnitte */
+section { padding: 72px 0; }
+h2 { font-size: clamp(26px, 3.4vw, 34px); line-height: 1.2; margin: 0 0 12px; letter-spacing: -.01em; }
+.sub { color: var(--muted); margin: 0 0 36px; max-width: 46em; font-size: 18px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+.audience { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.audience li { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 7px 16px; font-size: 15px; font-weight: 500; }
+
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.feature { padding: 22px; }
+.feature h3 { margin: 10px 0 6px; font-size: 18px; }
+.feature p { margin: 0; color: var(--muted); font-size: 15.5px; }
+.ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-light); color: var(--accent); }
+.ico svg { width: 22px; height: 22px; }
+
+.chapters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: ch; }
+.chapter { padding: 18px; }
+.chapter::before { counter-increment: ch; content: "Kapitel " counter(ch); font-size: 13px; font-weight: 600; color: var(--teal); text-transform: uppercase; letter-spacing: .04em; }
+.chapter h3 { margin: 4px 0 8px; font-size: 17px; }
+.chapter ul { margin: 0; padding-left: 18px; font-size: 14.5px; color: var(--muted); }
+.principle { margin-top: 22px; padding: 16px 20px; background: var(--tip-bg); border-left: 4px solid var(--tip-accent); border-radius: 8px; }
+
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.gallery figure { margin: 0; overflow: hidden; }
+.gallery a { display: block; }
+.gallery img { aspect-ratio: 1500 / 894; object-fit: cover; width: 100%; transition: transform .25s; }
+.gallery a:hover img { transform: scale(1.02); }
+.gallery figcaption { padding: 12px 16px 14px; font-size: 15px; }
+.gallery figcaption b { display: block; }
+.gallery figcaption span { color: var(--muted); font-size: 14px; }
+
+/* Download */
+.dl { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+.dl-main { padding: 28px; }
+.dl-main h3 { margin: 0 0 6px; font-size: 22px; }
+.dl-main ul { padding-left: 20px; color: var(--muted); margin: 14px 0 22px; }
+.steps { padding: 28px; }
+.steps h3 { margin: 0 0 4px; font-size: 20px; }
+.steps ol { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { position: relative; padding: 0 0 16px 44px; }
+.steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--card); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.k { display: inline-block; padding: 0 7px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--bg); font-weight: 600; font-size: .92em; white-space: nowrap; }
+.note { font-size: 14.5px; color: var(--muted); }
+code { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: .9em; background: var(--accent-light); padding: 1px 6px; border-radius: 5px; }
+
+/* FAQ */
+.faq { display: grid; gap: 12px; max-width: 860px; }
+.faq details { padding: 16px 20px; }
+.faq summary { cursor: pointer; font-weight: 600; font-size: 17px; }
+.faq details p { margin: 10px 0 0; color: var(--muted); }
+
+/* Ko-fi */
+.support { padding: 36px; display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center; }
+.support p { margin: 8px 0 0; color: var(--muted); max-width: 40em; }
+.btn-kofi { background: var(--kofi); color: #fff; }
+.btn-kofi:hover { filter: brightness(1.08); color: #fff; }
+@media (prefers-color-scheme: dark) { .btn-kofi { color: #1B1308; } .btn-kofi:hover { color: #1B1308; } }
+
+footer { background: var(--head); color: var(--head-muted); padding: 40px 0; font-size: 14.5px; }
+footer a { color: #D2DEEA; }
+footer .cols { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; }
+footer p { margin: 0 0 8px; max-width: 46em; }
+
+@media (max-width: 960px) {
+  .hero-grid, .dl { grid-template-columns: 1fr; }
+  .features, .gallery { grid-template-columns: 1fr 1fr; }
+  .chapters { grid-template-columns: 1fr 1fr; }
+  .support { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 16px; }
+  .nav ul { display: none; }
+  .hero { padding-bottom: 52px; }
+  .hero-grid { margin-top: 32px; gap: 32px; }
+  section { padding: 52px 0; }
+  .features, .gallery, .chapters { grid-template-columns: 1fr; }
+  .dl-main, .steps, .support { padding: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a class="brand" href="./"><img src="logo.svg" alt="" width="36" height="36">NeuroSim</a>
+      <ul>
+        <li><a class="l" href="#funktionen">Funktionen</a></li>
+        <li><a class="l" href="#lektionen">Lektionen</a></li>
+        <li><a class="l" href="#bilder">Bilder</a></li>
+        <li><a class="l" href="#download">Download</a></li>
+        <li><a class="l" href="#fragen">Fragen</a></li>
+      </ul>
+    </nav>
+
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Kostenlos · Windows 10 und 11</span>
+        <h1>Der EEG-Simulator: <span>Filter, Impedanzen und Artefakte verstehen.</span></h1>
+        <p class="lead">NeuroSim zeigt an simulierten EEG-Kurven, wie Verstärker, Verschaltungen und Filter arbeiten. Erst sehen, dann verstehen: Regler bewegen und sofort beobachten, was mit dem EEG passiert.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://github.com/soetbaer/EEGSimulator/releases/latest/download/NeuroSim.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            NeuroSim herunterladen
+          </a>
+          <a class="btn btn-ghost" href="#download">Hinweise zum Download</a>
+        </div>
+        <p class="meta"><span id="version">Neueste Version</span> · ca. 70 MB · keine Installation nötig · GPL-3.0</p>
+      </div>
+      <img class="shot-hero" src="willkommen.png" width="1500" height="894" alt="Startseite von NeuroSim: links eine Einführung, rechts simulierte EEG-Kurven mit Frequenz-Ansicht" fetchpriority="high">
+    </div>
+  </div>
+</header>
+
+<main id="inhalt">
+
+<section>
+  <div class="wrap">
+    <h2>Für wen ist NeuroSim?</h2>
+    <p class="sub">Für alle, die EEG-Ableitungen verstehen, beurteilen oder anderen erklären. Ohne Formeln im Vordergrund, mit Bildern, Vergleichen und sofortigem Ausprobieren.</p>
+    <ul class="audience">
+      <li>MTF-Schulen (früher MTA-F)</li>
+      <li>EEG-Assistenz und MFA</li>
+      <li>Studierende der Medizin</li>
+      <li>Ärztinnen und Ärzte in der Neurologie</li>
+      <li>Praxisanleitung und Lehrende</li>
+    </ul>
+  </div>
+</section>
+
+<section id="funktionen" style="padding-top:0">
+  <div class="wrap">
+    <h2>Was NeuroSim kann</h2>
+    <p class="sub">Die ganze Aufnahmekette vom Kopf bis zur Kurve, jede Einstellung mit sofort sichtbarer Wirkung.</p>
+    <div class="features">
+      <div class="card feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M12 10v4M17 10v4"/></svg></div>
+        <h3>Verstärker (Headbox)</h3>
+        <p>Differenzverstärker und Gleichtaktunterdrückung, die beiden Eingänge eines Kanals einzeln sichtbar.</p>
+      </div>
+      <div class="card feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="9" r="1.2" fill="currentColor"/><circle cx="16" cy="9" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8" cy="15" r="1.2" fill="currentColor"/><circle cx="16" cy="15" r="1.2" fill="currentColor"/></svg></div>
+        <h3>Verschaltungen</h3>
+        <p>Längsreihe, Querreihe, Ohrreferenz, Vertexreferenz (Cz), Durchschnittsreferenz (AV) und Quellenableitung, mit Kopfschema.</p>
+      </div>
+      <div class="card feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/></svg></div>
+        <h3>Filter</h3>
+        <p>LowCut (FU) mit Zeitkonstante, HiCut (FO), 50-Hz-Filter und EKG-Filter. Was gedämpft wird, ist farbig markiert.</p>
+      </div>
+      <div class="card feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <h3>Impedanzen</h3>
+        <p>Netzbrumm, unruhige Grundlinie, Elektroden-Pops und Gelbrücke. Per Klick auf die Elektrode im Kopfschema.</p>
+      </div>
+      <div class="card feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        <h3>Frequenz-Ansicht</h3>
+        <p>Zeigt für jeden Kanal, wie viel Delta, Theta, Alpha und Beta im Signal steckt, vor und nach dem Filter.</p>
+      </div>
+      <div class="card feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 3v18l14-9z"/></svg></div>
+        <h3>Schreiblinie wie am Gerät</h3>
+        <p>Abspielen, blättern, Amplitude (µV/mm) ändern. Die Seite bleibt stehen, die Linie schreibt die nächste darüber.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="lektionen" style="padding-top:0">
+  <div class="wrap">
+    <h2>23 geführte Lektionen in fünf Kapiteln</h2>
+    <p class="sub">Links lesen, rechts ausprobieren. Jede Lektion stellt die passende Ausgangslage ein, mit „Merke“, „Achtung“ und einer konkreten Aufgabe. Danach steht der freie Simulator mit allen Reglern offen.</p>
+    <div class="chapters">
+      <div class="card chapter"><h3>Grundlagen</h3><ul><li>Was zeigt ein EEG?</li><li>Frequenzbänder</li></ul></div>
+      <div class="card chapter"><h3>Verstärker und Impedanz</h3><ul><li>Headbox</li><li>Differenzverstärker</li><li>Folgen schlechter Impedanz</li></ul></div>
+      <div class="card chapter"><h3>Verschaltungen</h3><ul><li>Längs- und Querreihe</li><li>Ohr-, Vertex- und Durchschnittsreferenz</li><li>Quellenableitung</li></ul></div>
+      <div class="card chapter"><h3>Filter</h3><ul><li>LowCut und HiCut</li><li>Wenn Filter täuschen</li><li>50-Hz- und EKG-Filter</li></ul></div>
+      <div class="card chapter"><h3>Darstellung und Praxis</h3><ul><li>Amplitude (µV/mm)</li><li>Alles zusammen</li></ul></div>
+    </div>
+    <p class="principle"><b>Merke:</b> So wenig filtern wie möglich, so viel wie nötig. NeuroSim zeigt, warum.</p>
+  </div>
+</section>
+
+<section id="bilder" style="padding-top:0">
+  <div class="wrap">
+    <h2>So sieht NeuroSim aus</h2>
+    <p class="sub">Ein Klick auf ein Bild öffnet es in voller Größe.</p>
+    <div class="gallery">
+      <figure class="card"><a href="differenzverstaerker.png"><img src="differenzverstaerker.png" width="1500" height="894" loading="lazy" alt="Lektion Differenzverstärker: beide Eingänge eines Kanals und ihre Differenz"></a><figcaption><b>Differenzverstärker</b><span>Was an beiden Eingängen gleich ist, fällt heraus.</span></figcaption></figure>
+      <figure class="card"><a href="impedanz-folgen.png"><img src="impedanz-folgen.png" width="1500" height="894" loading="lazy" alt="Lektion zu den Folgen schlechter Impedanz an einer Elektrode"></a><figcaption><b>Schlechte Impedanz</b><span>Pops und Unruhe an nur einer Elektrode erkennen.</span></figcaption></figure>
+      <figure class="card"><a href="laengsreihe.png"><img src="laengsreihe.png" width="1500" height="894" loading="lazy" alt="Längsreihe mit Kopfschema und markierten Elektroden"></a><figcaption><b>Längsreihe</b><span>Nachbar gegen Nachbar, Phasenumkehr zeigt den Ort.</span></figcaption></figure>
+      <figure class="card"><a href="durchschnittsreferenz.png"><img src="durchschnittsreferenz.png" width="1500" height="894" loading="lazy" alt="Durchschnittsreferenz mit verschobenem Bezug durch Blinzeln"></a><figcaption><b>Durchschnittsreferenz</b><span>Wie große Potentiale den Bezug verschieben.</span></figcaption></figure>
+      <figure class="card"><a href="lowcut.png"><img src="lowcut.png" width="1500" height="894" loading="lazy" alt="LowCut-Lektion: gefilterte Kurve im Vergleich zum grauen Original"></a><figcaption><b>LowCut</b><span>Langsame Wellen zurückhalten, ohne den Befund zu verlieren.</span></figcaption></figure>
+      <figure class="card"><a href="hicut.png"><img src="hicut.png" width="1500" height="894" loading="lazy" alt="HiCut-Lektion: Muskelartefakte werden gedämpft"></a><figcaption><b>HiCut</b><span>Wenn EMG plötzlich wie Beta aussieht.</span></figcaption></figure>
+      <figure class="card"><a href="ekg-filter.png"><img src="ekg-filter.png" width="1500" height="894" loading="lazy" alt="EKG-Filter: Schablone wird gemittelt und abgezogen"></a><figcaption><b>EKG-Filter</b><span>Schablone mitteln und abziehen.</span></figcaption></figure>
+      <figure class="card"><a href="frequenzbaender.png"><img src="frequenzbaender.png" width="1500" height="894" loading="lazy" alt="Frequenzbänder Delta, Theta, Alpha und Beta in der Frequenz-Ansicht"></a><figcaption><b>Frequenzbänder</b><span>Delta, Theta, Alpha, Beta sehen und zählen.</span></figcaption></figure>
+      <figure class="card"><a href="freier-simulator.png"><img src="freier-simulator.png" width="1500" height="894" loading="lazy" alt="Freier Simulator mit allen Reglern"></a><figcaption><b>Freier Simulator</b><span>Alle Regler und Signal-Bausteine frei wählbar.</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="download" style="padding-top:0">
+  <div class="wrap">
+    <h2>Download</h2>
+    <p class="sub">Eine einzelne Datei, die ohne Installation und ohne .NET läuft. Ideal auch für Schulungsrechner.</p>
+    <div class="dl">
+      <div class="card dl-main">
+        <h3>NeuroSim für Windows</h3>
+        <p class="note" id="version-detail">Die neueste Version direkt von GitHub.</p>
+        <ul>
+          <li>Windows 10 und 11, 64 Bit</li>
+          <li>Keine Installation, keine Administratorrechte nötig</li>
+          <li>Keine Nutzungsdaten, kein Konto, keine Werbung</li>
+          <li>Updates auf Wunsch direkt aus der Anwendung</li>
+        </ul>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://github.com/soetbaer/EEGSimulator/releases/latest/download/NeuroSim.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            NeuroSim.exe herunterladen
+          </a>
+        </div>
+        <p class="note" style="margin-top:16px">Alle Versionen, Versionshinweise und die SHA-256-Prüfsumme stehen unter <a href="https://github.com/soetbaer/EEGSimulator/releases">Releases auf GitHub</a>.</p>
+      </div>
+
+      <div class="card steps">
+        <h3>Warnung beim Download? So geht es weiter</h3>
+        <p class="note">Die EXE ist nicht mit einem kostenpflichtigen Zertifikat signiert und wird noch selten heruntergeladen. Deshalb warnen Edge und Windows. Das ist bei kleinen, freien Programmen üblich.</p>
+        <ol>
+          <li>Edge meldet „NeuroSim.exe wird nicht häufig heruntergeladen“: In der Download-Liste auf <span class="k">…</span> klicken und <span class="k">Beibehalten</span> wählen.</li>
+          <li>Im nächsten Fenster auf <span class="k">Weitere anzeigen</span> und dann <span class="k">Trotzdem behalten</span> klicken.</li>
+          <li>Beim ersten Start zeigt Windows eventuell „Der Computer wurde durch Windows geschützt“: <span class="k">Weitere Informationen</span> und dann <span class="k">Trotzdem ausführen</span>.</li>
+        </ol>
+        <p class="note" style="margin:0">Danach startet NeuroSim ohne weitere Nachfragen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fragen" style="padding-top:0">
+  <div class="wrap">
+    <h2>Häufige Fragen</h2>
+    <p class="sub">Was Schulen, Praxisanleitungen und IT-Abteilungen oft wissen möchten.</p>
+    <div class="faq">
+      <details class="card"><summary>Was kostet NeuroSim?</summary><p>Nichts. NeuroSim ist kostenlos und freie Software unter der GNU GPL 3.0. Sie dürfen es in Schule, Klinik und Praxis nutzen und an Kursteilnehmende weitergeben.</p></details>
+      <details class="card"><summary>Ist NeuroSim ein Medizinprodukt?</summary><p>Nein. NeuroSim dient ausschließlich der Aus-, Fort- und Weiterbildung. Alle Kurven sind simuliert und didaktisch vereinfacht. Es ist nicht für Diagnose, Befundung, Therapie oder Überwachung bestimmt und ersetzt keine Geräte-Einweisung.</p></details>
+      <details class="card"><summary>Sendet NeuroSim Daten?</summary><p>Nein, keine Nutzungsdaten. Nur wenn Sie die Update-Suche ausdrücklich einschalten (Standard: aus), fragt NeuroSim höchstens einmal am Tag bei GitHub nach einer neuen Version. GitHub sieht dabei technisch bedingt die IP-Adresse.</p></details>
+      <details class="card"><summary>Kann die IT die Update-Funktion abschalten?</summary><p>Ja. Entweder mit einer leeren Datei <code>NeuroSim.noupdate</code> im Ordner der EXE oder mit dem Registry-Wert <code>DisableUpdate</code> = <code>1</code> unter <code>HKEY_LOCAL_MACHINE\Software\Policies\NeuroSim</code>.</p></details>
+      <details class="card"><summary>Läuft NeuroSim auf dem Mac oder unter Linux?</summary><p>Nein, NeuroSim ist eine Windows-Anwendung (Windows 10 und 11, 64 Bit).</p></details>
+      <details class="card"><summary>Woher stammen die fachlichen Inhalte?</summary><p>Das didaktische Konzept und die Quellen stehen im <a href="https://github.com/soetbaer/EEGSimulator/blob/main/KONZEPT.md">Konzept auf GitHub</a> und im Info-Dialog der Anwendung (<span class="k">F1</span>).</p></details>
+      <details class="card"><summary>Ich habe einen Fehler gefunden oder eine Idee.</summary><p>Gerne! Rückmeldungen, Fehlerberichte und Ideen bitte unter <a href="https://github.com/soetbaer/EEGSimulator/issues">Issues auf GitHub</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="card support">
+      <div>
+        <h2>NeuroSim unterstützen</h2>
+        <p>NeuroSim ist kostenlos und bleibt es auch. Es entsteht in meiner Freizeit. Wenn es Ihnen in Ausbildung oder Arbeitsalltag hilft, freue ich mich über einen Kaffee auf Ko-fi. Das ist völlig freiwillig. Genauso hilft es, NeuroSim an Kolleginnen, Kollegen und Schulen weiterzuempfehlen.</p>
+      </div>
+      <a class="btn btn-kofi" href="https://ko-fi.com/soetbaer" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>
+        Auf Ko-fi unterstützen
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <p><b style="color:#fff">NeuroSim</b> · Copyright © 2026 F. Soetbeer · freie Software unter der <a href="https://github.com/soetbaer/EEGSimulator/blob/main/LICENSE">GPL-3.0-or-later</a></p>
+      <p>NeuroSim dient ausschließlich der Aus-, Fort- und Weiterbildung. Die Kurven sind simuliert. NeuroSim ist kein Medizinprodukt. Die Inhalte wurden nach bestem Wissen zusammengestellt, jedoch ohne Gewähr.</p>
+      <p>Diese Seite verwendet keine Cookies, kein Tracking und keine externen Schriften. Sie wird von GitHub Pages bereitgestellt.</p>
+    </div>
+    <div>
+      <p><a href="https://github.com/soetbaer/EEGSimulator">Quellcode auf GitHub</a></p>
+      <p><a href="https://github.com/soetbaer/EEGSimulator/releases">Alle Versionen</a></p>
+      <p><a href="https://github.com/soetbaer/EEGSimulator/issues">Fehler melden</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Zeigt die Nummer der neuesten Version. Fällt still auf den Standardtext zurück,
+// der Download-Link funktioniert immer (er zeigt auf /releases/latest/).
+(function () {
+  try {
+    fetch("https://api.github.com/repos/soetbaer/EEGSimulator/releases/latest", { headers: { "Accept": "application/vnd.github+json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rel) {
+        if (!rel || !rel.tag_name) return;
+        var v = String(rel.tag_name).replace(/[^0-9A-Za-z.\-]/g, "");
+        document.getElementById("version").textContent = "Version " + v;
+        var d = rel.published_at ? new Date(rel.published_at) : null;
+        var when = d && !isNaN(d) ? " vom " + d.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : "";
+        document.getElementById("version-detail").textContent = "Neueste Version: " + v + when + ".";
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

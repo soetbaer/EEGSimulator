@@ -17,6 +17,8 @@ Sie zeigt an simulierten EEG-Kurven, wie die Aufnahmekette arbeitet und wie sich
 
 Das didaktische Konzept und die Quellen stehen in [KONZEPT.md](KONZEPT.md).
 
+**Projektseite:** [soetbaer.github.io/EEGSimulator](https://soetbaer.github.io/EEGSimulator/)
+
 ![NeuroSim](docs/willkommen.png)
 
 ## Installation
@@ -84,6 +86,7 @@ Bei jedem Push baut GitHub Actions (`.github/workflows/ci.yml`) die Anwendung un
 | `Training/` | Einstellungen, Lektionstexte (`LessonCatalog.vb`), Live-Erklärungen (`Explainer.vb`) |
 | `Services/` | Update-Funktion, Programminformationen, Texte für Quellen und Haftungsausschluss |
 | `Assets/` | Logo (`logo.svg`) und Programm-Icon |
+| `docs/` | Projektseite für GitHub Pages (`index.html`) und die Screenshots |
 | `Tests/` | Automatische Tests (xUnit) |
 | `UI/` | Hauptfenster, EEG-Ansicht, Frequenz-Ansicht, Kopfschemata für Verschaltung und Impedanzen, Schalter, Info-Karte, Farben (`Theme.vb`) |
 
