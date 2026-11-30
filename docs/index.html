@@ -602,7 +602,8 @@ footer .fname { color: #fff; }
   } catch (e) {}
 })();
 
-// Galerie: Filter nach Kapitel und Großansicht. Ohne JavaScript öffnen die Links einfach das Bild.
+// Galerie: Slider nach Kapiteln mit Großansicht. Am Ende eines Kapitels blättert »Weiter«
+// ins nächste, am Anfang »Zurück« ins vorige. Ohne JavaScript öffnen die Links einfach das Bild.
 (function () {
   var gal = document.getElementById("galerie");
   var lb = document.getElementById("lb");
@@ -612,64 +613,95 @@ footer .fname { color: #fff; }
   var foot = document.querySelector(".sl-foot");
   var prev = document.getElementById("sl-prev"), next = document.getElementById("sl-next");
   var count = document.getElementById("sl-count");
+  var chips = filters ? Array.prototype.slice.call(filters.querySelectorAll(".chip")) : [];
+  var names = {}; chips.forEach(function (c) { names[c.getAttribute("data-f")] = c.textContent; });
+  var chapters = chips.map(function (c) { return c.getAttribute("data-f"); }).filter(function (k) { return k !== "alle"; });
+  var curF = "alle";
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function shown() { return figs.filter(function (f) { return !f.hidden; }); }
   function step() { var f = shown()[0]; return f ? f.getBoundingClientRect().width + 18 : 1; }
-  function index() { return Math.round(gal.scrollLeft / step()); }
+  function maxScroll() { return gal.scrollWidth - gal.clientWidth - 2; }
+  function atStart() { return gal.scrollLeft <= 2; }
+  function atEnd() { return gal.scrollLeft >= maxScroll(); }
+  function neighbour(d) { var i = chapters.indexOf(curF); return i < 0 ? null : chapters[i + d] || null; }
   function update() {
-    var n = shown().length, max = gal.scrollWidth - gal.clientWidth - 2;
-    var i = gal.scrollLeft >= max ? n - 1 : Math.min(index(), n - 1);
-    count.textContent = (i + 1) + " von " + n;
-    prev.disabled = gal.scrollLeft <= 2;
-    next.disabled = gal.scrollLeft >= max;
+    var n = shown().length;
+    var i = atEnd() ? n - 1 : Math.min(Math.round(gal.scrollLeft / step()), n - 1);
+    count.textContent = (curF === "alle" ? "" : names[curF] + " · ") + (i + 1) + " von " + n;
+    var p = atStart() ? neighbour(-1) : null, x = atEnd() ? neighbour(1) : null;
+    prev.disabled = atStart() && !p;
+    next.disabled = atEnd() && !x;
+    prev.setAttribute("aria-label", p ? "Zurück zu " + names[p] : "Vorheriges Bild");
+    next.setAttribute("aria-label", x ? "Weiter zu " + names[x] : "Nächstes Bild");
   }
-  function filter(f) {
+  function setFilter(f, at, dir) {
+    curF = f;
+    chips.forEach(function (c) {
+      var on = c.getAttribute("data-f") === f;
+      c.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on && filters.scrollWidth > filters.clientWidth) filters.scrollLeft = c.offsetLeft - filters.offsetLeft - 16;
+    });
     figs.forEach(function (fig) { fig.hidden = !(f === "alle" || fig.getAttribute("data-k") === f); });
-    gal.style.scrollBehavior = "auto"; gal.scrollLeft = 0; gal.style.scrollBehavior = "";
+    gal.style.scrollBehavior = "auto";
+    gal.scrollLeft = at === "end" ? gal.scrollWidth : (typeof at === "number" ? at : 0);
+    gal.style.scrollBehavior = "";
+    if (dir && !calm && gal.animate) gal.animate([{ opacity: 0, transform: "translateX(" + (dir * 32) + "px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
+    update();
+  }
+  function scrollToFig(fig) {
+    var list = shown();
+    gal.style.scrollBehavior = "auto"; gal.scrollLeft = fig.offsetLeft - list[0].offsetLeft; gal.style.scrollBehavior = "";
     update();
   }
   if (filters) {
     filters.hidden = false; foot.hidden = false;
     filters.addEventListener("click", function (e) {
       var b = e.target.closest(".chip");
-      if (!b) return;
-      filters.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c === b ? "true" : "false"); });
-      filter(b.getAttribute("data-f"));
+      if (b) setFilter(b.getAttribute("data-f"));
     });
-    prev.addEventListener("click", function () { gal.scrollBy({ left: -step() }); });
-    next.addEventListener("click", function () { gal.scrollBy({ left: step() }); });
+    next.addEventListener("click", function () {
+      var x = atEnd() ? neighbour(1) : null;
+      if (x) setFilter(x, 0, 1); else gal.scrollBy({ left: step() });
+    });
+    prev.addEventListener("click", function () {
+      var p = atStart() ? neighbour(-1) : null;
+      if (p) setFilter(p, "end", -1); else gal.scrollBy({ left: -step() });
+    });
     var t = null;
     gal.addEventListener("scroll", function () { clearTimeout(t); t = setTimeout(update, 60); }, { passive: true });
     window.addEventListener("resize", update);
-    filter("grund");
+    setFilter(chapters[0] || "alle");
   }
+
+  // Großansicht: blättert durch alle Bilder in Kapitelreihenfolge, der Slider folgt beim Schließen.
   if (!lb || typeof lb.showModal !== "function") return;
-  var img = document.getElementById("lb-img"), cur = 0, opener = null;
-  function visible() { return figs.filter(function (f) { return !f.hidden; }); }
+  var img = document.getElementById("lb-img"), cur = 0;
   function show(i) {
-    var list = visible(); if (!list.length) return;
-    cur = (i + list.length) % list.length;
-    var fig = list[cur], a = fig.querySelector("a"), im = fig.querySelector("img");
+    cur = (i + figs.length) % figs.length;
+    var fig = figs[cur], a = fig.querySelector("a"), im = fig.querySelector("img");
     img.src = a.getAttribute("href"); img.alt = im.alt;
     document.getElementById("lb-title").textContent = fig.querySelector("b").textContent;
     document.getElementById("lb-text").textContent = fig.querySelector("span").textContent;
-    document.getElementById("lb-count").textContent = (cur + 1) + " von " + list.length;
-    var n = list[(cur + 1) % list.length].querySelector("a").getAttribute("href");
-    (new Image()).src = n;
+    var k = fig.getAttribute("data-k");
+    var same = figs.filter(function (f) { return f.getAttribute("data-k") === k; });
+    document.getElementById("lb-count").textContent = (names[k] ? names[k] + " · " : "") + (same.indexOf(fig) + 1) + " von " + same.length;
+    (new Image()).src = figs[(cur + 1) % figs.length].querySelector("a").getAttribute("href");
   }
   gal.addEventListener("click", function (e) {
     var a = e.target.closest("a");
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault(); opener = a;
-    show(visible().indexOf(a.closest("figure")));
+    e.preventDefault();
+    show(figs.indexOf(a.closest("figure")));
     document.documentElement.classList.add("lb-open");
     lb.showModal();
     lb.focus();
   });
   lb.addEventListener("close", function () {
     document.documentElement.classList.remove("lb-open");
-    var last = visible()[cur];
-    if (last) { gal.style.scrollBehavior = "auto"; gal.scrollLeft = last.offsetLeft - shown()[0].offsetLeft; gal.style.scrollBehavior = ""; opener = last.querySelector("a"); }
-    if (opener) opener.focus({ preventScroll: true });
+    var fig = figs[cur];
+    if (filters && fig.hidden) setFilter(fig.getAttribute("data-k"));
+    if (filters) scrollToFig(fig);
+    fig.querySelector("a").focus({ preventScroll: true });
   });
   document.getElementById("lb-close").addEventListener("click", function () { lb.close(); });
   document.getElementById("lb-prev").addEventListener("click", function () { show(cur - 1); });
