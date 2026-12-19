@@ -575,6 +575,8 @@ Namespace UI
             _lblProgress.AccessibleName = $"Lektion {index + 1} von {_lessons.Count}"
             _btnPrev.Enabled = index > 0
             _btnNext.Text = If(index < _lessons.Count - 1, "Weiter  ►", "Frei üben  ►")
+            ' Jede Lektion beginnt auf der ersten Seite, die Schreiblinie steht.
+            ResetView()
             ApplySettingsToControls()
             UpdateInfo(resetScroll:=True)
             ' rechte Leiste passend zur Lektion positionieren
@@ -851,6 +853,16 @@ Namespace UI
             ' Seiten liegen immer auf vollen 10 s; die letzte Seite ist nur teilweise gefüllt
             Dim lastPage = Math.Floor((EegSimulator.Duration - 0.001) / WindowSec) * WindowSec
             _viewStart = Math.Max(0, Math.Min(lastPage, Math.Round((base + delta) / WindowSec) * WindowSec))
+            ApplySweepToView()
+        End Sub
+
+        ' Zurück auf die erste Seite: hält die Schreiblinie an und zeigt 0–10 s.
+        Private Sub ResetView()
+            If _timer.Enabled Then TogglePlay()
+            _sweep = False
+            _oldPageStart = Double.NaN
+            _sweepPos = 0
+            _viewStart = 0
             ApplySweepToView()
         End Sub
 

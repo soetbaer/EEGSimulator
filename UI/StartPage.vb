@@ -87,7 +87,7 @@ Namespace UI
             features.Controls.Add(Feature("Verstärker und Impedanzen", "Wie die Headbox Störungen unterdrückt", left:=True), 0, 0)
             features.Controls.Add(Feature("Verschaltungen", "Dasselbe EEG in jeder Montage", left:=False), 1, 0)
             features.Controls.Add(Feature("Filter", "LowCut, HiCut, 50-Hz- und EKG-Filter", left:=True), 0, 1)
-            features.Controls.Add(Feature("Artefakte", "Störungen einzeln ein- und ausschalten", left:=False), 1, 1)
+            features.Controls.Add(Feature("Artefakte und Provokation", "Störungen, HV und Fotostimulation", left:=False), 1, 1)
             _flow.Controls.Add(features)
 
             ' ---- Die beiden Wege ----
