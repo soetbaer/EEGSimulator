@@ -56,6 +56,7 @@ Namespace UI
         Private ReadOnly _lblMontage As New Label()
         Private ReadOnly _montageView As New MontageView()
         Private ReadOnly _tglBridge As New ToggleSwitch()
+        Private ReadOnly _cmbProvocation As New ComboBox()
         Private ReadOnly _rightPages As New List(Of FlowLayoutPanel)
         Private ReadOnly _rightTabs As New List(Of Button)
         Private _impResetButton As Button
@@ -366,8 +367,18 @@ Namespace UI
             AddHandler _imp.ValuesChanged, AddressOf OnControlChanged
             AddHandler _tglBridge.CheckedChanged, AddressOf OnControlChanged
 
-            ' ---- Bausteine ----
+            ' ---- Provokation ----
             flow = _rightPages(Lesson.TabSignal)
+            AddSection(flow, "Provokation")
+            AddHint(flow, "Augen öffnen und schließen, Hyperventilation (HV) oder Fotostimulation (FS)")
+            SetupCombo(_cmbProvocation, ProvocationOptions.Select(Function(p) ProvocationLabel(p)))
+            _cmbProvocation.AccessibleName = "Provokation"
+            flow.Controls.Add(_cmbProvocation)
+            _tips.SetToolTip(_cmbProvocation, "Spielt eine Provokation in die Aufnahme ein. Beschriftungen und Blitze erscheinen oben im EEG." & vbCrLf &
+                                               "Hinweis: HV und FS sind stark verkürzt (in Wirklichkeit mehrere Minuten).")
+            AddHandler _cmbProvocation.SelectedIndexChanged, AddressOf OnControlChanged
+
+            ' ---- Bausteine ----
             AddSection(flow, "Signal-Bausteine")
             AddHint(flow, "Was steckt im simulierten EEG? Einzeln ein- und ausschalten.")
             AddSubLabel(flow, "Hirnaktivität")
@@ -580,6 +591,7 @@ Namespace UI
                 _tglRaw.Checked = _settings.ShowRaw
                 _tglRemoved.Checked = _settings.ShowRemoved
                 _tglBridge.Checked = _settings.SaltBridge
+                _cmbProvocation.SelectedIndex = Math.Max(0, Array.IndexOf(ProvocationOptions, _settings.Provocation))
                 _cmbMontage.SelectedIndex = Math.Max(0, Array.FindIndex(Montages.All, Function(m) m.Id = _settings.MontageId))
                 _imp.Values = _settings.Impedances
                 _imp.SaltBridge = _settings.SaltBridge
@@ -608,6 +620,7 @@ Namespace UI
                 _settings.SelectedChannel = Math.Max(0, newMontage.IndexOf(oldLabel))
             End If
             _settings.SaltBridge = _tglBridge.Checked
+            _settings.Provocation = ProvocationOptions(Math.Max(0, _cmbProvocation.SelectedIndex))
             _imp.SaltBridge = _settings.SaltBridge
             _settings.Parts.Clear()
             For Each kv In _partToggles
@@ -655,7 +668,7 @@ Namespace UI
             Dim fs = EegSimulator.SampleRate
             Dim montage = _settings.Montage
             _settings.SelectedChannel = Math.Max(0, Math.Min(montage.Channels.Count - 1, _settings.SelectedChannel))
-            _raw = _sim.Mix(montage, _settings.Parts, _settings.Impedances, _settings.SaltBridge)
+            _raw = _sim.Mix(montage, _settings.Parts, _settings.Impedances, _settings.SaltBridge, _settings.Provocation)
             _chain = FilterChain.Create(_settings.LowCutHz, _settings.HighCutHz, _settings.Notch, fs)
 
             ' Die einzeln gezeigten Verstärkereingänge liegen VOR dem Verstärker und bleiben ungefiltert
@@ -705,6 +718,7 @@ Namespace UI
             _eeg.ShowRaw = _settings.ShowRaw
             _eeg.ShowRemoved = _settings.ShowRemoved
             _eeg.SelectedChannel = _settings.SelectedChannel
+            _eeg.SetEvents(ProvocationPlan.Markers(_settings.Provocation), ProvocationPlan.Trains(_settings.Provocation))
             _eeg.SetData(montage.Channels, _raw, _filtered, fs, _peaks)
             UpdateTimeLabel()
 

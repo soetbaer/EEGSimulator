@@ -22,7 +22,7 @@ Namespace Training
 
     ''' <summary>
     ''' Die geführten Lektionen, in der Reihenfolge des Signalwegs:
-    ''' Grundlagen, Verstärker und Impedanz, Verschaltungen, Filter, Darstellung und Praxis.
+    ''' Grundlagen, Verstärker und Impedanz, Verschaltungen, Filter, Provokation, Darstellung und Praxis.
     ''' Texte bewusst ohne Formeln und Fachchinesisch.
     ''' </summary>
     Public Module LessonCatalog
@@ -31,6 +31,7 @@ Namespace Training
         Public Const ChapterAmplifier As String = "Verstärker und Impedanz"
         Public Const ChapterMontage As String = "Verschaltungen"
         Public Const ChapterFilter As String = "Filter"
+        Public Const ChapterProvocation As String = "Provokation: Augen, HV und FS"
         Public Const ChapterPractice As String = "Darstellung und Praxis"
 
         Private Function Preset(tc As Double, hiCut As Double, notch As Boolean, ecg As Boolean, sens As Double,
@@ -366,6 +367,196 @@ Namespace Training
                     InfoBlock.TryIt("Schalten Sie den EKG-Filter ein und aus und schauen Sie auf P3-O1 und P4-O2. Mit »Entfernten Anteil rot zeigen« sehen Sie in Rot, was abgezogen wird. Schalten Sie danach im Reiter »Signal« Alpha dazu: Im kräftigen Alpha-Rhythmus fällt das Artefakt viel weniger auf – der Filter arbeitet trotzdem.")
                 }})
 
+            ' ================= Provokation: Augen, HV und FS =================
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterProvocation,
+                .Title = "Augen öffnen und schließen (Berger-Effekt)",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 7, Montages.Excerpt, "P3-O1", False, False, SignalPart.Alpha, SignalPart.Beta).WithProvocation(Provocation.EyesOpenClose),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("Bei jeder Ableitung wird die Patientin oder der Patient mehrfach gebeten, die Augen zu öffnen und wieder zu schließen. Die DGKN nennt das Augenöffnen und -schließen als feste (obligate) Prüfung der Reaktivität."),
+                    InfoBlock.Para("Mit geschlossenen Augen ist über dem Hinterkopf der Alpha-Rhythmus zu sehen. Öffnen sich die Augen, wird er innerhalb von Sekundenbruchteilen blockiert. Nach dem Schließen kehrt er nach einem kurzen Moment zurück. Hans Berger hat das 1929 als Erster beschrieben – daher der Name Berger-Effekt (auch Alpha-Blockade)."),
+                    InfoBlock.Bullet("Oben im EEG steht, wann die Augen geöffnet (»Augen auf«) und geschlossen (»Augen zu«) wurden – so, wie Sie es auch am Gerät markieren."),
+                    InfoBlock.Bullet("Vorne (Fp1-F3, Fp2-F4) erscheinen die Lidbewegungen: beim Öffnen ein Lidschlag, während die Augen offen sind ein Blinzeln, beim Schließen ein breiter Ausschlag nach unten. Beim Lidschluss drehen sich die Augäpfel nach oben (Bell-Phänomen): Die positiv geladene Hornhaut kommt näher an Fp1 und Fp2."),
+                    InfoBlock.Tip("Merke: Ein Alpha-Rhythmus, der beim Augenöffnen blockiert, zeigt, dass das Gehirn auf Reize reagiert. Fehlt die Blockade auf einer Seite, wird das im Befund erwähnt. Deshalb Augen auf und zu mehrfach während der Ableitung prüfen und jedes Mal markieren."),
+                    InfoBlock.Warning("Ist die Person müde, kann der Alpha-Rhythmus schon bei geschlossenen Augen verschwinden – und beim Öffnen sogar kurz wiederkommen (paradoxe Alpha-Reaktion). Werden die Augen nicht wirklich geöffnet, fehlt die Blockade ebenfalls. Wachheit und Mitarbeit mit dokumentieren."),
+                    InfoBlock.TryIt("Klicken Sie auf »Abspielen« und beobachten Sie P3-O1 und P4-O2 bei »Augen auf« und »Augen zu«. Stellen Sie dann rechts unter »Provokation« auf »Keine (Ruhe-EEG)« zurück: Der Alpha-Rhythmus läuft ohne Unterbrechung durch.")
+                }})
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterProvocation,
+                .Title = "Hyperventilation: Warum und wie?",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 7, Montages.Ear, "Fz-A2", False, False, SignalPart.Alpha, SignalPart.Beta).WithProvocation(Provocation.HvNormal),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("Bei der Hyperventilation (HV) atmet die Patientin oder der Patient einige Minuten lang tief und gleichmäßig, etwa 15 bis 30 Atemzüge pro Minute. Sie gehört neben der Fotostimulation zu den Standard-Provokationen: Sie kann epilepsietypische Potentiale und Anfälle hervorrufen, die im Ruhe-EEG fehlen – vor allem Absencen."),
+                    InfoBlock.Para("Warum das wirkt: Durch das vertiefte Atmen wird mehr Kohlendioxid (CO₂) abgeatmet. Der CO₂-Gehalt im Blut sinkt (Hypokapnie), die Blutgefäße im Gehirn verengen sich, und das Blut wird basischer. Das EEG wird dadurch langsamer. Wie genau das zusammenhängt, ist nicht vollständig geklärt."),
+                    InfoBlock.Subtitle("Durchführung"),
+                    InfoBlock.Bullet("DGKN: 3 Minuten HV, danach mindestens 2 Minuten weiter ableiten. Der internationale Mindeststandard (IFCN/ILAE) verlangt mindestens 3 Minuten, die britische Leitlinie 3 bis 5 Minuten."),
+                    InfoBlock.Bullet("Vorher erklären, kurz vormachen und nach Gegenanzeigen fragen (siehe Lektion »Kontraindikationen und Abbruch«). Die Person darf jederzeit aufhören."),
+                    InfoBlock.Bullet("Beginn und Ende im EEG markieren, anfeuern und die Mitarbeit beurteilen. Die DGKN verlangt, die Qualität der HV zu dokumentieren (z. B. gut, mäßig, unzureichend). Kinder lassen sich gut mit einem Windrad anleiten."),
+                    InfoBlock.Bullet("Die Fotostimulation kommt vorher; zwischen beiden sollen laut IFCN/ILAE mindestens 3 Minuten liegen."),
+                    InfoBlock.Subtitle("Was die Reaktion beeinflusst"),
+                    InfoBlock.Para("Wie stark das EEG reagiert, hängt ab vom **Alter** (Kinder und Jugendliche reagieren viel stärker als Erwachsene), von der **Mitarbeit** (wie tief und wie schnell geatmet wird), vom **Blutzucker** (nüchtern oder bei niedrigem Blutzucker stärker) und von der **Körperlage**."),
+                    InfoBlock.Para("Hier ist die HV stark verkürzt: »HV Beginn« bei 2 s, »HV Ende« bei 42 s. Wie bei vielen Erwachsenen entsteht nur eine leichte, frontal betonte Verlangsamung (Fz, F3, F4), die sich danach zurückbildet. Hinten (O1, O2) schwankt die Kurve langsam im Atemtakt: Der Kopf bewegt sich bei jedem Atemzug auf der Unterlage – ein Artefakt."),
+                    InfoBlock.Tip("Merke: Eine leichte, beidseits gleiche Verlangsamung, die sich nach der HV zurückbildet, ist normal. Auffällig sind epilepsietypische Potentiale, eine deutlich einseitige Verlangsamung oder ein Herd, der erst unter HV sichtbar wird."),
+                    InfoBlock.TryIt("Blättern Sie mit den Pfeiltasten von Seite zu Seite und vergleichen Sie Fz-A2 vor, während und nach der HV. Stellen Sie danach unter »Provokation« »HV: deutliche Verlangsamung« ein.")
+                }})
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterProvocation,
+                .Title = "HV: deutliche Verlangsamung (Build-up)",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 15, Montages.Ear, "Fz-A2", False, False, SignalPart.Alpha, SignalPart.Beta).WithProvocation(Provocation.HvBuildUp),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("Bei Kindern und Jugendlichen löst die HV oft eine ausgeprägte Verlangsamung aus: hohe, rhythmische Delta- und Theta-Wellen über beiden Seiten, die im Verlauf der HV immer größer und langsamer werden. Das nennt man Build-up. Meist ist es eine normale, altersgemäße Reaktion."),
+                    InfoBlock.Bullet("Bei Erwachsenen ist die Verlangsamung meist schwächer und frontal betont, bei jüngeren Kindern oft hinten (okzipital) am stärksten. Hier sehen Sie die frontal betonte Form."),
+                    InfoBlock.Bullet("Die Amplitude steht auf 15 µV/mm, damit die hohen Wellen nicht ineinanderlaufen. Eine solche Änderung im Protokoll vermerken."),
+                    InfoBlock.Bullet("Für ausgebreitete Aktivität ist eine Referenzableitung günstig (hier zu den Ohren). In der Längsreihe wird sie kleiner, weil benachbarte Elektroden Ähnliches messen."),
+                    InfoBlock.Warning("Bewusstsein prüfen: Auch ohne Spike-Wave kann während einer sehr hohen, rhythmischen Verlangsamung die Reaktion gestört sein. In einer Studie trat eine solche Verlangsamung bei etwa jedem dritten Kind zwischen 5 und 15 Jahren auf, und die meisten davon reagierten dabei verändert (Nasreddine et al. 2020). Deshalb während der HV ansprechen und antworten lassen."),
+                    InfoBlock.Tip("Merke: Unauffällig ist die Verlangsamung, wenn sie beidseits gleich ist, keine epilepsietypischen Potentiale enthält und sich nach dem Ende der HV zügig zurückbildet – meist innerhalb von etwa einer Minute."),
+                    InfoBlock.Warning("Hält die Verlangsamung deutlich länger an, ist sie einseitig betont oder bei einem Erwachsenen sehr ausgeprägt, der Ärztin oder dem Arzt mitteilen. Ein niedriger Blutzucker verstärkt die Reaktion: nach der letzten Mahlzeit fragen und dokumentieren."),
+                    InfoBlock.TryIt("Vergleichen Sie die Seite 30–40 s (Ende der HV) mit 50–60 s (Erholung). Wechseln Sie dann im Reiter »Verschaltung« zur Längsreihe und vergleichen Sie die Größe der Wellen.")
+                }})
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterProvocation,
+                .Title = "HV: Eine Absence wird ausgelöst",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 15, Montages.Ear, "Fz-A2", False, False, SignalPart.Alpha, SignalPart.Beta).WithProvocation(Provocation.HvAbsence),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("Die HV ist die wichtigste Provokation für Absencen, zum Beispiel bei der kindlichen Absence-Epilepsie. Bei unbehandelten Kindern gelingt das sehr häufig."),
+                    InfoBlock.Para("Ab 24 s erscheinen plötzlich generalisierte, regelmäßige Spike-Wave-Komplexe, etwa 3 pro Sekunde, frontal am höchsten. Beginn und Ende sind abrupt. Nach rund 9 Sekunden ist alles vorbei, und das EEG sieht sofort wieder aus wie vorher."),
+                    InfoBlock.Bullet("Während der Absence hört die Person auf zu atmen: Die Atemschwankung hinten (O1, O2) setzt aus. Oft starrt sie vor sich hin, die Augenlider können flattern."),
+                    InfoBlock.Bullet("Was die MTF tut: Sobald die Entladung beginnt, die Person mit Namen ansprechen und ein Merkwort nennen (hier »Pferd«). Nach dem Ende fragen, ob sie das Wort noch weiß. Wird es nicht erinnert, war das Bewusstsein gestört. So sieht es der internationale Mindeststandard vor (IFCN/ILAE): Ansprechen, Arme heben lassen, Wörter merken lassen, danach nachfragen."),
+                    InfoBlock.Tip("Merke: Alles im EEG markieren – Beginn der Entladung, Merkwort, Antwort und was Sie sehen (Starren, Lidflattern, Atempause). Wenn möglich mit Video. Danach die Ärztin oder den Arzt informieren; ob die HV fortgesetzt wird, regelt der Standard Ihres Labors."),
+                    InfoBlock.Warning("Hält eine Entladung ungewöhnlich lange an, folgen mehrere dicht aufeinander oder kommt es zu einem anderen Anfall, sofort ärztliche Hilfe holen (siehe Lektion »Notfall: Anfall während der Ableitung«)."),
+                    InfoBlock.TryIt("Blättern Sie zur Seite 20–30 s. Wo beginnt die Entladung, und in welchen Kanälen ist sie am größten? Wechseln Sie in die Längsreihe: Woran erkennen Sie sie dort?")
+                }})
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterProvocation,
+                .Title = "HV: Kontraindikationen und Abbruch",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 7, Montages.Ear, "Fz-A2", False, False, SignalPart.Alpha, SignalPart.Beta).WithProvocation(Provocation.HvNormal),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("Die HV ist für die meisten Menschen harmlos. Sie belastet aber Kreislauf, Atmung und die Durchblutung des Gehirns. Vor jeder HV deshalb gezielt fragen und die Anforderung prüfen – der internationale Mindeststandard (IFCN/ILAE) empfiehlt eine Checkliste."),
+                    InfoBlock.Subtitle("Keine HV, oder nur nach ärztlicher Entscheidung, bei"),
+                    InfoBlock.Bullet("kürzlichem Schlaganfall, TIA oder Hirnblutung (IFCN/ILAE: in den letzten 3 Monaten; die britische Leitlinie nennt einen Schlaganfall in den letzten 12 Monaten)"),
+                    InfoBlock.Bullet("Moyamoya-Erkrankung und Gefäßfehlbildungen im Gehirn, z. B. Aneurysmen"),
+                    InfoBlock.Bullet("erhöhtem Hirndruck"),
+                    InfoBlock.Bullet("Herzinfarkt, Herzrhythmusstörungen oder anderen schweren Herzerkrankungen"),
+                    InfoBlock.Bullet("schweren Lungenerkrankungen, z. B. COPD mit Atemnot schon in Ruhe; bei Asthma nach Abwägung"),
+                    InfoBlock.Bullet("Sichelzellkrankheit, auch bei Anlageträgern"),
+                    InfoBlock.Bullet("Schwangerschaft"),
+                    InfoBlock.Tip("Ob eine HV trotz Risiko sinnvoll ist, entscheidet die Ärztin oder der Arzt. Wird sie weggelassen oder gelingt sie nur schwach, den Grund im Protokoll vermerken."),
+                    InfoBlock.Subtitle("Was dazugehört"),
+                    InfoBlock.Para("Kribbeln um den Mund und in den Fingern, leichter Schwindel und ein etwas schnellerer Puls sind typische Folgen der HV und allein kein Grund zum Abbruch (IFCN/ILAE, britische Leitlinie). Vorher ankündigen, damit niemand erschrickt."),
+                    InfoBlock.Warning("HV sofort beenden, wenn die Person es möchte, bei Brustschmerz oder Atemnot, bei Rhythmusstörungen oder auffälligen Veränderungen im EKG, bei starker Benommenheit oder drohender Ohnmacht, bei Verkrampfung der Hände (Pfötchenstellung) und wenn ein Anfall beginnt. Dann normal und ruhig weiteratmen lassen, beruhigen, die Ableitung weiterlaufen lassen und die Ärztin oder den Arzt informieren."),
+                    InfoBlock.Bullet("Während der HV die Person nie allein lassen, beobachten und ansprechen. Das EKG läuft mit – ein Blick darauf gehört dazu."),
+                    InfoBlock.TryIt("Ein Fall zum Durchdenken: Eine 70-jährige Patientin hatte vor sechs Wochen einen Schlaganfall. Was tun Sie? (Keine HV ohne ärztliche Entscheidung, Grund im Protokoll vermerken.)")
+                }})
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterProvocation,
+                .Title = "Fotostimulation: Warum und wie?",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 7, Montages.Excerpt, "P3-O1", False, False, SignalPart.Beta).WithProvocation(Provocation.PhoticDriving),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("Bei der Fotostimulation (FS, auch Photostimulation) blitzt eine Lampe vor den Augen, in Serien mit fester Frequenz. Sie prüft, wie das Gehirn auf Lichtreize reagiert, und deckt eine Fotosensibilität auf: Bei manchen Menschen, vor allem mit generalisierten Epilepsien, lösen flackernde Lichtreize epilepsietypische Entladungen oder Anfälle aus."),
+                    InfoBlock.Subtitle("Durchführung"),
+                    InfoBlock.Bullet("Lampe mit rundem Reflektor etwa 30 cm vor dem Nasion, Raum gedämpft beleuchtet (europäisches Protokoll, Kasteleijn-Nolst Trenité et al. 2012)."),
+                    InfoBlock.Bullet("DGKN: etwa 2 Minuten, mit auf- und absteigenden Blitzfrequenzen, typischerweise 1 bis 20 Hz. Das europäische Protokoll nutzt 1, 2, 8, 10, 15, 18, 20, 25, 40, 50 und 60 Hz, jede Serie 5 Sekunden mit 5 Sekunden Pause."),
+                    InfoBlock.Bullet("Augen: Am stärksten provoziert der Augenschluss zu Beginn einer Serie, dann geschlossene, am wenigsten offene Augen. Im ausführlichen Protokoll wird jede Frequenz in allen drei Zuständen geprüft. Ist die Zeit knapp, wird nur zu Beginn jeder Serie das Schließen der Augen verlangt."),
+                    InfoBlock.Bullet("Jede Serie mit ihrer Frequenz im EEG markieren. Die meisten Geräte tun das automatisch und zeigen die Blitze in einem eigenen Kanal."),
+                    InfoBlock.Para("In dieser Aufnahme läuft auf jeder Seite eine Serie: 2, 8, 10, 15, 20 und 25 Hz, mit geschlossenen Augen. Die gelben Streifen zeigen die Blitze, oben steht die Frequenz. Der Alpha-Rhythmus ist der Übersicht halber ausgeschaltet."),
+                    InfoBlock.Tip("Merke: Die FS kommt vor der HV, mit mindestens 3 Minuten Abstand (IFCN/ILAE). Was bei der FS passiert, wird für jede Frequenz notiert – auch, wenn nichts passiert."),
+                    InfoBlock.TryIt("Blättern Sie durch die Seiten und vergleichen Sie P3-O1 und P4-O2 bei den verschiedenen Frequenzen. Bei welcher Frequenz folgt der Hinterkopf dem Takt am deutlichsten?")
+                }})
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterProvocation,
+                .Title = "Photic Driving: Das Gehirn folgt dem Takt",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 7, Montages.Excerpt, "P3-O1", False, False, SignalPart.Beta).WithProvocation(Provocation.PhoticDriving),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("Photic Driving (fotische Folgereaktion) heißt: Über dem Hinterkopf erscheinen rhythmische Wellen genau im Takt der Blitze. Jeder Blitz löst in der Sehrinde eine kleine Antwort aus. Folgen die Blitze schnell genug aufeinander, verschmelzen die Antworten zu einem Rhythmus mit der Frequenz der Blitze."),
+                    InfoBlock.Bullet("Am deutlichsten ist es meist bei Frequenzen nahe dem eigenen Alpha-Rhythmus – hier bei 8 und 10 Hz. Bei sehr langsamen Blitzen (1–2 Hz) sieht man nur kleine Einzelantworten, bei hohen Frequenzen wird die Antwort kleiner."),
+                    InfoBlock.Bullet("Das EEG kann auch einem Vielfachen oder einem Bruchteil der Blitzfrequenz folgen (Harmonische und Subharmonische). Das zeigt diese Simulation nicht."),
+                    InfoBlock.Tip("Merke: Photic Driving ist eine normale Reaktion. Fehlt es, ist das ebenfalls kein krankhafter Befund."),
+                    InfoBlock.Warning("Eine deutliche, gleichbleibende Seitendifferenz (mehr als etwa die Hälfte) wird im Befund erwähnt, ist für sich allein aber wenig aussagekräftig (Coull und Pedley 1978). Und: Driving nicht mit Spikes verwechseln. Wellen, die genau im Blitztakt kommen, hinten liegen und mit der Serie enden, sind Driving."),
+                    InfoBlock.TryIt("Schalten Sie im Reiter »Signal« Alpha dazu: Bei 10 Hz vermischen sich Alpha-Rhythmus und Driving. Wechseln Sie dann zur Ohrreferenz und vergleichen Sie O1-A1 mit O2-A2.")
+                }})
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterProvocation,
+                .Title = "Fotoparoxysmale Reaktion: sofort stoppen",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 15, Montages.Ear, "Fz-A2", False, False, SignalPart.Beta).WithProvocation(Provocation.PhotoParoxysmal),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("Bei einer fotoparoxysmalen Reaktion (PPR) löst die Fotostimulation epilepsietypische Entladungen aus: Spikes, Polyspikes oder Spike-Wave-Komplexe. Hier beginnen sie in der 15-Hz-Serie bei etwa 33 s, generalisiert über beiden Seiten."),
+                    InfoBlock.Warning("Blitze **sofort** stoppen, sobald generalisierte epilepsietypische Entladungen auftreten – egal, ob sie von selbst aufhören oder nicht. Wer weiterblitzt, riskiert einen generalisierten Anfall (Kasteleijn-Nolst Trenité et al. 2012). Hier wurde bei 33,6 s gestoppt (»FS gestoppt«); die Entladung endet kurz danach."),
+                    InfoBlock.Bullet("Danach wird die Reihe nicht nach oben fortgesetzt. Stattdessen beginnt man bei 60 Hz und geht absteigend weiter (60, 50, 40, 25 Hz …), bis wieder eine generalisierte Reaktion auftritt. So erhält man den Frequenzbereich, in dem die Person fotosensibel ist. Hier bleibt das EEG bei 60 und 50 Hz ruhig."),
+                    InfoBlock.Bullet("Die Person beobachten und testen: Ist sie ansprechbar? Zucken Augenlider, Gesicht oder Arme? Alles markieren, Video ist hilfreich."),
+                    InfoBlock.Bullet("Bei bekannter Fotosensibilität kann eine erweiterte Testung folgen (z. B. Muster, Bildschirme, farbiges Licht) – nach ärztlicher Anordnung."),
+                    InfoBlock.Tip("Merke: Entscheidend für den sofortigen Stopp ist, ob die Entladung generalisiert ist. Auf den Hinterkopf beschränkte Spikes gelten als mildere Reaktion; sie werden ebenfalls markiert und ärztlich beurteilt."),
+                    InfoBlock.TryIt("Blättern Sie zur Seite 30–40 s. Wann beginnt die Entladung im Verhältnis zum Beginn der Serie, und wo ist sie am größten? Vergleichen Sie mit der Seite 40–50 s.")
+                }})
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterProvocation,
+                .Title = "Fotomyogene Reaktion: Muskeln, kein Anfall",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 7, Montages.Excerpt, "Fp1-F3", False, False, SignalPart.Beta).WithProvocation(Provocation.PhotoMyogenic),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("Die fotomyogene (auch fotomyoklonische) Reaktion entsteht nicht im Gehirn, sondern in den Muskeln um die Augen und an der Stirn: Sie zucken im Takt der Blitze. Im EEG erscheinen spitze Potentiale vorne (Fp1, Fp2, F7, F8), jeweils kurz nach jedem Blitz."),
+                    InfoBlock.Bullet("Erkennungszeichen: vorne betont, streng an die Blitze gekoppelt, hört sofort mit der Serie auf, kein Feld über den ganzen Kopf. Oft sieht man die Lider zucken."),
+                    InfoBlock.Bullet("Hinten (P3-O1, P4-O2) läuft gleichzeitig das normale Photic Driving."),
+                    InfoBlock.Tip("Merke: Kein Grund, die Stimulation abzubrechen – aber nicht mit einer fotoparoxysmalen Reaktion verwechseln (IFCN/ILAE) und im Protokoll beschreiben. Die Lampe in 30 cm Abstand verringert diese Reaktion."),
+                    InfoBlock.Warning("Ein niedriger HiCut (15 oder 20 Hz) macht aus den Muskelspitzen rundere Wellen, die wie Spikes aussehen können. Zur Beurteilung den HiCut auf 70 Hz lassen."),
+                    InfoBlock.TryIt("Vergleichen Sie Fp1-F3 und P3-O1 während der 15-Hz-Serie (Seite 30–40 s). Stellen Sie danach unter »Provokation« die fotoparoxysmale Reaktion ein und vergleichen Sie: Wo liegt der Unterschied?")
+                }})
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterProvocation,
+                .Title = "Fotostimulation: Kontraindikationen und Abbruch",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 7, Montages.Excerpt, "P3-O1", False, False, SignalPart.Beta).WithProvocation(Provocation.PhoticDriving),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("Für die Fotostimulation gibt es kaum feste Gegenanzeigen. Der internationale Mindeststandard (IFCN/ILAE) nennt die Schwangerschaft, weil ein ausgelöster Anfall vermieden werden soll. Bei bekannter Fotosensibilität, nach einem durch Licht ausgelösten Anfall oder wenn die Person nicht mitarbeiten kann, entscheidet die Ärztin oder der Arzt, ob und wie stimuliert wird."),
+                    InfoBlock.Bullet("Höher ist das Risiko für einen Anfall bei Menschen zwischen 10 und 20 Jahren, nach Schlafmangel, bei noch unbehandelter Epilepsie und nach früheren Anfällen durch Lichtreize. Ein Notfallmedikament sollte bereitliegen (Kasteleijn-Nolst Trenité et al. 2012)."),
+                    InfoBlock.Bullet("Vorher fragen: Epilepsie bekannt? Anfälle durch Bildschirme, Flackerlicht oder Sonnenlicht durch Bäume? Schwangerschaft? Medikamente kürzlich geändert?"),
+                    InfoBlock.Warning("Blitze sofort stoppen, wenn generalisierte epilepsietypische Entladungen auftreten, wenn ein Anfall beginnt (Zuckungen, Bewusstseinsstörung) oder wenn die Person nicht mehr möchte, z. B. wegen Übelkeit oder Kopfschmerz."),
+                    InfoBlock.Bullet("Nicht abbrechen muss man bei Photic Driving oder einer fotomyogenen Reaktion – beides wird nur beschrieben."),
+                    InfoBlock.Tip("Merke: Wie bei der HV die Person nie allein lassen, beobachten, ansprechen und alles im EEG markieren."),
+                    InfoBlock.TryIt("Stellen Sie unter »Provokation« »FS: fotoparoxysmale Reaktion« ein, klicken Sie auf »Abspielen« und sagen Sie laut, an welcher Stelle Sie gestoppt hätten.")
+                }})
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterProvocation,
+                .Title = "Notfall: Anfall während der Ableitung",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 15, Montages.Ear, "Fz-A2", False, False, SignalPart.Beta).WithProvocation(Provocation.PhotoParoxysmal),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("HV und FS sollen epileptische Aktivität aufdecken – deshalb kann dabei auch ein Anfall auftreten. Wer ableitet, muss vorbereitet sein: den Notfallplan des Labors kennen, jederzeit Hilfe rufen können und die Notfallausrüstung griffbereit haben (z. B. Sauerstoff, Absaugung, Notfallmedikament nach ärztlicher Anordnung)."),
+                    InfoBlock.Subtitle("Während des Anfalls"),
+                    InfoBlock.Bullet("Ruhe bewahren, bei der Person bleiben, Hilfe rufen (Ärztin oder Arzt)."),
+                    InfoBlock.Bullet("Provokation sofort beenden: Blitze aus, HV stoppen."),
+                    InfoBlock.Bullet("Vor Verletzungen schützen: Gegenstände wegräumen, Kopf weich lagern, Liege sichern. Nicht festhalten und die Bewegungen nicht unterdrücken."),
+                    InfoBlock.Bullet("Nichts zwischen die Zähne schieben, nichts zu trinken geben."),
+                    InfoBlock.Bullet("Uhrzeit notieren und die Dauer messen. Die Ableitung weiterlaufen lassen – das EEG während des Anfalls ist wertvoll; wenn möglich mit Video."),
+                    InfoBlock.Bullet("Ansprechen und testen (Name, Arme heben, Merkwort) und alles im EEG markieren."),
+                    InfoBlock.Subtitle("Danach"),
+                    InfoBlock.Bullet("Stabile Seitenlage, Atemwege frei halten, Atmung und Puls kontrollieren."),
+                    InfoBlock.Bullet("Bei der Person bleiben, bis sie wieder voll orientiert ist; auf Verletzungen achten (z. B. Zungenbiss)."),
+                    InfoBlock.Bullet("Dokumentieren: Beginn, Ablauf, Dauer, Testergebnisse und Maßnahmen."),
+                    InfoBlock.Warning("Dauert ein Anfall länger als 5 Minuten oder folgen Anfälle aufeinander, ohne dass die Person dazwischen wieder zu sich kommt, ist das ein Status epilepticus – ein Notfall, der sofort ärztlich mit Medikamenten behandelt wird (ILAE, Trinka et al. 2015). Ist keine Ärztin und kein Arzt da: Notruf 112."),
+                    InfoBlock.Para("Bei der HV kann es auch zu einer Ohnmacht oder zu Verkrampfungen der Hände (Hyperventilationstetanie) kommen: HV beenden, flach lagern, beruhigen und ruhig und normal atmen lassen."),
+                    InfoBlock.Tip("Diese Lektion ersetzt keine Notfallschulung. Maßgeblich sind der Notfallplan Ihres Labors und die Anweisungen der Ärztin oder des Arztes."),
+                    InfoBlock.TryIt("Gehen Sie den Ablauf für diese Aufnahme im Kopf durch: Wann stoppen Sie die Blitze, wen rufen Sie, was markieren und was dokumentieren Sie?")
+                }})
+
             L.Add(New Lesson With {
                 .Chapter = ChapterPractice,
                 .Title = "Die Amplitude (Empfindlichkeit)",
@@ -379,6 +570,43 @@ Namespace Training
                     InfoBlock.Para("Hinweis: Wie groß ein Millimeter am Bildschirm wirklich ist, hängt von den Monitor-Einstellungen ab."),
                     InfoBlock.Para("Die Amplitude gilt für die EEG-Kanäle. Das EKG ist viel größer und hat deshalb eine eigene Einstellung, die neben dem Kanalnamen steht (hier 70 µV/mm): Ein Klick auf die EKG-Kurve zeichnet sie größer, ein Rechtsklick kleiner."),
                     InfoBlock.TryIt("Ändern Sie die Amplitude mit den Schaltflächen – und + (oder den Tasten + und − auf der Tastatur) und beobachten Sie den Eichbalken unten rechts im EEG. Das EKG bleibt dabei gleich groß. Klicken Sie dann auf die EKG-Kurve.")
+                }})
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterPractice,
+                .Title = "Augenbewegungen und Kauen erkennen",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 10, Montages.Longitudinal, "F7-T3", False, False, SignalPart.Beta, SignalPart.Theta, SignalPart.EyeMovement, SignalPart.Chewing),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("Auch die Augen und die Kaumuskeln erzeugen Spannungen, die das EEG stören. Beide erkennt man an ihrer typischen Verteilung über den Kopf."),
+                    InfoBlock.Subtitle("Seitliche Augenbewegungen"),
+                    InfoBlock.Bullet("Das Auge ist ein kleiner elektrischer Dipol: Die Hornhaut ist positiv gegenüber der Netzhaut. Schaut die Person nach links, kommt die Hornhaut näher an F7 (positiv) und entfernt sich von F8 (negativ). Beim Blick nach rechts ist es umgekehrt."),
+                    InfoBlock.Bullet("Links und rechts schlagen deshalb immer gegensinnig aus. In der Längsreihe zeigen Fp1-F7 und F7-T3 eine Phasenumkehr bei F7, rechts spiegelbildlich bei F8."),
+                    InfoBlock.Bullet("Die Ausschläge sind kastenförmig: Der Blick springt und bleibt dann stehen. Der LowCut lässt die Stufen langsam zur Grundlinie zurücklaufen."),
+                    InfoBlock.Warning("Verwechslungsgefahr: Eine Augenbewegung kann wie ein Herd mit Phasenumkehr bei F7 aussehen. Das Erkennungszeichen ist die gleichzeitige, entgegengesetzte Auslenkung auf der anderen Seite bei F8."),
+                    InfoBlock.Subtitle("Kauen"),
+                    InfoBlock.Bullet("Kauen erzeugt kurze Schübe von Muskelaktivität im Kaurhythmus, etwa 1- bis 2-mal pro Sekunde, temporal am stärksten (T3, T4, F7, F8)."),
+                    InfoBlock.Bullet("Abhilfe: Kaugummi vor der Ableitung herausnehmen lassen, Mund leicht öffnen, Kiefer entspannen."),
+                    InfoBlock.Tip("Merke: Augenbewegungen und Kauen im EEG markieren (z. B. »Blick nach links«, »kaut«). Bei unklaren Kurven die Person beobachten – oft klärt ein Blick zur Patientin oder zum Patienten die Frage."),
+                    InfoBlock.TryIt("Schalten Sie im Reiter »Signal« »Kauen« aus und betrachten Sie nur die Augenbewegungen: Vergleichen Sie Fp1-F7 mit F7-T3 und dann mit der rechten Seite (Fp2-F8, F8-T4). Wechseln Sie danach zur Ohrreferenz.")
+                }})
+
+            L.Add(New Lesson With {
+                .Chapter = ChapterPractice,
+                .Title = "Pulsartefakt und Kabelbewegung",
+                .RightTab = Lesson.TabSignal,
+                .Preset = Preset(0.3, 70, False, False, 10, Montages.Longitudinal, "F8-T4", False, False, SignalPart.Beta, SignalPart.Theta, SignalPart.Ecg, SignalPart.Pulse, SignalPart.CableMove),
+                .Blocks = New List(Of InfoBlock) From {
+                    InfoBlock.Para("Zwei weitere Störungen mit eindeutigem Erkennungszeichen: das Pulsartefakt und die Kabelbewegung."),
+                    InfoBlock.Subtitle("Pulsartefakt"),
+                    InfoBlock.Bullet("Liegt eine Elektrode über einer Schlagader, bewegt sie sich bei jedem Pulsschlag ein wenig. Es entstehen langsame, gleichförmige Wellen genau im Herzrhythmus, jeweils etwas nach der R-Zacke im EKG – so lange braucht die Pulswelle bis zum Kopf."),
+                    InfoBlock.Bullet("Hier liegt T4 über einer Schlagader. Betroffen sind nur F8-T4 und T4-T6, spiegelbildlich."),
+                    InfoBlock.Tip("Das Erkennungszeichen ist der Vergleich mit dem EKG-Kanal: Jede Welle folgt einer R-Zacke im gleichen Abstand. Abhilfe: die Elektrode leicht versetzen."),
+                    InfoBlock.Warning("Rhythmische Pulswellen können wie ein Delta-Herd an einer Elektrode aussehen. Immer prüfen: Kommt die Welle im Takt des EKG? Bleibt sie auf eine Elektrode beschränkt?"),
+                    InfoBlock.Subtitle("Kabelbewegung"),
+                    InfoBlock.Bullet("Werden Elektrodenkabel bewegt – durch Kopfbewegung, Berührung oder frei schwingende Kabel –, entstehen große, unregelmäßige Ausschläge in den Kanälen der betroffenen Elektroden, hier P3, O1 und T5. Sie haben kein Feld und keine sinnvolle Verteilung über den Kopf."),
+                    InfoBlock.Tip("Kabel bündeln, nicht frei hängen lassen und am Kopf oder an der Kleidung fixieren; die Person bequem lagern. Bewegungen im EEG markieren."),
+                    InfoBlock.TryIt("Schalten Sie im Reiter »Filter« den EKG-Filter ein und beobachten Sie F8-T4: Ein Teil der Pulswelle wird mit abgezogen, weil sie im Herztakt kommt – die Ursache bleibt. Schalten Sie dann im Reiter »Signal« das Pulsartefakt aus: Welche Kanäle zeigen noch die Kabelbewegung?")
                 }})
 
             L.Add(New Lesson With {

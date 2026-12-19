@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NeuroSim – kostenloser EEG-Simulator für Ausbildung und Praxis</title>
-<meta name="description" content="NeuroSim ist ein kostenloser EEG-Simulator für Windows: Filter, Impedanzen, Verschaltungen und Artefakte an simulierten EEG-Kurven verstehen. 23 geführte Lektionen für MTF-Schulen, EEG-Assistenz, Studium und Neurologie.">
+<meta name="description" content="NeuroSim ist ein kostenloser EEG-Simulator für Windows: Filter, Impedanzen, Verschaltungen und Artefakte an simulierten EEG-Kurven verstehen. 36 geführte Lektionen für MTF-Schulen, EEG-Assistenz, Studium und Neurologie.">
 <meta name="keywords" content="EEG Simulator, EEG lernen, EEG Filter, Impedanz EEG, EEG Montage, Verschaltung, LowCut, HiCut, Zeitkonstante, 50-Hz-Filter, EEG Artefakte, MTF, MTA-F, Funktionsdiagnostik, Neurophysiologie, Neurologie, Ausbildung">
 <meta name="author" content="F. Soetbeer">
 <meta name="robots" content="index, follow">
@@ -17,7 +17,7 @@
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="NeuroSim">
 <meta property="og:title" content="NeuroSim – kostenloser EEG-Simulator">
-<meta property="og:description" content="Filter, Impedanzen, Verschaltungen und Artefakte an simulierten EEG-Kurven verstehen. 23 geführte Lektionen, kostenlos für Windows.">
+<meta property="og:description" content="Filter, Impedanzen, Verschaltungen und Artefakte an simulierten EEG-Kurven verstehen. 36 geführte Lektionen, kostenlos für Windows.">
 <meta property="og:url" content="https://soetbaer.github.io/EEGSimulator/">
 <meta property="og:image" content="https://soetbaer.github.io/EEGSimulator/willkommen.png">
 <meta property="og:image:width" content="1500">
@@ -189,7 +189,7 @@ h2 { font-size: clamp(1.625rem, 3.4vw, 2.125rem); line-height: 1.2; margin: 0 0 
 .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-light); color: var(--accent); }
 .ico svg { width: 22px; height: 22px; }
 
-.chapters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: ch; }
+.chapters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: ch; }
 .chapter { padding: 18px; }
 .chapter::before { counter-increment: ch; content: "Kapitel " counter(ch); font-size: 0.8125rem; font-weight: 600; color: var(--teal); text-transform: uppercase; letter-spacing: .04em; }
 .chapter h3 { margin: 4px 0 8px; font-size: 1.0625rem; }
@@ -427,14 +427,15 @@ footer .fname { color: #fff; }
 
 <section id="lektionen" class="tight">
   <div class="wrap">
-    <h2>23 geführte Lektionen in fünf Kapiteln</h2>
+    <h2>36 geführte Lektionen in sechs Kapiteln</h2>
     <p class="sub">Links lesen, rechts ausprobieren. Jede Lektion stellt die passende Ausgangslage ein, mit „Merke“, „Achtung“ und einer konkreten Aufgabe. Danach steht der freie Simulator mit allen Reglern offen.</p>
     <div class="chapters">
       <div class="card chapter"><h3>Grundlagen</h3><ul><li>Was zeigt ein EEG?</li><li>Frequenzbänder</li></ul></div>
       <div class="card chapter"><h3>Verstärker und Impedanz</h3><ul><li>Headbox</li><li>Differenzverstärker</li><li>Folgen schlechter Impedanz</li></ul></div>
       <div class="card chapter"><h3>Verschaltungen</h3><ul><li>Längs- und Querreihe</li><li>Ohr-, Vertex- und Durchschnittsreferenz</li><li>Quellenableitung</li></ul></div>
       <div class="card chapter"><h3>Filter</h3><ul><li>LowCut und HiCut</li><li>Wenn Filter täuschen</li><li>50-Hz- und EKG-Filter</li></ul></div>
-      <div class="card chapter"><h3>Darstellung und Praxis</h3><ul><li>Amplitude (µV/mm)</li><li>Alles zusammen</li></ul></div>
+      <div class="card chapter"><h3>Provokation: Augen, HV und FS</h3><ul><li>Augen öffnen und schließen (Berger-Effekt)</li><li>Hyperventilation: Verlangsamung und Absence</li><li>Fotostimulation: Photic Driving, fotoparoxysmale und fotomyogene Reaktion</li><li>Kontraindikationen, Abbruch und Notfall</li></ul></div>
+      <div class="card chapter"><h3>Darstellung und Praxis</h3><ul><li>Amplitude (µV/mm)</li><li>Augenbewegungen, Kauen, Puls und Kabel</li><li>Alles zusammen</li></ul></div>
     </div>
     <p class="principle"><b>Merke:</b> So wenig filtern wie möglich, so viel wie nötig. NeuroSim zeigt, warum.</p>
   </div>

@@ -30,10 +30,12 @@ Weil die EXE nicht signiert ist, zeigt Windows beim ersten Start eventuell den H
 ## Bedienung
 
 - Beim Start zeigt NeuroSim eine **Startseite**: kurz, worum es geht und was die Anwendung kann, dazu die Wahl zwischen „Geführte Lektionen“ und „Freier Simulator“. Ist der Schalter „Startseite beim Start anzeigen“ aus, öffnet NeuroSim künftig direkt Lektion 1. Wieder einschalten lässt sich die Startseite im Info-Dialog (`F1`).
-- **Geführte Lektionen** (23 Lektionen in fünf Kapiteln: Grundlagen, Verstärker und Impedanz, Verschaltungen, Filter, Darstellung und Praxis): links lesen, rechts ausprobieren. Mit „Weiter“ geht es zur nächsten Lektion. „Lektion zurücksetzen“ stellt den Ausgangszustand wieder her.
+- **Geführte Lektionen** (36 Lektionen in sechs Kapiteln: Grundlagen, Verstärker und Impedanz, Verschaltungen, Filter, Provokation: Augen, HV und FS, Darstellung und Praxis): links lesen, rechts ausprobieren. Mit „Weiter“ geht es zur nächsten Lektion. „Lektion zurücksetzen“ stellt den Ausgangszustand wieder her.
 - **Freier Simulator**: Verschaltung, alle Regler und Signal-Bausteine sind frei wählbar.
 - Ein Klick auf einen **Kanalnamen** wählt den Kanal für die Frequenz-Ansicht und markiert seine Eingänge im Kopfschema der Verschaltung.
 - Die rechte Leiste hat vier Reiter: **Filter** (Filter, Amplitude, Anzeige), **Verschaltung**, **Impedanzen** und **Signal**. Die Lektionen öffnen jeweils den passenden Reiter.
+- Im Reiter **Signal** spielt die Auswahl **Provokation** Augen öffnen und schließen (Berger-Effekt), Hyperventilation (leichte oder deutliche Verlangsamung, Absence) oder Fotostimulation (Photic Driving, fotoparoxysmale oder fotomyogene Reaktion) in die Aufnahme ein. Oben im EEG stehen dann Beschriftungen wie »Augen auf« oder »HV Beginn«; Blitzserien sind gelb hinterlegt, mit einem Strich je Blitz und der Frequenz. HV und FS sind stark verkürzt (in Wirklichkeit mehrere Minuten).
+- Weitere Artefakte im Reiter **Signal**: seitliche Augenbewegungen, Kauen, Pulsartefakt (T4) und Kabelbewegung.
 - Die **Amplitude** gilt nur für die EEG-Kanäle. Das EKG hat eine eigene Größe (Anzeige neben dem Kanalnamen): Klick auf die EKG-Kurve zeichnet sie größer, Rechtsklick kleiner.
 - Im Reiter **Verschaltung** wählt man die Verschaltung. Das Kopfschema zeigt die 21 Elektroden des 10/20-Systems, die Ketten der Verschaltung und für den gewählten Kanal Eingang 1 (blau) und Eingang 2 bzw. Bezug (orange).
 - Im **Kopfschema** (Reiter „Impedanzen“) ändert ein Klick auf eine Elektrode deren Impedanz (Rechtsklick: zurück). Per Tastatur: Pfeiltasten wählen die Elektrode, `+` und `−` ändern den Wert.

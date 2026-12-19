@@ -27,7 +27,20 @@ Grundsatz: **Erst sehen, dann verstehen.** Keine Formeln im Vordergrund, sondern
 | Impedanz | Kontakt zur Kopfhaut; nicht nur niedrig, sondern gleich | Balkenwaage: Nur gleiche Kontakte lassen die Störung herausfallen |
 | Folgen schlechter Impedanz | Unruhe, Pops, Verwechslung mit Spike oder Herd; Gelbrücke | Störung nur an einer Elektrode, in Nachbarkanälen spiegelbildlich |
 | EKG-Filter | Schablone mitteln und abziehen | Viele Herzschläge übereinanderlegen: Das EEG mittelt sich weg, das Artefakt bleibt |
+| Augen öffnen und schließen | Alpha wird bei offenen Augen blockiert (Berger-Effekt); Reaktivität prüfen und markieren | »Augen auf« / »Augen zu« im EEG, Lidbewegungen vorne |
+| Hyperventilation: Warum und wie? | Hypokapnie → Verlangsamung; Durchführung, Einflüsse (Alter, Mitarbeit, Blutzucker, Lage) | »HV Beginn« / »HV Ende«, leichte frontale Verlangsamung, Atemschwankung hinten |
+| HV: Build-up | Hohe rhythmische Verlangsamung, bei Kindern oft normal; Rückbildung entscheidet | Amplitude 15 µV/mm, Vergleich Ende der HV mit Erholung |
+| HV: Absence | Generalisierte 3/s-Spike-Wave; testen mit Merkwort, alles markieren | Merkwort »Pferd«, nicht erinnert; Atempause |
+| HV: Kontraindikationen und Abbruch | Checkliste, was normal ist (Kribbeln), wann sofort beenden | Fallbeispiel Schlaganfall vor sechs Wochen |
+| Fotostimulation: Warum und wie? | Fotosensibilität aufdecken; Lampe 30 cm, Frequenzen, Augenzustände | Gelbe Blitzserien mit Frequenz |
+| Photic Driving | Hinterkopf folgt dem Blitztakt, am deutlichsten nahe Alpha; Fehlen ist normal | 2, 8, 10, 15, 20, 25 Hz im Vergleich |
+| Fotoparoxysmale Reaktion | Generalisierte Entladung → Blitze sofort stoppen, dann von 60 Hz absteigend | »FS gestoppt« in der 15-Hz-Serie |
+| Fotomyogene Reaktion | Muskelspitzen vorne im Blitztakt, enden mit der Serie; kein Abbruchgrund | Fp1-F3 gegen P3-O1 |
+| FS: Kontraindikationen und Abbruch | Wenige feste Gegenanzeigen, Risikofaktoren, Abbruchgründe | »Wann hätten Sie gestoppt?« |
+| Notfall: Anfall während der Ableitung | Provokation beenden, schützen, Zeit messen, weiter ableiten, testen; Status ab 5 min | Ablauf im Kopf durchgehen |
 | Amplitude | µV/mm, **kleinere Zahl = größere Kurven**, kein Filter! | Eichbalken, Frequenz-Ansicht ändert sich nicht |
+| Augenbewegungen und Kauen | F7 und F8 gegensinnig (Hornhaut-Netzhaut-Dipol); Kauschübe temporal | Phasenumkehr bei F7, spiegelbildlich bei F8 |
+| Puls und Kabelbewegung | Pulswelle im EKG-Takt an einer Elektrode; Kabel: große Ausschläge ohne Feld | EKG-Kanal vergleichen, Kabel fixieren |
 | Alles zusammen | So wenig filtern wie möglich, so viel wie nötig | Freie Übung mit allen Artefakten |
 
 Wiederkehrende Elemente in jeder Lektion:
@@ -42,6 +55,7 @@ Wiederkehrende Elemente in jeder Lektion:
    - grau: Rohsignal (vorher)
    - rot: vom Filter entfernter Anteil
    - rote Dreiecke: erkannte Herzschläge
+   - bei Provokation: Beschriftungen wie »Augen auf« oder »HV Beginn« (gestrichelte Linie, Text im Streifen über den Kurven); Blitzserien gelb hinterlegt mit einem Strich je Blitz und der Frequenz
 2. **Frequenz-Ansicht** (logarithmische Achse 0,1–150 Hz) mit farbigen Bändern:
    - graue Balken: vorher
    - farbige Balken: nachher
@@ -71,6 +85,26 @@ Wiederkehrende Elemente in jeder Lektion:
 | 50-Hz-Einstreuung | Stärke je Kanal folgt aus dem Impedanz-Unterschied der beiden Elektroden |
 | EKG-Artefakt | umso größer, je tiefer die Elektrode sitzt (Ohren am größten), links stärker als rechts |
 | Gleichtakt | 50 Hz (Beispiel 1000 µV) und langsames Wandern des Körperpotentials, an allen Elektroden gleich; nur an den einzeln gezeigten Verstärkereingängen sichtbar |
+| Augenbewegungen (seitlich) | Blick springt zwischen links, Mitte und rechts; F7 und F8 gegensinnig (±80 µV), Fp, T3/T4 schwächer |
+| Kauen | Muskelschübe etwa 1,4-mal pro Sekunde in Phasen von 4–6 s, temporal am stärksten, je Elektrode unabhängig |
+| Pulsartefakt | Nur T4: langsame Welle etwa 0,25 s nach jeder R-Zacke (40 µV) |
+| Kabelbewegung | Episoden von 1,5–3 s mit großen langsamen Ausschlägen (0,5–4 Hz) an P3, O1, T5 (schwächer Pz, C3) |
+
+### Provokation
+
+Höchstens eine Provokation gleichzeitig, auswählbar im Reiter »Signal«. Die Zeiten sind stark verkürzt, damit alles in die 65,5 s passt.
+
+| Provokation | Umsetzung |
+|---|---|
+| Augen öffnen und schließen | Auf jeder 10-s-Seite Augen auf bei 3,5 s, zu bei 7 s (markiert). Alpha sinkt bei offenen Augen auf 12 % (Zeitkonstante 0,12 s) und kehrt mit 0,35 s zurück. Lidschlag beim Öffnen, ein Blinzeln bei 5,3 s, Bell-Phänomen beim Schließen (Verteilung wie Blinzeln). Eingeschaltetes Blinzeln erscheint nur bei offenen Augen |
+| HV (alle Varianten) | »HV Beginn« 2 s, »HV Ende« 42 s. Verlangsamung ab 8 s zunehmend, Höhepunkt 32–42 s, danach Rückbildung mit Zeitkonstante 5 s. Generalisiert, bilateral synchron, frontal betont. Kopfbewegung im Atemtakt (0,4 Hz, 30 µV, hinten) |
+| HV: leichte Verlangsamung | 6 → 4,5 Hz, bis etwa 20 µV |
+| HV: deutliche Verlangsamung | 4 → 2,6 Hz, bis etwa 140 µV |
+| HV: Absence | Leichte Verlangsamung plus generalisierte Spike-Wave 24–33 s (3,5 → 2,7/s, frontal bis 230 µV, oberflächennegativ); Atempause; Marker »Merkwort »Pferd«« (25,5 s) und »Wort nicht erinnert« (35 s) |
+| FS (alle Varianten) | Augen geschlossen; je Seite eine Serie von 5 s ab 2 s: 2, 8, 10, 15, 20, 25 Hz. Antwort je Blitz: kurzes VEP (N75/P100) plus Nachschwingen mit 10 Hz (Zeitkonstante 0,16 s), bei schnellen Folgen kleiner; dadurch am stärksten bei 10 Hz. Verteilung okzipital |
+| FS: fotoparoxysmale Reaktion | Serien 2, 8, 10, 15 Hz; generalisierte Polyspike-Wave ab 32,9 s, Blitze bei 33,6 s gestoppt (»FS gestoppt«), Entladung bis 34,3 s; danach 60 und 50 Hz ohne Reaktion |
+| FS: fotomyogene Reaktion | Ab 8 Hz je Blitz ein Muskelschub 50 ms später (Fp1, Fp2, F7, F8), endet mit der Serie |
+
 
 ### Verschaltungen
 
@@ -135,6 +169,15 @@ Die Texte und die Simulation wurden gegen öffentlich zugängliche Leitlinien un
 | Schwitzartefakt: sehr langsam, unter 0,5 Hz | Lehrbuchstandard (z. B. R.-EEG-T.-Lehrmaterial) |
 | Muskelartefakt reicht von etwa 20 bis 300 Hz; gefiltert kann es Beta oder steile Wellen vortäuschen | Muthukumaraswamy, Front Hum Neurosci 2013; Goncharova et al., Clin Neurophysiol 2003 |
 | EKG-Filter durch R-Zacken-getriggerte Mittelung und Subtraktion | Nakamura & Shibasaki, Electroencephalogr Clin Neurophysiol 1987; 66: 88–92 |
+| Augenöffnen und -schließen obligat zur Prüfung der Reaktivität; HV 3 Minuten, danach mindestens 2 Minuten Ruheableitung, Qualität der HV dokumentieren; FS 2 Minuten, auf- und absteigend, typischerweise 1–20 Hz; Kontraindikationen beachten | DGKN, Empfehlungen für die Durchführung von EEG-Ableitungen bei Erwachsenen (Fassung Oktober 2024) |
+| HV mindestens 3 Minuten mit 15–30 tiefen Atemzügen pro Minute, 2 Minuten Nachableitung, Mitarbeit beurteilen, Windrad bei Kindern; Kribbeln kein Abbruchgrund; Kontraindikationen (Sichelzellkrankheit/-anlage, Moyamoya, Gefäßfehlbildungen, zerebrovaskuläres Ereignis in den letzten 3 Monaten, erhöhter Hirndruck, Herzinfarkt, Rhythmusstörungen, schwere Herz- und Lungenerkrankungen, Schwangerschaft), Checkliste; FS vor HV mit mindestens 3 Minuten Abstand; FS sofort stoppen bei generalisierten Entladungen, fotomyogene Reaktion nicht verwechseln; Schwangerschaft als Kontraindikation der FS; standardisierte Testung bei Anfällen (Name, Arme heben, Merkwörter, danach nachfragen) | Peltola et al., Routine and sleep EEG: Minimum recording standards of the IFCN and the ILAE, Clin Neurophysiol 2023; 147: 108–120 |
+| HV 3–5 Minuten, 20–30 Atemzüge pro Minute, mindestens 3 Minuten Nachableitung; absolute Kontraindikationen u. a. Schlaganfall oder Herzinfarkt in den letzten 12 Monaten, COPD mit Atemnot in Ruhe; Abbruch auf Wunsch, bei Brustschmerz, ST-Veränderungen oder Rhythmusstörungen; leichte Tachykardie kein Abbruchgrund | ANS/BSCN Guidelines for Hyperventilation during EEG Recordings (2013) |
+| Mechanismus der HV (Hypokapnie, Vasokonstriktion, Alkalose, nicht abschließend geklärt); Einfluss von Alter, Mitarbeit, Körperlage und Blutzucker; Kinder okzipital, Erwachsene frontal betont; hohe rhythmische Verlangsamung mit veränderter Aufmerksamkeit bei etwa 34 % der 5- bis 15-Jährigen (davon 77 %) | Acharya & Acharya, Clin Neurophysiol Pract 2021; 6: 189–190 (zu Nasreddine et al. 2020) |
+| Lampe 30 cm vor dem Nasion, Raum gedämpft; Frequenzen 1, 2, 8, 10, 15, 18, 20, 25, 40, 50, 60 Hz, Serien 5 s, 5 s Pause; Augenschluss am stärksten provozierend, offen am schwächsten; sofort stoppen bei generalisierten Entladungen, danach von 60 Hz absteigend; Risikofaktoren (unbehandelt, Schlafmangel, frühere Anfälle durch Licht, Alter 10–20), Notfallmedikament bereithalten; 30 cm verringert fotomyoklonische Reaktionen | Kasteleijn-Nolst Trenité et al., Methodology of photic stimulation revisited, Epilepsia 2012; 53: 16–24 |
+| Seitendifferenz des Photic Driving über 50 % allein wenig aussagekräftig | Coull & Pedley, Electroencephalogr Clin Neurophysiol 1978; 44: 353–363 (nur Zusammenfassung geprüft) |
+| Status epilepticus ab 5 Minuten (tonisch-klonisch) | Trinka et al., A definition and classification of status epilepticus, Epilepsia 2015 (ILAE) |
+| Erste Hilfe beim Anfall (schützen, nicht festhalten, nichts zwischen die Zähne, Zeit messen, danach Seitenlage) | Epilepsie-Liga (epi.ch), Erste-Hilfe-Poster; Lehrbuchstandard |
+| Berger-Effekt (Alpha-Blockade beim Augenöffnen), paradoxe Alpha-Reaktion bei Müdigkeit, Bell-Phänomen, horizontaler Hornhaut-Netzhaut-Dipol (F7/F8 gegensinnig), Kau-, Puls- und Kabelartefakte, Photic Driving nahe der Alpha-Frequenz und Fehlen ohne Krankheitswert, fotomyogene Reaktion frontal und an die Blitze gekoppelt | Lehrbuchstandard |
 
 ### Impedanzmodell
 
@@ -166,3 +209,7 @@ Grenzwerte im Kopfschema: grün 1–5 kΩ, gelb bis 10 kΩ, rot über 10 kΩ, bl
 - Die Lektionen zu Filtern und Impedanzen zeigen der Übersicht halber nur einen Ausschnitt der Längsreihe (parasagittale Ketten rechts und links plus EKG). Die vollständigen Programme mit mindestens 18 Kanälen gibt es im Kapitel Verschaltungen und im freien Simulator.
 - Alpha und Augenblinzeln lassen sich im freien Simulator gleichzeitig einschalten, obwohl das in einer echten Ableitung meist nicht zusammen vorkommt. Die Live-Erklärung weist darauf hin.
 - Die Balken „So viel kommt durch“ werden am simulierten Baustein gemessen (Effektivwert, bei Spikes, Blinzeln und EKG die Spitzenhöhe).
+- HV (in Wirklichkeit 3–5 Minuten plus Nachableitung) und FS (rund 2 Minuten, viele Frequenzen und Augenzustände) sind auf 65 s verkürzt. Die FS zeigt nur eine Auswahl der Frequenzen mit geschlossenen Augen; Augenschluss zu Beginn jeder Serie und offene Augen sind nicht simuliert.
+- Das Photic Driving ist ein einfaches Modell (Antwort je Blitz, aufsummiert). Harmonische und Subharmonische und Seitendifferenzen sind nicht simuliert.
+- Die HV-Verlangsamung zeigt die frontal betonte Form (typisch für Erwachsene und ältere Kinder); die okzipital betonte Form jüngerer Kinder ist nicht simuliert.
+- Ein generalisierter tonisch-klonischer Anfall wird nicht simuliert; die Notfall-Lektion beschreibt nur das Vorgehen.

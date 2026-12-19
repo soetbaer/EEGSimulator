@@ -256,7 +256,7 @@ Public Class NeuroSimTests
     <Fact>
     Public Sub Lektionen_haben_gueltige_Voreinstellungen()
         Dim lessons = LessonCatalog.Create()
-        Assert.Equal(23, lessons.Count)
+        Assert.Equal(36, lessons.Count)
         For Each les In lessons
             Assert.NotEqual("", les.Chapter)
             Assert.Contains(les.Preset.LowCutTc, LowCutOptions)
@@ -270,6 +270,179 @@ Public Class NeuroSimTests
             Assert.InRange(les.Preset.SelectedChannel, 0, les.Preset.Montage.Channels.Count - 1)
             ' Alpha (Augen zu) und Augenblinzeln (Augen auf) nicht gemeinsam voreinstellen
             Assert.False(les.Preset.Parts.Contains(SignalPart.Alpha) AndAlso les.Preset.Parts.Contains(SignalPart.Blinks))
+        Next
+    End Sub
+
+    ' ---------- Provokation und weitere Artefakte ----------
+
+    ''' <summary>Effektivwert eines Kanals zwischen zwei Zeitpunkten (s).</summary>
+    Private Shared Function Rms(x As Double(), fromSec As Double, toSec As Double) As Double
+        Dim a = CInt(fromSec * Fs), b = CInt(toSec * Fs)
+        Dim sum = 0.0
+        For i = a To b - 1 : sum += x(i) * x(i) : Next
+        Return Math.Sqrt(sum / (b - a))
+    End Function
+
+    Private Shared Function ChannelWith(montageId As String, label As String, parts As SignalPart(), p As Provocation) As Double()
+        Dim m = Montages.Get(montageId)
+        Dim index = m.IndexOf(label)
+        Assert.True(index >= 0, $"Kanal {label} fehlt in {montageId}")
+        Return Sim.Mix(m, parts, Nothing, False, p)(index)
+    End Function
+
+    ''' <summary>Anteil, den die Provokation allein in einem Kanal erzeugt (Differenz zu ohne Provokation).</summary>
+    Private Shared Function ProvocationOnly(montageId As String, label As String, parts As SignalPart(), p As Provocation) As Double()
+        Dim withP = ChannelWith(montageId, label, parts, p)
+        Dim without = ChannelWith(montageId, label, parts, Provocation.None)
+        Return withP.Zip(without, Function(a, b) a - b).ToArray()
+    End Function
+
+    <Fact>
+    Public Sub Augen_auf_blockiert_den_Alpha_Rhythmus()
+        Dim alpha = New SignalPart() {SignalPart.Alpha}
+        Dim o1 = ChannelWith(Montages.Ear, "O1-A1", alpha, Provocation.EyesOpenClose)
+        ' Augen zu (0–3,5 s) gegen Augen auf (4,2–6,8 s, nach dem Lidschlag), auf mehreren Seiten
+        For page = 10 To 50 Step 10
+            Assert.True(Rms(o1, page + 4.2, page + 6.8) < 0.45 * Rms(o1, page + 0.5, page + 3.4), $"Seite {page}")
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub Augen_auf_und_zu_wird_markiert()
+        Dim m = ProvocationPlan.Markers(Provocation.EyesOpenClose)
+        Assert.Contains(m, Function(x) x.Text = "Augen auf" AndAlso Math.Abs(x.Time - 3.5) < 0.001)
+        Assert.Contains(m, Function(x) x.Text = "Augen zu" AndAlso Math.Abs(x.Time - 7.0) < 0.001)
+        Assert.True(ProvocationPlan.EyesOpen(15.0))
+        Assert.False(ProvocationPlan.EyesOpen(18.0))
+    End Sub
+
+    <Fact>
+    Public Sub HV_Build_up_waechst_und_bildet_sich_zurueck()
+        Dim fz = ProvocationOnly(Montages.Ear, "Fz-A2", NothingOn, Provocation.HvBuildUp)
+        Dim before = Rms(fz, 0, 2), peak = Rms(fz, 32, 42), after = Rms(fz, 58, 65)
+        Assert.True(peak > 50, $"Höhepunkt {peak}")
+        Assert.True(before < 0.05 * peak)
+        Assert.True(after < 0.15 * peak)
+        ' frontal betont
+        Dim o1 = ProvocationOnly(Montages.Ear, "O1-A1", NothingOn, Provocation.HvBuildUp)
+        Assert.True(Rms(o1, 32, 42) < 0.5 * peak)
+    End Sub
+
+    <Fact>
+    Public Sub HV_Erwachsene_nur_leichte_Verlangsamung()
+        Dim mild = ProvocationOnly(Montages.Ear, "Fz-A2", NothingOn, Provocation.HvNormal)
+        Dim build = ProvocationOnly(Montages.Ear, "Fz-A2", NothingOn, Provocation.HvBuildUp)
+        Assert.True(Rms(mild, 32, 42) < 0.25 * Rms(build, 32, 42))
+    End Sub
+
+    <Fact>
+    Public Sub Absence_dauert_von_24_bis_33_s_und_ist_frontal_am_groessten()
+        Dim fz = ProvocationOnly(Montages.Ear, "Fz-A2", NothingOn, Provocation.HvAbsence)
+        Dim mild = ProvocationOnly(Montages.Ear, "Fz-A2", NothingOn, Provocation.HvNormal)
+        Dim sw = fz.Zip(mild, Function(a, b) a - b).ToArray()
+        Assert.True(Rms(sw, 25, 32) > 60)
+        Assert.True(Rms(sw, 14, 23.5) < 1)
+        Assert.True(Rms(sw, 34, 40) < 1)
+        Dim o1 = ProvocationOnly(Montages.Ear, "O1-A1", NothingOn, Provocation.HvAbsence)
+        Dim o1Mild = ProvocationOnly(Montages.Ear, "O1-A1", NothingOn, Provocation.HvNormal)
+        Assert.True(Rms(o1.Zip(o1Mild, Function(a, b) a - b).ToArray(), 25, 32) < 0.6 * Rms(sw, 25, 32))
+    End Sub
+
+    <Fact>
+    Public Sub Absence_hat_etwa_3_Komplexe_pro_Sekunde()
+        Dim fz = ProvocationOnly(Montages.Ear, "Fz-A2", NothingOn, Provocation.HvAbsence)
+        Dim mild = ProvocationOnly(Montages.Ear, "Fz-A2", NothingOn, Provocation.HvNormal)
+        ' Spitzen zählen: oberflächennegativ, also Minima unter −100 µV mit Abstand
+        Dim count = 0, last = -1000
+        For i = CInt(ProvocationPlan.AbsenceStart * Fs) To CInt(ProvocationPlan.AbsenceEnd * Fs)
+            Dim v = fz(i) - mild(i)
+            If v < -100 AndAlso i - last > CInt(0.25 * Fs) Then count += 1 : last = i
+        Next
+        Dim perSecond = count / (ProvocationPlan.AbsenceEnd - ProvocationPlan.AbsenceStart)
+        Assert.InRange(perSecond, 2.5, 3.6)
+    End Sub
+
+    <Fact>
+    Public Sub Photic_Driving_ist_bei_10_Hz_am_staerksten_und_hinten()
+        Dim o1 = ProvocationOnly(Montages.Ear, "O1-A1", NothingOn, Provocation.PhoticDriving)
+        Dim at = Function(start As Double) Rms(o1, start + 1, start + 5)
+        Dim hz2 = at(2), hz10 = at(22), hz25 = at(52)
+        Assert.True(hz10 > 1.5 * hz2, $"10 Hz {hz10}, 2 Hz {hz2}")
+        Assert.True(hz10 > 1.5 * hz25, $"10 Hz {hz10}, 25 Hz {hz25}")
+        Assert.True(Rms(o1, 8, 11.9) < 0.5)                     ' Pause ohne Blitze
+        Dim fz = ProvocationOnly(Montages.Ear, "Fz-A2", NothingOn, Provocation.PhoticDriving)
+        Assert.True(Rms(fz, 23, 27) < 0.2 * hz10)
+    End Sub
+
+    <Fact>
+    Public Sub Fotoparoxysmale_Reaktion_endet_kurz_nach_dem_Stopp()
+        Dim trains = ProvocationPlan.Trains(Provocation.PhotoParoxysmal)
+        Dim stopped = trains.First(Function(t) t.Hz = 15)
+        Assert.Equal(ProvocationPlan.PprStimStop, stopped.Stop)
+        Assert.True(stopped.Start < ProvocationPlan.PprStart AndAlso ProvocationPlan.PprStart < ProvocationPlan.PprStimStop)
+        ' nach dem Abbruch geht es von oben weiter (60 Hz, dann absteigend)
+        Assert.Equal(60.0, trains(4).Hz)
+        Assert.True(trains(5).Hz < trains(4).Hz)
+        Dim drivingOnly = ProvocationOnly(Montages.Ear, "Fz-A2", NothingOn, Provocation.PhoticDriving)
+        Dim ppr = ProvocationOnly(Montages.Ear, "Fz-A2", NothingOn, Provocation.PhotoParoxysmal)
+        Assert.True(Rms(ppr, 33, 34) > 50)
+        Assert.True(Rms(ppr, 35, 41) < 1)
+        Assert.True(Rms(drivingOnly, 33, 34) < 5)
+    End Sub
+
+    <Fact>
+    Public Sub Fotomyogene_Reaktion_ist_vorne_und_endet_mit_der_Serie()
+        Dim fp1 = ProvocationOnly(Montages.Excerpt, "Fp1-F3", NothingOn, Provocation.PhotoMyogenic)
+        Dim drive = ProvocationOnly(Montages.Excerpt, "Fp1-F3", NothingOn, Provocation.PhoticDriving)
+        Dim myo = fp1.Zip(drive, Function(a, b) a - b).ToArray()
+        Assert.True(Rms(myo, 33, 37) > 3)
+        Assert.True(Rms(myo, 37.2, 41.9) < 0.01)
+        Assert.True(Rms(myo, 2, 7) < 0.01)                     ' 2-Hz-Serie: keine Reaktion
+    End Sub
+
+    <Fact>
+    Public Sub Seitliche_Augenbewegung_ist_links_und_rechts_gegensinnig()
+        Dim eye = New SignalPart() {SignalPart.EyeMovement}
+        Dim f7 = Amplitude(Montages.Ear, "F7-A1", eye)
+        Assert.True(f7 > 40)
+        Dim left = Channel(Montages.Ear, "F7-A1", eye)
+        Dim right = Channel(Montages.Ear, "F8-A2", eye)
+        Dim corr = 0.0
+        For i = 0 To left.Length - 1 : corr += left(i) * right(i) : Next
+        Assert.True(corr < 0)
+        ' Phasenumkehr bei F7 in der Längsreihe
+        Dim gazeMax = Array.IndexOf(Sim.PartSignal(SignalPart.EyeMovement), Sim.PartSignal(SignalPart.EyeMovement).Max())
+        Dim a = Channel(Montages.Longitudinal, "Fp1-F7", eye)(gazeMax), b = Channel(Montages.Longitudinal, "F7-T3", eye)(gazeMax)
+        Assert.True(a * b < 0)
+    End Sub
+
+    <Fact>
+    Public Sub Pulsartefakt_betrifft_nur_Kanaele_mit_T4()
+        Dim pulse = New SignalPart() {SignalPart.Pulse}
+        Assert.True(Amplitude(Montages.Longitudinal, "F8-T4", pulse) > 20)
+        Assert.True(Amplitude(Montages.Longitudinal, "T4-T6", pulse) > 20)
+        Assert.True(Amplitude(Montages.Longitudinal, "Fp2-F8", pulse) < 0.001)
+        Assert.True(Amplitude(Montages.Longitudinal, "C4-P4", pulse) < 0.001)
+    End Sub
+
+    <Fact>
+    Public Sub Kauen_ist_temporal_staerker_als_zentral()
+        Dim chew = New SignalPart() {SignalPart.Chewing}
+        Assert.True(Amplitude(Montages.Longitudinal, "F7-T3", chew) > 3 * Amplitude(Montages.Longitudinal, "C3-P3", chew))
+    End Sub
+
+    <Fact>
+    Public Sub Kabelbewegung_betrifft_nur_die_bewegten_Elektroden()
+        Dim cable = New SignalPart() {SignalPart.CableMove}
+        Assert.True(Amplitude(Montages.Ear, "P3-A1", cable) > 50)
+        Assert.True(Amplitude(Montages.Ear, "P4-A2", cable) < 0.001)
+    End Sub
+
+    <Fact>
+    Public Sub Lektionen_mit_Provokation_oeffnen_den_Signal_Reiter()
+        For Each les In LessonCatalog.Create().Where(Function(l) l.Preset.Provocation <> Provocation.None)
+            Assert.Equal(Lesson.TabSignal, les.RightTab)
+            Assert.Contains(les.Preset.Provocation, ProvocationOptions)
         Next
     End Sub
 

@@ -27,6 +27,8 @@ Namespace Training
         Public Property Impedances As Double() = CType(EegSimulator.DefaultImpedances.Clone(), Double())
         ''' <summary>Gelbrücke zwischen F3 und C3 (zu niedrige Impedanz).</summary>
         Public Property SaltBridge As Boolean
+        ''' <summary>Provokation: Augen öffnen und schließen, Hyperventilation oder Fotostimulation.</summary>
+        Public Property Provocation As Provocation = Provocation.None
 
         Public ReadOnly Property LowCutHz As Double
             Get
@@ -50,6 +52,12 @@ Namespace Training
         Public Function WithMontage(montageId As String, channelLabel As String) As SimSettings
             Me.MontageId = montageId
             SelectedChannel = Math.Max(0, Montage.IndexOf(channelLabel))
+            Return Me
+        End Function
+
+        ''' <summary>Wählt die Provokation (für Lektions-Voreinstellungen).</summary>
+        Public Function WithProvocation(p As Provocation) As SimSettings
+            Provocation = p
             Return Me
         End Function
 
@@ -102,6 +110,25 @@ Namespace Training
             Return $"{s.ToString("0", De)} µV/mm"
         End Function
 
+        ''' <summary>Auswahl der Provokation in der Reihenfolge der Auswahlliste.</summary>
+        Public ReadOnly ProvocationOptions As Provocation() = {
+            Provocation.None, Provocation.EyesOpenClose,
+            Provocation.HvNormal, Provocation.HvBuildUp, Provocation.HvAbsence,
+            Provocation.PhoticDriving, Provocation.PhotoParoxysmal, Provocation.PhotoMyogenic}
+
+        Public Function ProvocationLabel(p As Provocation) As String
+            Select Case p
+                Case Provocation.EyesOpenClose : Return "Augen öffnen und schließen"
+                Case Provocation.HvNormal : Return "HV: leichte Verlangsamung"
+                Case Provocation.HvBuildUp : Return "HV: deutliche Verlangsamung"
+                Case Provocation.HvAbsence : Return "HV: Absence"
+                Case Provocation.PhoticDriving : Return "FS: Photic Driving"
+                Case Provocation.PhotoParoxysmal : Return "FS: fotoparoxysmale Reaktion"
+                Case Provocation.PhotoMyogenic : Return "FS: fotomyogene Reaktion"
+                Case Else : Return "Keine (Ruhe-EEG)"
+            End Select
+        End Function
+
     End Module
 
     ''' <summary>Beschreibung eines Signal-Bausteins für Oberfläche und Erklärungen.</summary>
@@ -136,7 +163,15 @@ Namespace Training
             New PartDescriptor With {.Part = SignalPart.Hum, .Label = "50-Hz-Einstreuung (Netz)", .Color = Theme.ColHum, .IsBrain = False, .TypicalHz = 50,
                 .Hint = "Netzstörung aus der Umgebung. Wie stark sie im EEG erscheint, hängt von den Impedanzen ab."},
             New PartDescriptor With {.Part = SignalPart.Ecg, .Label = "EKG-Artefakt", .Color = Theme.ColEcg, .IsBrain = False, .TypicalHz = 12,
-                .Hint = "Kleine Zacken im Takt des Herzschlags. In dieser Simulation in der Ohrreferenz am größten."}
+                .Hint = "Kleine Zacken im Takt des Herzschlags. In dieser Simulation in der Ohrreferenz am größten."},
+            New PartDescriptor With {.Part = SignalPart.EyeMovement, .Label = "Augenbewegungen (seitlich)", .Color = Theme.ColEyeMove, .IsBrain = False, .TypicalHz = 0.5,
+                .Hint = "Blick nach links und rechts: F7 und F8 schlagen gegensinnig aus (Hornhaut-Netzhaut-Dipol)."},
+            New PartDescriptor With {.Part = SignalPart.Chewing, .Label = "Kauen", .Color = Theme.ColChew, .IsBrain = False, .TypicalHz = 60,
+                .Hint = "Rhythmische Muskelschübe etwa 1- bis 2-mal pro Sekunde, temporal am stärksten."},
+            New PartDescriptor With {.Part = SignalPart.Pulse, .Label = "Pulsartefakt (T4)", .Color = Theme.ColPulse, .IsBrain = False, .TypicalHz = 1.2,
+                .Hint = "T4 liegt über einer Schlagader: langsame Wellen im Takt des Herzschlags, etwas nach der R-Zacke."},
+            New PartDescriptor With {.Part = SignalPart.CableMove, .Label = "Kabelbewegung", .Color = Theme.ColCable, .IsBrain = False, .TypicalHz = 1.5,
+                .Hint = "Die Kabel von P3, O1 und T5 werden bewegt: kurze Phasen mit großen, unregelmäßigen Ausschlägen."}
         }
 
         Public Function [Get](p As SignalPart) As PartDescriptor
