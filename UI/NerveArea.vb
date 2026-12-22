@@ -469,7 +469,7 @@ Namespace UI
             Next
             For Each p In _pointStudy.Points
                 Dim key = p.Key
-                Dim b As New FlatButton With {.Font = Theme.FontSmallBold, .Tag = p, .Margin = New Padding(0, 2, 6, 0), .AccessibleName = $"{p.Key}: {p.Name}"}
+                Dim b As New FlatButton With {.Font = Theme.FontSmallBold, .Tag = p, .Margin = New Padding(0, 2, 6, 0), .AccessibleName = $"{p.Key}: {p.Name}{If(p.Sign = "", "", If(p.Sign = "+", ", Plus-Eingang", ", Minus-Eingang"))}"}
                 b.FlatAppearance.BorderSize = 1
                 AddHandler b.Click, Sub() SelectPoint(key)
                 _points.Controls.Add(b)
@@ -485,7 +485,7 @@ Namespace UI
             Dim sc = DeviceDpi / 96.0F
             Dim textOf = Function(b As Control, withName As Boolean) As String
                              Dim p = CType(b.Tag, NervePoint)
-                             Return If(withName, $"{p.Key}  {p.Name}", p.Key)
+                             Return If(withName, $"{p.ShortLabel}  {p.Name}", p.ShortLabel)
                          End Function
             Dim widthOf = Function(text As String) TextRenderer.MeasureText(text, Theme.FontSmallBold).Width + CInt(14 * sc)
             Dim full = buttons.Sum(Function(b) widthOf(textOf(b, True)) + b.Margin.Horizontal) <= _points.ClientSize.Width
@@ -505,7 +505,7 @@ Namespace UI
                 b.AccessibleDescription = If(sel, "ausgewählt", "")
             Next
             Dim point = _settings.Study.Points.First(Function(p) p.Key = _pointKey)
-            _pointText.Text = $"{If(point.IsStimulus, "Reizort " & point.Key & ", ", "")}{point.Name}: {point.Text}"
+            _pointText.Text = $"{If(point.IsStimulus, "Reizort " & point.Key & ", ", "")}{If(point.Key = "A", "Aktive Elektrode", point.Name)}{If(point.Sign = "", "", $" ({point.Sign})")}: {point.Text}"
             _schema.SetState(_settings, _pointKey)
         End Sub
 

@@ -9,7 +9,7 @@ Imports NeuroSim.Simulation
 Namespace UI
 
     ''' <summary>
-    ''' Schema von Arm oder Bein mit Nerv, Reizorten (Ziffern), Ableitelektrode (A), Referenz (R) und Erde (E).
+    ''' Schema von Arm oder Bein mit Nerv, Reizorten (Ziffern), Ableitelektrode (A, −), Referenz (R, +) und Erde (E).
     ''' Am gewählten Reizort ist der Reizblock mit Kathode und Anode zu sehen.
     ''' </summary>
     Public Class NerveSchemaView
@@ -108,6 +108,15 @@ Namespace UI
                 End Using
                 TextRenderer.DrawText(g, q.Key, Theme.FontSmallBold, Rectangle.Round(circle), Color.White,
                                       TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding Or TextFormatFlags.NoClipping)
+                If q.Sign <> "" Then
+                    ' Verstärkereingang unter dem Punkt: Ableitung −, Referenz +
+                    Dim px = DeviceDpi / 96.0F
+                    Dim half = 6 * px, y = c.Y + r + 10 * px
+                    Using pen As New Pen(PointColor(q.Key), 3 * px)
+                        g.DrawLine(pen, c.X - half, y, c.X + half, y)
+                        If q.Sign = "+" Then g.DrawLine(pen, c.X, y - half, c.X, y + half)
+                    End Using
+                End If
             Next
         End Sub
 

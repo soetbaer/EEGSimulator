@@ -67,9 +67,10 @@ Namespace Training
             ' ---------- 2. Reizen und Ableiten ----------
             L.Add(Make(ChapterStimulus, "Die Elektroden an den richtigen Ort", Lesson.TabLead, "A", Good(NerveId.Median),
                 InfoBlock.Para("Bei der motorischen Messung liegen drei Elektroden auf der Haut:"),
-                InfoBlock.Bullet("**A, Ableitung:** mitten auf dem Muskelbauch. Dort tritt der Nerv in den Muskel ein (Endplattenregion)."),
-                InfoBlock.Bullet("**R, Referenz:** über einer elektrisch ruhigen Stelle, also Sehne oder Knochen."),
+                InfoBlock.Bullet("**A, Aktiv (−):** die Ableitelektrode, mitten auf dem Muskelbauch. Dort tritt der Nerv in den Muskel ein (Endplattenregion)."),
+                InfoBlock.Bullet("**R, Referenz (+):** über einer elektrisch ruhigen Stelle, also Sehne oder Knochen."),
                 InfoBlock.Bullet("**E, Erde:** zwischen Reiz- und Ableitelektrode."),
+                InfoBlock.Tip("Die aktive Elektrode gehört an den **Minus-Eingang** des Verstärkers, die Referenz an den **Plus-Eingang**. Dann zeigt die negative Antwort nach oben. Sind beide vertauscht, steht die Kurve auf dem Kopf."),
                 InfoBlock.Warning("Beginnt die Kurve mit einem Ausschlag nach unten (positive Vorwelle), liegt die Ableitelektrode meist nicht über der Endplattenregion. Dann die Elektrode versetzen."),
                 InfoBlock.Tip("Der Abstand zwischen Reizort 1 und Ableitelektrode ist festgelegt, sonst passt der Grenzwert der DML nicht. Am N. medianus nennt die Leitlinie zum Karpaltunnelsyndrom 6,5 cm."),
                 InfoBlock.TryIt("Wählen Sie rechts einen anderen Nerv und suchen Sie im Schema A, R und E.")))

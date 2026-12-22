@@ -615,6 +615,15 @@ Public Class NeuroSimTests
     End Sub
 
     <Fact>
+    Public Sub Neurographie_aktive_Elektrode_Minus_Referenz_Plus()
+        For Each study In NerveCatalog.All.SelectMany(Function(n) {n.Motor, n.Sensory}).Where(Function(x) x IsNot Nothing)
+            Assert.Equal("−", study.Points.Single(Function(p) p.Key = "A").Sign)
+            Assert.Equal("+", study.Points.Single(Function(p) p.Key = "R").Sign)
+            Assert.True(study.Points.Where(Function(p) p.IsStimulus OrElse p.Key = "E").All(Function(p) p.Sign = ""))
+        Next
+    End Sub
+
+    <Fact>
     Public Sub Neurographie_schwacher_Reiz_macht_Antwort_klein()
         Dim s = NerveSet(NerveId.Median)
         Dim full = NerveSimulator.Compute(s).Traces(0)
