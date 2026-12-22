@@ -24,7 +24,7 @@ Namespace UI
             ColumnCount = names.Length
             RowCount = 1
             Margin = New Padding(0)
-            Padding = New Padding(If(subtle, 2, 0))
+            Padding = New Padding(3)
             BackColor = Theme.AccentLight
             For i = 0 To names.Length - 1
                 Dim idx = i
@@ -36,6 +36,16 @@ Namespace UI
                 Controls.Add(b, i, 0)
             Next
             SelectedIndex = 0
+        End Sub
+
+        ''' <summary>Heller Hintergrund mit abgerundeten Ecken; außen scheint die Fläche darunter durch.</summary>
+        Protected Overrides Sub OnPaintBackground(e As PaintEventArgs)
+            e.Graphics.Clear(If(Parent Is Nothing, BackColor, Parent.BackColor))
+            e.Graphics.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias
+            e.Graphics.PixelOffsetMode = Drawing2D.PixelOffsetMode.HighQuality
+            Using path = Theme.RoundRect(New RectangleF(0, 0, Width, Height), 8 * DeviceDpi / 96.0F), b As New SolidBrush(BackColor)
+                e.Graphics.FillPath(b, path)
+            End Using
         End Sub
 
         ''' <summary>Blendet Segmente aus, die gerade nicht zur Wahl stehen; die übrigen teilen sich die Breite.</summary>

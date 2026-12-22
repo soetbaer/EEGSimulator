@@ -36,6 +36,12 @@ Namespace UI
         ''' <summary>Beispielkurve für die Startseite, Werte von −1 bis 1 (positiv = nach oben).</summary>
         Public MustOverride Function PreviewCurve(points As Integer) As Single()
 
+        ''' <summary>
+        ''' Länge der Beispielkurve in Kartenbreiten. 1: Antwort auf einen Reiz, sie baut sich beim Überfahren neu auf.
+        ''' Mehr: laufendes Signal, das beim Überfahren einmal durchläuft und am Ende nahtlos an den Anfang anschließt.
+        ''' </summary>
+        Public Overridable ReadOnly Property PreviewWidths As Integer = 1
+
     End Class
 
 End Namespace

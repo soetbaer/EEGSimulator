@@ -128,11 +128,19 @@ Namespace UI
         End Sub
 
         ''' <summary>Eine Sekunde Alpha-Rhythmus aus Lektion 1 (P3-O1), negativ nach oben wie im EEG.</summary>
+        Public Overrides ReadOnly Property PreviewWidths As Integer = 2
+
         Public Overrides Function PreviewCurve(points As Integer) As Single()
             Dim s = _lessons(0).Preset
             Dim ch = _sim.Mix(s.Montage, s.Parts, s.Impedances, s.SaltBridge, s.Provocation)(s.SelectedChannel)
-            Dim samples = EegSimulator.SampleRate
-            Dim curve = Enumerable.Range(0, points).Select(Function(i) -CSng(ch(CInt(Math.Floor(i * samples / points))))).ToArray()
+            ' eine Kartenbreite zeigt eine Sekunde; die erste Sekunde dient nur zum Überblenden am Ende
+            Dim rate = CInt(EegSimulator.SampleRate), total = points * PreviewWidths, blend = points \ 4
+            Dim value = Function(i As Integer) -CSng(ch(rate + CInt(Math.Floor(i * rate / points))))
+            Dim curve = Enumerable.Range(0, total).Select(
+                Function(i)
+                    Dim part = Math.Max(0.0F, CSng(i - (total - blend)) / blend)
+                    Return If(part = 0, value(i), value(i) * (1 - part) + value(i - total) * part)
+                End Function).ToArray()
             Dim peak = Math.Max(0.001F, curve.Max(Function(v) Math.Abs(v)))
             Return curve.Select(Function(v) v / peak).ToArray()
         End Function

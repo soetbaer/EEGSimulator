@@ -823,4 +823,313 @@ Public Class NeuroSimTests
         Next
     End Sub
 
+    ' ---------- VEP ----------
+
+    Private Shared Function Vep(Optional edit As Action(Of VepSettings) = Nothing) As (S As VepSettings, R As VepResult)
+        Dim s As New VepSettings()
+        If edit IsNot Nothing Then edit(s)
+        Return (s, VepSimulator.Compute(s))
+    End Function
+
+    <Fact>
+    Public Sub Sehwinkel_und_Abstand_passen_zusammen()
+        ' Milnik: 1,5 cm Kantenlänge und 50 Bogenminuten ergeben 103 cm
+        For Each pair In {(Mm:=15.0, Cm:=103), (Mm:=13.0, Cm:=89), (Mm:=10.0, Cm:=69)}
+            Assert.Equal(pair.Cm, CInt(New VepSettings With {.CheckMm = pair.Mm}.IdealDistanceCm))
+        Next
+        Assert.InRange(New VepSettings().CheckMinutes, 50, 53)
+        Assert.InRange(New VepSettings With {.CheckMm = 4.4}.CheckMinutes, 14, 16)
+    End Sub
+
+    <Fact>
+    Public Sub VEP_Standarduntersuchung_ist_unauffaellig()
+        Dim v = Vep()
+        Assert.Empty(VepReport.TechnicalProblems(v.S, v.R))
+        Assert.Equal(6, VepReport.Rows(v.S, v.R).Count)
+        Assert.DoesNotContain(VepReport.Rows(v.S, v.R), Function(x) x.State = ValueState.Abnormal)
+        For eye = 0 To 1
+            Assert.InRange(v.R.Latency(v.S, eye, 1), 97, 105)
+            Assert.InRange(v.R.Latency(v.S, eye, 0), 68, 80)
+            ' P100 ist positiv
+            Assert.True(v.R.Eyes(eye).Mean(CInt(v.R.Latency(v.S, eye, 1) / VepSimulator.StepMs)) > 3)
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub VEP_Bedingungen_verschieben_die_P100_in_die_richtige_Richtung()
+        Dim normal = Vep()
+        Dim shift = Function(edit As Action(Of VepSettings)) As Double
+                        Dim v = Vep(edit)
+                        Assert.NotEmpty(VepReport.TechnicalProblems(v.S, v.R))
+                        Return v.R.Latency(v.S, 0, 1) - normal.R.Latency(normal.S, 0, 1)
+                    End Function
+        Assert.InRange(shift(Sub(s) s.DistanceCm = 65), -6, -1)
+        Assert.InRange(shift(Sub(s) s.DistanceCm = 140), 1, 6)
+        Assert.InRange(shift(Sub(s) s.Contrast = 40), 4, 10)
+        Assert.InRange(shift(Sub(s) s.Room = VepRoom.Bright), 2, 9)
+        Assert.InRange(shift(Sub(s) s.LagCorrected = False), 7, 12)
+        Assert.InRange(shift(Sub(s) s.Glasses = False), 6, 15)
+        Assert.InRange(shift(Sub(s) s.Pupil = VepPupil.Narrow), 6, 13)
+        Assert.InRange(shift(Sub(s) s.Pupil = VepPupil.Wide), -11, -5)
+        Assert.InRange(shift(Sub(s) s.Gaze = VepGaze.Wandering), 5, 20)
+        Assert.InRange(shift(Sub(s) s.HighCut = 30), 2, 6)
+    End Sub
+
+    <Fact>
+    Public Sub VEP_ohne_Antwort_bei_falschem_Blick_schnellem_Reiz_oder_fehlendem_Mitteln()
+        For Each edit In New Action(Of VepSettings)() {Sub(s) s.Gaze = VepGaze.Away, Sub(s) s.Gaze = VepGaze.Low, Sub(s) s.Rate = 8.3, Sub(s) s.Averages = 1}
+            Dim v = Vep(edit)
+            Assert.False(v.R.AllMeasurable)
+            Assert.NotEmpty(VepReport.TechnicalProblems(v.S, v.R))
+            ' ein Fehler der Untersuchung ist kein Befund
+            Assert.DoesNotContain(VepReport.Rows(v.S, v.R), Function(x) x.State = ValueState.Abnormal)
+        Next
+        ' zu tiefer Blick kehrt die Kurve um
+        Dim normal = Vep().R.Eyes(0).Mean, low = Vep(Sub(s) s.Gaze = VepGaze.Low).R.Eyes(0).Mean
+        Assert.True(normal(202) > 3 AndAlso low(202) < -3)
+    End Sub
+
+    <Fact>
+    Public Sub Mitteln_macht_die_Durchgaenge_gleicher()
+        Dim spread = Function(n As Integer) As Double
+                         Dim e = Vep(Sub(s) s.Averages = n).R.Eyes(0)
+                         Return Math.Sqrt(e.Runs(0).Select(Function(v, i) (v - e.Runs(1)(i)) ^ 2).Average())
+                     End Function
+        Assert.InRange(spread(25) / spread(100), 1.6, 2.4)
+        Dim few = Vep(Sub(s) s.Averages = 25), many = Vep()
+        Assert.True(VepReport.RunDifference(few.R) > VepReport.RunLimit)
+        Assert.True(VepReport.RunDifference(many.R) <= VepReport.RunLimit)
+    End Sub
+
+    <Fact>
+    Public Sub Netzbrummen_bleibt_nur_bei_geradem_Reiztakt()
+        Assert.True(EvokedMath.LocksToMains(2))
+        Assert.False(EvokedMath.LocksToMains(1.7))
+    End Sub
+
+    <Fact>
+    Public Sub VEP_Befunde_zeigen_das_richtige_Muster()
+        Dim abnormal = Function(finding As VepFinding) As String
+                           Dim v = Vep(Sub(s) s.Finding = finding)
+                           Assert.Empty(VepReport.TechnicalProblems(v.S, v.R))
+                           Return String.Join("; ", VepReport.Rows(v.S, v.R).Where(Function(x) x.State = ValueState.Abnormal).Select(Function(x) x.Name))
+                       End Function
+        Assert.Equal("P100 rechtes Auge; Seitenunterschied der P100", abnormal(VepFinding.Demyelination))
+        Assert.Equal("P100 rechtes Auge", abnormal(VepFinding.Loss))
+        Assert.Equal("Seitenunterschied der Amplitude", abnormal(VepFinding.AxonLoss))
+        Assert.Equal("", abnormal(VepFinding.WShape))
+        ' ohne Augenklappe verdeckt das gesunde Auge den Schaden
+        Dim open = Vep(Sub(s)
+                           s.Finding = VepFinding.Demyelination
+                           s.Patched = False
+                       End Sub)
+        Assert.True(open.R.Latency(open.S, 0, 1) < VepReport.LimitLarge)
+        Assert.Contains(VepReport.TechnicalProblems(open.S, open.R), Function(t) t.Contains("nicht abgedeckt"))
+    End Sub
+
+    <Fact>
+    Public Sub Eigene_Normwerte_gelten_nur_unter_ihren_Bedingungen()
+        Dim s As New VepSettings With {.LagCorrected = False}
+        s.Norm = VepSimulator.CollectNorm(s, 40)
+        Assert.InRange(s.Norm.Mean, 107, 113)
+        Assert.InRange(s.Norm.Sd, 3.5, 6)
+        Assert.Equal(s.Norm.Mean + 2.5 * s.Norm.Sd, s.Norm.Limit, 6)
+        Assert.Empty(VepReport.TechnicalProblems(s, VepSimulator.Compute(s)))
+        ' die untersuchte Person ändert daran nichts, der Raum schon
+        s.Finding = VepFinding.Demyelination
+        Assert.Empty(VepReport.TechnicalProblems(s, VepSimulator.Compute(s)))
+        s.DistanceCm = 90
+        Assert.Contains(VepReport.TechnicalProblems(s, VepSimulator.Compute(s)), Function(t) t.Contains("eigenen Normwerte"))
+    End Sub
+
+    <Fact>
+    Public Sub VEP_Marker_von_Hand_werden_geprueft()
+        Dim v = Vep(Sub(s) s.Markers(0)(1) = 122)
+        Assert.Contains(VepReport.TechnicalProblems(v.S, v.R), Function(t) t.Contains("P100") AndAlso t.Contains("zu spät"))
+        Dim copy = v.S.Clone()
+        copy.Markers(0)(1) = 100
+        Assert.Equal(122.0, v.S.Markers(0)(1).Value)
+    End Sub
+
+    <Fact>
+    Public Sub VEP_Lektionen_sind_vollstaendig()
+        Dim lessons = VepLessons.Create()
+        Dim changes = Enumerable.Range(1, lessons.Count - 1).Count(Function(i) lessons(i).Chapter <> lessons(i - 1).Chapter)
+        Assert.Equal(lessons.Select(Function(l) l.Chapter).Distinct().Count(), changes + 1)
+        For Each l In lessons
+            Assert.InRange(l.RightTab, 0, 2)
+            Assert.Contains(l.PointKey, "ARE123")
+            Assert.NotEmpty(l.Blocks)
+            Assert.NotEmpty(VepReport.Describe(l.Preset, VepSimulator.Compute(l.Preset)))
+        Next
+    End Sub
+
+    Private Shared Function Sep(limb As SepLimb, Optional edit As Action(Of SepSettings) = Nothing) As (S As SepSettings, R As SepResult)
+        Dim s As New SepSettings(limb) With {.Channels = 4}
+        If edit IsNot Nothing Then edit(s)
+        Return (s, SepSimulator.Compute(s))
+    End Function
+
+    <Theory>
+    <InlineData(SepLimb.Arm)>
+    <InlineData(SepLimb.Leg)>
+    Public Sub SEP_gesund_ist_mit_jeder_Kanalzahl_unauffaellig(limb As SepLimb)
+        For channels = 1 To 4
+            Dim count = channels
+            Dim v = Sep(limb, Sub(s) s.Channels = count)
+            Assert.Equal(channels, v.S.Sites.Count())
+            Assert.Empty(SepReport.TechnicalProblems(v.S, v.R))
+            Assert.Empty(SepReport.Abnormalities(v.S, v.R))
+            For Each site In v.S.Sites
+                Assert.True(v.R.Traces(0)(site).Measurable AndAlso v.R.Traces(1)(site).Measurable)
+            Next
+        Next
+        Dim all = Sep(limb)
+        Dim times = {SepSite.Nerve, SepSite.Cord, SepSite.Neck, SepSite.Cortex}.Select(Function(site) all.R.Latency(all.S, 0, site)).ToArray()
+        Assert.True(times.OrderBy(Function(t) t).SequenceEqual(times))
+        Assert.InRange(times(3), If(limb = SepLimb.Arm, 18.5, 37.5), If(limb = SepLimb.Arm, 20.5, 40.5))
+    End Sub
+
+    <Theory>
+    <InlineData(SepLimb.Arm, SepFinding.Roots, "Nerve,Cord,Neck,Cortex")>
+    <InlineData(SepLimb.Arm, SepFinding.LowerCord, "Cord,Neck,Cortex")>
+    <InlineData(SepLimb.Arm, SepFinding.UpperCord, "Neck,Cortex")>
+    <InlineData(SepLimb.Arm, SepFinding.Brain, "Cortex")>
+    <InlineData(SepLimb.Arm, SepFinding.Neuropathy, "Nerve,Cord,Neck,Cortex")>
+    <InlineData(SepLimb.Leg, SepFinding.Roots, "Cord,Neck,Cortex")>
+    <InlineData(SepLimb.Leg, SepFinding.LowerCord, "Neck,Cortex")>
+    <InlineData(SepLimb.Leg, SepFinding.Brain, "Cortex")>
+    <InlineData(SepLimb.Leg, SepFinding.Neuropathy, "Cord,Neck,Cortex")>
+    Public Sub SEP_Befunde_zeigen_den_Ort_der_Stoerung(limb As SepLimb, finding As SepFinding, expected As String)
+        For channels = 1 To 4
+            Dim count = channels
+            Dim v = Sep(limb, Sub(s)
+                                  s.Channels = count
+                                  s.Finding = finding
+                              End Sub)
+            Assert.Empty(SepReport.TechnicalProblems(v.S, v.R))
+            ' einzelne Gipfel, ohne die Zeilen für die Abstände
+            Dim peaks = SepReport.Abnormalities(v.S, v.R).Where(Function(t) Not t.StartsWith("Abstand")).ToList()
+            For Each site In v.S.Sites
+                Dim name = SepReport.PeakName(limb, site)
+                Assert.True(peaks.Any(Function(t) t.StartsWith(name)) = expected.Split(","c).Contains(site.ToString()), $"{limb} {finding} {channels}: {name}; " & String.Join("; ", peaks))
+            Next
+            Assert.True(SepReport.Describe(v.S, v.R).Any(Function(b) b.Kind = NeuroSim.UI.BlockKind.Tip))
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub SEP_Fehler_werden_erkannt_und_nicht_als_Befund_gewertet()
+        For Each limb In {SepLimb.Arm, SepLimb.Leg}
+            For Each edit In New Action(Of SepSettings)() {
+                Sub(s) s.Strength = SepStrength.Weak, Sub(s) s.Strength = SepStrength.Strong, Sub(s) s.CathodeProximal = False, Sub(s) s.Scalp = SepScalp.SameSide,
+                Sub(s) s.SkinTemperature = 28, Sub(s) s.Relaxed = False, Sub(s) s.Impedance = 15, Sub(s) s.Rate = 5, Sub(s) s.Rate = 9.7,
+                Sub(s) s.Filter = SepFilter.LowCutTooHigh, Sub(s) s.Filter = SepFilter.HighCutTooLow, Sub(s) s.Averages = 1, Sub(s) s.Averages = 100}
+                Dim v = Sep(limb, edit)
+                Assert.NotEmpty(SepReport.TechnicalProblems(v.S, v.R))
+                Assert.DoesNotContain(SepReport.Abnormalities(v.S, v.R), Function(t) t.Contains("fehlt"))
+            Next
+            ' Kälte verspätet die Gipfel, der Abstand zwischen Rückenmark und Hirnrinde bleibt
+            Dim warm = Sep(limb), cold = Sep(limb, Sub(s) s.SkinTemperature = 28)
+            Dim gap = Function(v As (S As SepSettings, R As SepResult)) v.R.Latency(v.S, 0, SepSite.Cortex) - v.R.Latency(v.S, 0, SepSite.Cord)
+            Assert.True(cold.R.Latency(cold.S, 0, SepSite.Cortex) > warm.R.Latency(warm.S, 0, SepSite.Cortex) + 0.8)
+            Assert.InRange(gap(cold) - gap(warm), -0.3, 0.3)
+            Assert.True(Not Sep(limb, Sub(s) s.Averages = 1).R.Traces(0)(SepSite.Cortex).Measurable)
+        Next
+    End Sub
+
+    <Theory>
+    <InlineData(SepLimb.Arm)>
+    <InlineData(SepLimb.Leg)>
+    Public Sub SEP_Lektionen_sind_vollstaendig(limb As SepLimb)
+        Dim lessons = If(limb = SepLimb.Arm, SepLessons.CreateArm(), SepLessons.CreateLeg())
+        Dim changes = Enumerable.Range(1, lessons.Count - 1).Count(Function(i) lessons(i).Chapter <> lessons(i - 1).Chapter)
+        Assert.Equal(lessons.Select(Function(l) l.Chapter).Distinct().Count(), changes + 1)
+        ' für jede Kanalzahl ein eigenes Kapitel
+        Assert.Equal(4, lessons.Select(Function(l) l.Preset.Channels).Distinct().Count())
+        For Each l In lessons
+            Assert.Equal(limb, l.Preset.Limb)
+            Assert.InRange(l.RightTab, 0, 2)
+            Assert.Contains(l.PointKey, l.Preset.Sites.Select(Function(x) x.ToString()).Concat({"R", "H", "B", "E", "S"}))
+            Assert.NotEmpty(l.Blocks)
+            Assert.NotEmpty(SepReport.Describe(l.Preset, SepSimulator.Compute(l.Preset)))
+        Next
+    End Sub
+
+    Private Shared Function Mep(muscle As MepMuscle, Optional edit As Action(Of MepSettings) = Nothing) As (S As MepSettings, R As MepResult)
+        Dim s = MepLessons.Create().First().Preset.Clone()
+        s.Muscle = muscle
+        s.Intensity = If(muscle = MepMuscle.Hand, 55, 75)
+        s.WindowMs = If(muscle = MepMuscle.Hand, 50, 100)
+        If edit IsNot Nothing Then edit(s)
+        Return (s, MepSimulator.Compute(s))
+    End Function
+
+    <Theory>
+    <InlineData(MepMuscle.Hand)>
+    <InlineData(MepMuscle.Shin)>
+    Public Sub MEP_Werte_und_Befunde_passen(muscle As MepMuscle)
+        Dim abnormal = Function(finding As MepFinding) As String
+                           Dim v = Mep(muscle, Sub(s) s.Finding = finding)
+                           Assert.Empty(MepReport.TechnicalProblems(v.S, v.R))
+                           Return String.Join("; ", MepReport.Rows(v.S, v.R).Where(Function(x) x.State = ValueState.Abnormal).Select(Function(x) x.Name.Split(","c)(0)))
+                       End Function
+        Assert.Equal("", abnormal(MepFinding.Healthy))
+        Assert.Equal("Gesamtzeit KML; Zentrale Zeit ZML; Seitenunterschied der ZML", abnormal(MepFinding.SlowTract))
+        Assert.Equal("Amplitude in % vom Nervenreiz", abnormal(MepFinding.FibreLoss))
+        Assert.Equal("Gesamtzeit KML; Zentrale Zeit ZML", abnormal(MepFinding.NeckStenosis))
+        Assert.Equal("Gesamtzeit KML; Periphere Zeit PML", abnormal(MepFinding.Peripheral))
+    End Sub
+
+    <Fact>
+    Public Sub MEP_Spule_Reizstaerke_und_Anspannung_wirken()
+        For Each muscle In {MepMuscle.Hand, MepMuscle.Shin}
+            Dim normal = Mep(muscle), relaxed = Mep(muscle, Sub(s) s.Contracted = False)
+            Assert.InRange(relaxed.R.Total(relaxed.S, 0) - normal.R.Total(normal.S, 0), 1, 3)
+            Assert.True(relaxed.R.Sides(0).Amplitude < normal.R.Sides(0).Amplitude)
+            For Each edit In New Action(Of MepSettings)() {Sub(s) s.OnTarget = False,
+                Sub(s)
+                    s.Coil = MepCoil.Round
+                    s.OnTarget = False
+                End Sub,
+                Sub(s) s.CurrentCorrect = False, Sub(s) s.Intensity = 35}
+                Dim v = Mep(muscle, edit)
+                Assert.NotEmpty(MepReport.TechnicalProblems(v.S, v.R))
+                Assert.True(Not v.R.Sides(0).Measurable OrElse v.R.Sides(0).Amplitude < normal.R.Sides(0).Amplitude)
+            Next
+            ' Ruheschwelle: etwa die Hälfte der Reize erreicht 50 µV
+            Dim threshold = Mep(muscle, Sub(s)
+                                            s.Contracted = False
+                                            s.Intensity = CInt(MepSimulator.RestingThreshold(s, 1))
+                                        End Sub)
+            Assert.InRange(threshold.R.Sides(1).Hits, 3, 8)
+            Assert.Equal(10, normal.R.Sides(0).Hits)
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub MEP_Lektionen_sind_vollstaendig()
+        For Each l In MepLessons.Create()
+            Assert.InRange(l.RightTab, 0, 2)
+            Assert.Contains(l.PointKey, "KWARE")
+            Assert.NotEmpty(l.Blocks)
+            Assert.NotEmpty(MepReport.Describe(l.Preset, MepSimulator.Compute(l.Preset)))
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub EP_Einleitung_zeigt_jede_Art_erst_nach_genug_Mittelungen()
+        For Each kind As EvokedKind In [Enum].GetValues(GetType(EvokedKind))
+            Dim usual = EvokedIntroSimulator.Compute(New EvokedIntroSettings With {.Kind = kind, .Averages = EvokedIntroSimulator.UsualAverages(kind)})
+            Assert.True(usual.IsClear, $"{kind}: {usual.Clarity}")
+            If kind <> EvokedKind.Motor Then Assert.False(EvokedIntroSimulator.Compute(New EvokedIntroSettings With {.Kind = kind, .Averages = 1}).IsClear)
+        Next
+        For Each l In EvokedIntroLessons.Create()
+            Assert.InRange(l.RightTab, 0, 2)
+            Assert.Equal(l.Preset.Kind.ToString(), l.PointKey)
+            Assert.NotEmpty(l.Blocks)
+            Assert.NotEmpty(EvokedIntroReport.Describe(l.Preset, EvokedIntroSimulator.Compute(l.Preset)))
+        Next
+    End Sub
+
 End Class

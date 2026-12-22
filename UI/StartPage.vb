@@ -1,5 +1,6 @@
 Option Strict On
 
+Imports System.Diagnostics
 Imports System.Drawing
 Imports System.Windows.Forms
 Imports NeuroSim.Services
@@ -7,15 +8,13 @@ Imports NeuroSim.Services
 Namespace UI
 
     ''' <summary>
-    ''' Startseite beim Programmstart: sagt in wenigen Zeilen, worum es geht, und zeigt je Lernbereich eine Karte.
-    ''' Hier wird auch die automatische Update-Suche ein- oder ausgeschaltet.
-    ''' Liegt als Fläche über dem ganzen Fenster, bis ein Bereich gewählt ist.
+    ''' Startseite beim Programmstart: je Lernbereich eine Karte, alle nebeneinander.
+    ''' Darunter, immer sichtbar, die Schalter für Update-Suche und Startseite.
+    ''' Liegt unter der Kopfzeile, bis ein Bereich gewählt ist.
     ''' </summary>
     ''' <remarks>
-    ''' Gestaltung: eine klare Hauptaktion (gefüllt) und eine Nebenaktion (getönt), Abstände im 8er-Raster,
-    ''' alle Texte linksbündig an einer Kante, Schaltflächen mindestens 44 px hoch, beide Einstellungen als
-    ''' Schalter, die den eingeschalteten Zustand beschreiben. Alle Texte wachsen in der Höhe mit, damit bei
-    ''' großer Bildschirmskalierung nichts abgeschnitten wird.
+    ''' Die Karten rücken in niedrigen Fenstern zusammen (kleinere Kurve, engere Abstände). Erst wenn auch
+    ''' das nicht reicht, wird gescrollt. Die Leiste mit den Schaltern bleibt dabei immer stehen.
     ''' </remarks>
     Public Class StartPage
         Inherits Panel
@@ -23,99 +22,93 @@ Namespace UI
         ''' <summary>Der Benutzer hat einen Bereich gewählt (lessonMode: True = Lektionen, False = Simulator).</summary>
         Public Event AreaChosen(area As AreaPage, lessonMode As Boolean)
 
-        Private Const CardWidth As Integer = 752
-        Private Const PadX As Integer = 40
-        Private Const Inner As Integer = CardWidth - 2 * PadX
-        Private Const Gap As Integer = 16
+        ' Maße bei 100 % Bildschirmskalierung
+        Private Const MaxWidth As Integer = 1080
+        Private Const MinWidth As Integer = 780
+        Private Const SideMargin As Integer = 24
+        Private Const Gap As Integer = 20
         ' Text neben einem Schalter beginnt hier (Breite des Schalters + Abstand, siehe ToggleSwitch)
         Private Const ToggleTextIndent As Integer = 52
 
-        Private ReadOnly _card As New Panel()
-        Private ReadOnly _flow As New FlowLayoutPanel()
+        Private ReadOnly _page As New Panel()
+        Private ReadOnly _title As New Label()
+        Private ReadOnly _intro As New Label()
+        Private ReadOnly _cards As New List(Of StartCard)
+        Private ReadOnly _settings As New Panel()
         Private ReadOnly _footer As New LinkLabel()
         Private ReadOnly _tglUpdate As New ToggleSwitch()
         Private ReadOnly _tglShow As New ToggleSwitch()
+        Private ReadOnly _hintUpdate As New Label()
+        Private ReadOnly _hintShow As New Label()
         Private ReadOnly _tips As New ToolTip() With {.AutoPopDelay = 15000, .InitialDelay = 400}
-        Private ReadOnly _lessonButtons As New List(Of (Area As AreaPage, Button As Button))
 
         Public Sub New(areas As IReadOnlyList(Of AreaPage))
-            ' Nicht angedockt, sondern über die ganze Fläche verankert: So liegt die Seite auch
-            ' über Kopfzeile und Seitenleisten (angedockte Flächen teilen sich sonst den Platz).
-            Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
             BackColor = Theme.AppBack
-            AutoScroll = True
             Font = Theme.FontBase
 
-            _card.BackColor = Theme.Card
-            _card.Padding = New Padding(PadX, 32, PadX, 32)
-            _card.AutoSize = True
-            _card.AutoSizeMode = AutoSizeMode.GrowAndShrink
-            AddHandler _card.Paint, Sub(s, e)
-                                        Using p As New Pen(Theme.Border)
-                                            e.Graphics.DrawRectangle(p, 0, 0, _card.Width - 1, _card.Height - 1)
-                                        End Using
-                                    End Sub
-
-            _flow.FlowDirection = FlowDirection.TopDown
-            _flow.WrapContents = False
-            _flow.AutoSize = True
-            _flow.AutoSizeMode = AutoSizeMode.GrowAndShrink
-            _flow.BackColor = Theme.Card
-            _flow.Margin = New Padding(0)
-            _flow.Location = New Point(PadX, 32)
-            ' hält die Karte auf voller Breite, auch wenn kein Inhalt so breit ist
-            _flow.Controls.Add(New Panel With {.Size = New Size(Inner, 0), .Margin = New Padding(0)})
-
-            ' ---- Kopf: Logo, Name, eine Zeile Erklärung ----
-            Dim head As New TableLayoutPanel With {.ColumnCount = 2, .RowCount = 2, .AutoSize = True, .AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                                                   .Margin = New Padding(0, 0, 0, 24), .BackColor = Theme.Card}
-            head.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 80))
-            head.ColumnStyles.Add(New ColumnStyle(SizeType.AutoSize))
-            Dim logo As New LogoMark With {.BackColor = Theme.Card, .Size = New Size(64, 64), .Margin = New Padding(0, 0, 16, 0)}
-            head.Controls.Add(logo, 0, 0)
-            head.SetRowSpan(logo, 2)
-            head.Controls.Add(New Label With {.Text = $"Willkommen bei {AppInfo.Name}", .Font = New Font("Segoe UI Semibold", 22.0F), .ForeColor = Theme.TextDark,
-                                              .AutoSize = True, .Margin = New Padding(0)}, 1, 0)
-            head.Controls.Add(New Label With {
-                .Text = "Lernen Sie Neurophysiologie an simulierten Kurven – ohne Risiko und ohne Patientendaten.",
-                .Font = Theme.FontBase, .ForeColor = Theme.TextMuted, .AutoSize = True, .MaximumSize = New Size(Inner - 80, 0),
-                .Margin = New Padding(2, 4, 0, 0)}, 1, 1)
-            _flow.Controls.Add(head)
-
-            ' ---- Eine Karte je Lernbereich ----
-            _flow.Controls.Add(New Label With {.Text = "Was möchten Sie üben?", .Font = Theme.FontHeading, .ForeColor = Theme.TextDark,
-                                               .AutoSize = True, .Margin = New Padding(0, 0, 0, 8)})
+            _page.Dock = DockStyle.Fill
+            _page.AutoScroll = True
+            _page.BackColor = Theme.AppBack
+            SetupLabel(_title, "Was möchten Sie üben?", New Font("Segoe UI Semibold", 20.0F), Theme.TextDark)
+            SetupLabel(_intro, "Lernen Sie Neurophysiologie an simulierten Kurven, ohne Risiko und ohne Patientendaten.", Theme.FontBase, Theme.TextMuted)
+            _page.Controls.Add(_title)
+            _page.Controls.Add(_intro)
             For Each area In areas
-                _flow.Controls.Add(AreaCard(area))
+                Dim target = area
+                Dim card As New StartCard(area)
+                AddHandler card.Chosen, Sub(lessonMode) RaiseEvent AreaChosen(target, lessonMode)
+                _cards.Add(card)
+                _page.Controls.Add(card)
             Next
-            _flow.Controls.Add(New Panel With {.Size = New Size(Inner, 16), .Margin = New Padding(0)})
 
-            ' ---- Einstellungen: zwei Schalter ----
-            _flow.Controls.Add(New Panel With {.Size = New Size(Inner, 1), .BackColor = Theme.Border, .Margin = New Padding(0, 0, 0, Gap)})
+            BuildSettings()
+            Controls.Add(_page)
+            Controls.Add(_settings)
+            AddHandler _page.Resize, Sub() PlaceCards()
+            AddHandler _settings.Resize, Sub() PlaceSettings()
+        End Sub
+
+        ''' <summary>Setzt den Fokus auf die Lektionen des ersten Bereichs, damit Enter direkt startet.</summary>
+        Public Sub FocusDefault()
+            _cards(0).FocusLessons()
+        End Sub
+
+        ''' <summary>Vor jedem Anzeigen: Lernstand auf den Schaltflächen und Schalterstellungen (auch im Info-Dialog änderbar).</summary>
+        Public Sub RefreshState()
+            For Each c In _cards
+                c.RefreshState()
+            Next
+            _tglUpdate.Checked = AppSettings.AutoUpdateCheck AndAlso Not Updater.DisabledByAdministrator
+            _tglShow.Checked = AppSettings.ShowStartPage
+        End Sub
+
+        ''' <summary>Leiste am unteren Rand: zwei Schalter nebeneinander, darunter Version, Hinweis und der freiwillige Ko-fi-Link.</summary>
+        Private Sub BuildSettings()
+            _settings.Dock = DockStyle.Bottom
+            _settings.BackColor = Theme.Card
+            AddHandler _settings.Paint, Sub(s, e)
+                                            Using p As New Pen(Theme.Border)
+                                                e.Graphics.DrawLine(p, 0, 0, _settings.Width, 0)
+                                            End Using
+                                        End Sub
 
             Dim locked = Updater.DisabledByAdministrator
-            SetupToggle(_tglUpdate, "Beim Start nach Updates suchen")
+            _tglUpdate.Text = "Beim Start nach Updates suchen"
+            _tglUpdate.Font = Theme.FontBold
             _tglUpdate.Checked = AppSettings.AutoUpdateCheck AndAlso Not locked
             _tglUpdate.Enabled = Not locked
             AddHandler _tglUpdate.CheckedChanged, Sub() AppSettings.AutoUpdateCheck = _tglUpdate.Checked
-            _flow.Controls.Add(_tglUpdate)
-            _flow.Controls.Add(ToggleHint(If(locked, "Vom Administrator abgeschaltet.",
-                                                 "Höchstens einmal am Tag bei GitHub. Es werden keine Nutzungsdaten übertragen.")))
             _tips.SetToolTip(_tglUpdate, "Dazu wird höchstens einmal am Tag die neueste Versionsnummer bei GitHub abgefragt." & vbCrLf &
                                          "GitHub sieht dabei technisch bedingt die IP-Adresse dieses Rechners. Nutzungsdaten werden nicht übertragen.")
+            SetupLabel(_hintUpdate, If(locked, "Vom Administrator abgeschaltet.",
+                                       "Höchstens einmal am Tag bei GitHub. Es werden keine Nutzungsdaten übertragen."), Theme.FontSmall, Theme.TextMuted)
 
-            SetupToggle(_tglShow, "Startseite beim Start anzeigen")
+            _tglShow.Text = "Startseite beim Start anzeigen"
+            _tglShow.Font = Theme.FontBold
             _tglShow.Checked = AppSettings.ShowStartPage
             AddHandler _tglShow.CheckedChanged, Sub() AppSettings.ShowStartPage = _tglShow.Checked
-            _flow.Controls.Add(_tglShow)
-            Dim lastHint = ToggleHint("Aus: NeuroSim öffnet direkt Lektion 1. Wieder einschalten im Info-Dialog (F1).")
-            lastHint.Margin = New Padding(ToggleTextIndent, 0, 0, 0)
-            _flow.Controls.Add(lastHint)
+            SetupLabel(_hintShow, "Aus: NeuroSim öffnet direkt Lektion 1. Wieder einschalten im Info-Dialog (F1).", Theme.FontSmall, Theme.TextMuted)
 
-            _card.Controls.Add(_flow)
-            Controls.Add(_card)
-
-            ' ---- Fußzeile unten links: Version, Hinweis und dezenter, freiwilliger Ko-fi-Link (öffnet nur den Browser) ----
             Const supportText As String = "Unterstützen"
             _footer.Text = $"{AppInfo.Name} {AppInfo.VersionText}  ·  © {AppInfo.CopyrightYear} {AppInfo.Developer}  ·  Nur für die Aus- und Weiterbildung, kein Medizinprodukt  ·  {supportText}"
             _footer.LinkArea = New LinkArea(_footer.Text.Length - supportText.Length, supportText.Length)
@@ -127,125 +120,271 @@ Namespace UI
             _tips.SetToolTip(_footer, $"Freiwillig: {AppInfo.Name} über Ko-fi unterstützen. Öffnet {AppInfo.SupportUrl} im Browser.")
             _footer.Font = Theme.FontSmall
             _footer.ForeColor = Theme.TextMuted
-            _footer.BackColor = Theme.AppBack
-            _footer.AutoSize = True
-            Controls.Add(_footer)
+            _footer.BackColor = Theme.Card
 
-            AddHandler Me.Resize, Sub() PlaceContent()
-            AddHandler _card.SizeChanged, Sub() PlaceContent()
-            AddHandler _footer.SizeChanged, Sub() PlaceContent()
+            _settings.Controls.AddRange({_tglUpdate, _hintUpdate, _tglShow, _hintShow, _footer})
         End Sub
 
-        ''' <summary>Setzt den Fokus auf die Lektionen des ersten Bereichs, damit Enter direkt startet.</summary>
-        Public Sub FocusDefault()
-            _lessonButtons(0).Button.Focus()
-        End Sub
+        ''' <summary>Breite des Inhalts und linker Rand, für Karten und Schalter gleich.</summary>
+        Private Function ContentSpan(available As Integer) As (Left As Integer, Width As Integer)
+            Dim wide = Math.Max(Px(MinWidth), Math.Min(Px(MaxWidth), available - 2 * Px(SideMargin)))
+            Return (Math.Max(Px(SideMargin), (available - wide) \ 2), wide)
+        End Function
 
-        ''' <summary>Vor jedem Anzeigen: Lernstand auf den Schaltflächen und Schalterstellungen (auch im Info-Dialog änderbar).</summary>
-        Public Sub RefreshState()
-            For Each entry In _lessonButtons
-                entry.Button.Text = If(entry.Area.LessonIndex = 0, "Mit Lektion 1 beginnen", $"Weiter mit Lektion {entry.Area.LessonIndex + 1}")
+        Private Sub PlaceCards()
+            If _cards.Count = 0 OrElse _page.ClientSize.Height < 1 Then Return
+            Dim span = ContentSpan(_page.ClientSize.Width)
+            Dim cardWidth = (span.Width - (_cards.Count - 1) * Px(Gap)) \ _cards.Count
+            Dim titleSize = _title.GetPreferredSize(New Size(span.Width, 0))
+            Dim introSize = _intro.GetPreferredSize(New Size(span.Width, 0))
+            Dim headHeight = titleSize.Height + introSize.Height + Px(Gap)
+
+            ' Kurve so hoch, wie der Platz es zulässt
+            Dim fixedHeight = _cards.Max(Function(c) c.HeightWithoutCurve(cardWidth))
+            Dim margin = Px(16)
+            Dim curve = Math.Max(Px(44), Math.Min(Px(88), _page.ClientSize.Height - headHeight - fixedHeight - 2 * margin))
+            Dim total = headHeight + fixedHeight + curve
+            Dim top = Math.Max(margin, (_page.ClientSize.Height - total) \ 2)
+
+            Dim offset = _page.AutoScrollPosition
+            _title.SetBounds(span.Left + offset.X, top + offset.Y, span.Width, titleSize.Height)
+            _intro.SetBounds(span.Left + Px(2) + offset.X, top + titleSize.Height + offset.Y, span.Width, introSize.Height)
+            For i = 0 To _cards.Count - 1
+                _cards(i).CurveHeight = curve
+                _cards(i).SetBounds(span.Left + i * (cardWidth + Px(Gap)) + offset.X, top + headHeight + offset.Y, cardWidth, fixedHeight + curve)
             Next
-            _tglUpdate.Checked = AppSettings.AutoUpdateCheck AndAlso Not Updater.DisabledByAdministrator
-            _tglShow.Checked = AppSettings.ShowStartPage
+            ' nur scrollen, wenn es wirklich nicht passt; sonst bleiben Bildlaufleisten aus dem ersten Aufbau stehen
+            Dim min As New Size(Px(MinWidth) + 2 * Px(SideMargin), total + 2 * margin)
+            If min.Width <= Width AndAlso min.Height <= Height - _settings.Height Then min = Size.Empty
+            If _page.AutoScrollMinSize <> min Then _page.AutoScrollMinSize = min
         End Sub
 
-        ''' <summary>Karte mittig, Fußzeile unten links; bei kleinem Fenster wird gescrollt.</summary>
-        Private Sub PlaceContent()
-            Dim margin = 16
-            Dim footerSpace = _footer.Height + 2 * margin
-            Dim x = Math.Max(margin, (ClientSize.Width - _card.Width) \ 2)
-            Dim y = Math.Max(margin, (ClientSize.Height - footerSpace - _card.Height) \ 2)
-            Dim loc As New Point(x + AutoScrollPosition.X, y + AutoScrollPosition.Y)
-            If _card.Location <> loc Then _card.Location = loc
-            Dim fy = Math.Max(y + _card.Height + margin, ClientSize.Height - _footer.Height - margin)
-            Dim floc As New Point(margin + AutoScrollPosition.X, fy + AutoScrollPosition.Y)
-            If _footer.Location <> floc Then _footer.Location = floc
-            Dim min As New Size(Math.Max(_card.Width, _footer.Width) + 2 * margin, y + _card.Height + footerSpace)
-            If AutoScrollMinSize <> min Then AutoScrollMinSize = min
+        Private Sub PlaceSettings()
+            Dim span = ContentSpan(_settings.ClientSize.Width)
+            Dim half = (span.Width - Px(Gap)) \ 2
+            Dim indent = Px(ToggleTextIndent)
+            Dim y = Px(10)
+            Dim toggleHeight = Px(28)
+            Dim hintHeight = Math.Max(_hintUpdate.GetPreferredSize(New Size(half - indent, 0)).Height,
+                                      _hintShow.GetPreferredSize(New Size(half - indent, 0)).Height)
+            Dim x = span.Left
+            For Each pair In {(_tglUpdate, _hintUpdate), (_tglShow, _hintShow)}
+                pair.Item1.SetBounds(x, y, half, toggleHeight)
+                pair.Item2.SetBounds(x + indent, y + toggleHeight, half - indent, hintHeight)
+                x += half + Px(Gap)
+            Next
+            y += toggleHeight + hintHeight + Px(10)
+            Dim footerHeight = _footer.GetPreferredSize(New Size(span.Width, 0)).Height
+            _footer.SetBounds(span.Left, y, span.Width, footerHeight)
+            Dim all = y + footerHeight + Px(8)
+            If _settings.Height <> all Then _settings.Height = all
         End Sub
 
         Protected Overrides Sub OnLayout(e As LayoutEventArgs)
+            PlaceSettings()
             MyBase.OnLayout(e)
-            PlaceContent()
+            PlaceCards()
         End Sub
 
-        ' ---------- kleine Bau-Helfer ----------
-
-        ''' <summary>Karte eines Bereichs: Name, Inhalt und Umfang, rechts eine Beispielkurve, darunter die beiden Wege.</summary>
-        Private Function AreaCard(area As AreaPage) As Control
-            Const pad As Integer = 20
-            Const curveWidth As Integer = 220
-            Const textWidth As Integer = Inner - 2 * pad - curveWidth - Gap
-            Const buttonWidth As Integer = (Inner - 2 * pad - Gap) \ 2
-
-            Dim card As New TableLayoutPanel With {.ColumnCount = 2, .AutoSize = True, .AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                                                   .Margin = New Padding(0, 0, 0, Gap), .Padding = New Padding(pad), .BackColor = Theme.LabelColumn}
-            card.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, textWidth + Gap))
-            card.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, curveWidth))
-            AddHandler card.Paint, Sub(s, e)
-                                       Using p As New Pen(Theme.Border)
-                                           e.Graphics.DrawRectangle(p, 0, 0, card.Width - 1, card.Height - 1)
-                                       End Using
-                                   End Sub
-
-            Dim text As New FlowLayoutPanel With {.FlowDirection = FlowDirection.TopDown, .WrapContents = False, .AutoSize = True,
-                                                  .AutoSizeMode = AutoSizeMode.GrowAndShrink, .Margin = New Padding(0, 0, Gap, Gap), .BackColor = card.BackColor}
-            text.Controls.Add(New Label With {.Text = area.Title, .Font = Theme.FontTitle, .ForeColor = Theme.TextDark, .AutoSize = True, .Margin = New Padding(0)})
-            text.Controls.Add(New Label With {.Text = area.Summary, .Font = Theme.FontBase, .ForeColor = Theme.TextDark, .AutoSize = True,
-                                              .MaximumSize = New Size(textWidth, 0), .Margin = New Padding(0, 4, 0, 0)})
-            text.Controls.Add(New Label With {.Text = $"{area.LessonCount} Lektionen in {area.ChapterCount} Kapiteln", .Font = Theme.FontSmall,
-                                              .ForeColor = Theme.TextMuted, .AutoSize = True, .Margin = New Padding(0, 8, 0, 0)})
-            card.Controls.Add(text, 0, 0)
-
-            Dim curve = area.PreviewCurve(curveWidth)
-            Dim preview As New Panel With {.Dock = DockStyle.Fill, .Margin = New Padding(0, 0, 0, Gap), .BackColor = card.BackColor}
-            AddHandler preview.Paint, Sub(s, e)
-                                          Dim mid = preview.Height / 2.0F, amp = Math.Min(preview.Height * 0.4F, 36 * preview.DeviceDpi / 96.0F)
-                                          Dim stepX = (preview.Width - 1.0F) / (curve.Length - 1)
-                                          e.Graphics.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias
-                                          Using p As New Pen(Theme.Accent, 2 * preview.DeviceDpi / 96.0F)
-                                              e.Graphics.DrawLines(p, curve.Select(Function(v, i) New PointF(i * stepX, mid - v * amp)).ToArray())
-                                          End Using
-                                      End Sub
-            card.Controls.Add(preview, 1, 0)
-
-            Dim btnLessons = MakeChoice("Mit Lektion 1 beginnen", primary:=True)
-            btnLessons.Size = New Size(buttonWidth, 48)
-            btnLessons.Margin = New Padding(0, 0, Gap, 0)
-            btnLessons.AccessibleDescription = $"{area.Title}: geführte Lektionen, Schritt für Schritt"
-            AddHandler btnLessons.Click, Sub() RaiseEvent AreaChosen(area, True)
-            _lessonButtons.Add((area, btnLessons))
-            Dim btnFree = MakeChoice("Freier Simulator", primary:=False)
-            btnFree.Size = New Size(buttonWidth, 48)
-            btnFree.Margin = New Padding(0)
-            btnFree.AccessibleDescription = $"{area.Title}: alle Regler frei, mit laufender Erklärung"
-            AddHandler btnFree.Click, Sub() RaiseEvent AreaChosen(area, False)
-            Dim buttons As New FlowLayoutPanel With {.WrapContents = False, .AutoSize = True, .AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                                                     .Margin = New Padding(0), .BackColor = card.BackColor}
-            buttons.Controls.Add(btnLessons)
-            buttons.Controls.Add(btnFree)
-            card.Controls.Add(buttons, 0, 1)
-            card.SetColumnSpan(buttons, 2)
-            Return card
+        Private Function Px(value As Integer) As Integer
+            Return CInt(value * DeviceDpi / 96.0F)
         End Function
 
-        Private Shared Sub SetupToggle(t As ToggleSwitch, text As String)
-            t.Text = text
-            t.Font = Theme.FontBold
-            t.Size = New Size(Inner, 32)
-            t.Margin = New Padding(0)
+        Private Shared Sub SetupLabel(l As Label, text As String, font As Font, color As Color)
+            l.Text = text
+            l.Font = font
+            l.ForeColor = color
+            l.AutoSize = False
+            l.UseMnemonic = False
         End Sub
 
-        Private Shared Function ToggleHint(text As String) As Label
-            Return New Label With {.Text = text, .Font = Theme.FontSmall, .ForeColor = Theme.TextMuted, .AutoSize = True,
-                                   .MaximumSize = New Size(Inner - ToggleTextIndent, 0), .Margin = New Padding(ToggleTextIndent, 0, 0, Gap)}
+    End Class
+
+    ''' <summary>
+    ''' Karte eines Lernbereichs auf der Startseite: Beispielkurve, Name, Inhalt, Umfang und die beiden Wege hinein.
+    ''' Die Schaltflächen stehen am unteren Rand, damit sie auf allen Karten auf einer Höhe liegen.
+    ''' Fährt die Maus auf die Karte, bewegt sich die Kurve einmal: Das EEG läuft durch, eine Reizantwort wird neu ausgelöst.
+    ''' </summary>
+    Friend Class StartCard
+        Inherits Panel
+
+        ''' <summary>Gewählter Weg (True = Lektionen, False = Simulator).</summary>
+        Public Event Chosen(lessonMode As Boolean)
+
+        Private Const Inset As Integer = 18
+        Private Const ButtonHeight As Integer = 38
+        ''' <summary>Laufendes Signal: ms je Kartenbreite (halbe Geschwindigkeit, eine Karte zeigt eine Sekunde EEG).</summary>
+        Private Const ScrollMs As Integer = 2000
+        ''' <summary>Reizantwort: Dauer des Aufbaus in ms, stark verlangsamt.</summary>
+        Private Const ResponseMs As Integer = 1500
+        Private Const StimulusMs As Integer = 450
+
+        Private ReadOnly _area As AreaPage
+        Private Const CurvePoints As Integer = 220
+        Private ReadOnly _curve As Single()
+        Private ReadOnly _timer As New System.Windows.Forms.Timer() With {.Interval = 15}
+        Private ReadOnly _clock As New Stopwatch()
+        Private _hovered As Boolean
+        Private ReadOnly _name As New Label()
+        Private ReadOnly _summary As New Label()
+        Private ReadOnly _extent As New Label()
+        Private ReadOnly _btnLessons As FlatButton = FlatButton.Primary("Mit Lektion 1 beginnen")
+        Private ReadOnly _btnFree As FlatButton = FlatButton.Secondary("Freier Simulator")
+
+        ''' <summary>Höhe der Beispielkurve in Bildpunkten.</summary>
+        Public Property CurveHeight As Integer = 80
+
+        Public Sub New(area As AreaPage)
+            _area = area
+            _curve = area.PreviewCurve(CurvePoints)
+            DoubleBuffered = True
+            ResizeRedraw = True
+            ' Die Ecken außerhalb der Rundung füllt OnPaintBackground mit der Farbe der Seite
+            BackColor = Theme.Card
+
+            _name.Text = area.Title
+            _name.Font = Theme.FontTitle
+            _name.ForeColor = Theme.TextDark
+            _summary.Text = area.Summary
+            _summary.Font = Theme.FontBase
+            _summary.ForeColor = Theme.TextMuted
+            _extent.Text = $"{area.LessonCount} Lektionen in {area.ChapterCount} Kapiteln"
+            _extent.Font = Theme.FontSmall
+            _extent.ForeColor = Theme.TextMuted
+
+            _btnLessons.AccessibleDescription = $"{area.Title}: geführte Lektionen, Schritt für Schritt"
+            AddHandler _btnLessons.Click, Sub() RaiseEvent Chosen(True)
+            _btnFree.AccessibleDescription = $"{area.Title}: alle Regler frei, mit laufender Erklärung"
+            AddHandler _btnFree.Click, Sub() RaiseEvent Chosen(False)
+            Controls.AddRange({_name, _summary, _extent, _btnLessons, _btnFree})
+
+            ' Beschriftungen und Schaltflächen gehören zur Karte: Der Wechsel dorthin zählt nicht als Verlassen
+            For Each c In Controls.Cast(Of Control)().Append(Me)
+                AddHandler c.MouseEnter, Sub() UpdateHover()
+                AddHandler c.MouseLeave, Sub() UpdateHover()
+            Next
+            AddHandler _timer.Tick, Sub() ShowProgress()
+        End Sub
+
+        Private Sub UpdateHover()
+            Dim inside = ClientRectangle.Contains(PointToClient(MousePosition))
+            If inside AndAlso Not _hovered AndAlso Not _clock.IsRunning Then
+                _clock.Restart()
+                _timer.Start()
+            End If
+            _hovered = inside
+        End Sub
+
+        Private Sub ShowProgress()
+            If _clock.ElapsedMilliseconds >= If(_area.PreviewWidths > 1, ScrollMs * _area.PreviewWidths, ResponseMs) Then StopRun()
+            Invalidate(New Rectangle(0, 0, Width, Px(Inset) + CurveHeight + Px(8)))
+        End Sub
+
+        Private Sub StopRun()
+            _timer.Stop()
+            _clock.Reset()
+        End Sub
+
+        ''' <summary>Beim Verlassen der Startseite anhalten, damit die Kurve danach wieder in Ruhe steht.</summary>
+        Protected Overrides Sub OnVisibleChanged(e As EventArgs)
+            MyBase.OnVisibleChanged(e)
+            If Visible Then Return
+            StopRun()
+            _hovered = False
+        End Sub
+
+        Protected Overrides Sub Dispose(disposing As Boolean)
+            If disposing Then _timer.Dispose()
+            MyBase.Dispose(disposing)
+        End Sub
+
+        Public Sub FocusLessons()
+            _btnLessons.Focus()
+        End Sub
+
+        Public Sub RefreshState()
+            _btnLessons.Text = If(_area.LessonIndex = 0, "Mit Lektion 1 beginnen", $"Weiter mit Lektion {_area.LessonIndex + 1}")
+        End Sub
+
+        ''' <summary>Platzbedarf bei dieser Breite, ohne die Kurve.</summary>
+        Public Function HeightWithoutCurve(width As Integer) As Integer
+            Dim room As New Size(width - 2 * Px(Inset), 0)
+            Return Px(Inset) + Px(10) + _name.GetPreferredSize(room).Height + Px(4) + _summary.GetPreferredSize(room).Height +
+                   Px(6) + _extent.GetPreferredSize(room).Height + Px(14) + 2 * Px(ButtonHeight) + Px(8) + Px(Inset)
         End Function
 
-        Private Shared Function MakeChoice(text As String, primary As Boolean) As Button
-            Dim b = If(primary, FlatButton.Primary(text), FlatButton.Secondary(text))
-            b.Font = Theme.FontHeading
-            Return b
+        Protected Overrides Sub OnLayout(e As LayoutEventArgs)
+            MyBase.OnLayout(e)
+            Dim x = Px(Inset), wide = Width - 2 * x
+            If wide < 1 Then Return
+            Dim room As New Size(wide, 0)
+            Dim y = x + CurveHeight + Px(10)
+            For Each entry In {(Label:=_name, Space:=4), (Label:=_summary, Space:=6), (Label:=_extent, Space:=0)}
+                Dim h = entry.Label.GetPreferredSize(room).Height
+                entry.Label.SetBounds(x, y, wide, h)
+                y += h + Px(entry.Space)
+            Next
+            Dim buttonTop = Height - x - Px(ButtonHeight)
+            _btnFree.SetBounds(x, buttonTop, wide, Px(ButtonHeight))
+            _btnLessons.SetBounds(x, buttonTop - Px(8) - Px(ButtonHeight), wide, Px(ButtonHeight))
+        End Sub
+
+        Protected Overrides Sub OnPaintBackground(e As PaintEventArgs)
+            Dim g = e.Graphics
+            Dim sc = DeviceDpi / 96.0F
+            g.Clear(Theme.AppBack)
+            g.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias
+            Using path = Theme.RoundRect(New RectangleF(0.5F, 0.5F, Width - 1.5F, Height - 1.5F), 12 * sc), b As New SolidBrush(BackColor), p As New Pen(Theme.Border)
+                g.FillPath(b, path)
+                g.DrawPath(p, path)
+            End Using
+
+            g.SetClip(New RectangleF(Px(Inset) - sc, 0, Width - 2 * Px(Inset) + 2 * sc, Height))
+            Using p As New Pen(Theme.Accent, 2 * sc) With {.LineJoin = Drawing2D.LineJoin.Round}
+                If Not _clock.IsRunning Then
+                    g.DrawLines(p, CurveFrom(0))
+                ElseIf _area.PreviewWidths > 1 Then
+                    g.DrawLines(p, CurveFrom(_clock.ElapsedMilliseconds / CSng(ScrollMs) * CurvePoints))
+                Else
+                    DrawResponse(g, p, sc)
+                End If
+            End Using
+            g.ResetClip()
+        End Sub
+
+        ''' <summary>Sichtbarer Ausschnitt der Kurve ab diesem Punkt (auch zwischen zwei Punkten), am Ende geht es vorn weiter.</summary>
+        Private Function CurveFrom(start As Single) As PointF()
+            Dim first = CInt(Math.Floor(start)), part = start - first
+            Dim mid = Px(Inset) + CurveHeight / 2.0F, amp = CurveHeight * 0.45F
+            Dim stepX = (Width - 2.0F * Px(Inset)) / (CurvePoints - 1)
+            Return Enumerable.Range(0, CurvePoints + If(part > 0, 1, 0)).
+                Select(Function(i) New PointF(Px(Inset) + (i - part) * stepX, mid - _curve((first + i) Mod _curve.Length) * amp)).ToArray()
+        End Function
+
+        ''' <summary>Reiz am linken Rand, danach baut sich die Antwort von links nach rechts auf. Die alte Kurve bleibt blass stehen.</summary>
+        Private Sub DrawResponse(g As Graphics, p As Pen, sc As Single)
+            Dim points = CurveFrom(0)
+            Using pale As New Pen(Theme.GridMajor, 1.5F * sc) With {.LineJoin = Drawing2D.LineJoin.Round}
+                g.DrawLines(pale, points)
+            End Using
+            Dim shown = Math.Min(points.Length, CInt(_clock.ElapsedMilliseconds * points.Length \ ResponseMs) + 2)
+            g.DrawLines(p, points.Take(shown).ToArray())
+            Dim head = points(shown - 1)
+            Using b As New SolidBrush(Theme.Accent)
+                g.FillEllipse(b, head.X - 4 * sc, head.Y - 4 * sc, 8 * sc, 8 * sc)
+            End Using
+
+            Dim fade = 1 - _clock.ElapsedMilliseconds / CSng(StimulusMs)
+            If fade <= 0 Then Return
+            Dim x = Px(Inset) + 10 * sc, y = Px(Inset) * 0.4F
+            Dim bolt = {(4, 0), (-5, 13), (0, 13), (-3, 24), (7, 9), (1, 9)}.Select(Function(q) New PointF(x + q.Item1 * sc, y + q.Item2 * sc)).ToArray()
+            Using b As New SolidBrush(Color.FromArgb(CInt(255 * Math.Min(1, fade * 2)), Theme.TipAccent))
+                g.FillPolygon(b, bolt)
+            End Using
+        End Sub
+
+        Private Function Px(value As Integer) As Integer
+            Return CInt(value * DeviceDpi / 96.0F)
         End Function
 
     End Class

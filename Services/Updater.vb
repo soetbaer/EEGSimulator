@@ -12,7 +12,7 @@ Namespace Services
     ''' <summary>Name, Version, Entwickler und Adressen der Anwendung an einer Stelle.</summary>
     Public Module AppInfo
         Public Const Name As String = "NeuroSim"
-        Public Const Tagline As String = "EEG und Neurographie am Simulator verstehen"
+        Public Const Tagline As String = "EEG, Neurographie und evozierte Potentiale verstehen"
         Public Const Developer As String = "F. Soetbeer"
         Public Const CopyrightYear As String = "2026"
         Public Const LicenseName As String = "GNU General Public License, Version 3 oder später (GPL-3.0-or-later)"

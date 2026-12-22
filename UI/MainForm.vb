@@ -14,10 +14,11 @@ Namespace UI
         Inherits Form
 
         ''' <summary>Alle Lernbereiche in der Reihenfolge der Kopfzeile. Ein neuer Bereich wird nur hier eingetragen.</summary>
-        Private ReadOnly _areas As AreaPage() = {New EegArea(), New NerveArea()}
+        Private ReadOnly _areas As AreaPage() = {New EegArea(), New NerveArea(), New EvokedArea()}
         Private ReadOnly _areaButtons As New List(Of FlatButton)
         Private ReadOnly _header As Panel
         Private ReadOnly _start As StartPage
+        Private ReadOnly _btnHome As FlatButton = HeaderButton("Startseite", 112)
         Private ReadOnly _tips As New ToolTip() With {.AutoPopDelay = 15000, .InitialDelay = 400}
         Private _current As AreaPage
 
@@ -47,11 +48,12 @@ Namespace UI
             ResumeLayout(False)
             PerformLayout()
 
-            ' Startseite über dem ganzen Fenster, bis ein Bereich gewählt ist (abschaltbar).
+            ' Startseite unter der Kopfzeile, bis ein Bereich gewählt ist (abschaltbar).
             ' Sie bleibt bestehen und wird nur ein- und ausgeblendet, damit die Bildschirmskalierung stimmt.
-            _start = New StartPage(_areas) With {.Location = Point.Empty, .Size = ClientSize, .Visible = False}
+            _start = New StartPage(_areas) With {.Dock = DockStyle.Fill, .Visible = False}
             AddHandler _start.AreaChosen, AddressOf OnAreaChosen
             Controls.Add(_start)
+            _start.BringToFront()
             If AppSettings.ShowStartPage Then ShowStartPage()
         End Sub
 
@@ -63,14 +65,13 @@ Namespace UI
             nav.Controls.Add(New LogoMark With {.Size = New Size(44, 64), .Margin = New Padding(0)})
             nav.Controls.Add(New Label With {.Text = AppInfo.Name, .Font = Theme.FontAppTitle, .ForeColor = Theme.HeaderText, .AutoSize = True,
                                              .Margin = New Padding(4, 16, 28, 0)})
-            Dim btnHome = HeaderButton("Startseite", 112)
-            AddHandler btnHome.Click, Sub() ShowStartPage()
-            nav.Controls.Add(btnHome)
+            AddHandler _btnHome.Click, Sub() ShowStartPage()
+            nav.Controls.Add(_btnHome)
             For Each area In _areas
                 Dim target = area
                 Dim b = HeaderButton(area.Title, Math.Max(96, 40 + 9 * area.Title.Length))
                 b.AccessibleRole = AccessibleRole.PageTab
-                AddHandler b.Click, Sub() ShowArea(target)
+                AddHandler b.Click, Sub() SwitchTo(target)
                 _areaButtons.Add(b)
                 nav.Controls.Add(b)
             Next
@@ -98,13 +99,27 @@ Namespace UI
         Private Sub ShowArea(area As AreaPage)
             If _current IsNot Nothing AndAlso _current IsNot area Then _current.Pause()
             _current = area
-            For i = 0 To _areas.Length - 1
-                Dim sel = (_areas(i) Is area)
-                _areas(i).Visible = sel
-                _areaButtons(i).SetColors(If(sel, Theme.Accent, Theme.HeaderBack), Theme.HeaderText)
-                _areaButtons(i).AccessibleDescription = If(sel, "ausgewählt", "")
+            For Each a In _areas
+                a.Visible = (a Is area)
             Next
+            MarkHeader(_areaButtons(Array.IndexOf(_areas, area)))
             area.BringToFront()
+        End Sub
+
+        ''' <summary>Hebt in der Kopfzeile hervor, was gerade zu sehen ist.</summary>
+        Private Sub MarkHeader(shown As FlatButton)
+            For Each b In _areaButtons.Append(_btnHome)
+                b.SetColors(If(b Is shown, Theme.Accent, Theme.HeaderBack), Theme.HeaderText)
+                b.AccessibleDescription = If(b Is shown, "ausgewählt", "")
+            Next
+        End Sub
+
+        ''' <summary>Wechsel über die Kopfzeile: Der Bereich zeigt sich so, wie er verlassen wurde.</summary>
+        Private Sub SwitchTo(area As AreaPage)
+            Dim fromStart = _start.Visible
+            ShowArea(area)
+            _start.Visible = False
+            If fromStart Then CheckForUpdatesOnStart()
         End Sub
 
         Private Sub ShowStartPage()
@@ -114,13 +129,12 @@ Namespace UI
             _start.BringToFront()
             ' verdeckte Bedienelemente sollen mit der Tabulatortaste nicht erreichbar sein
             _current.Visible = False
-            _header.Visible = False
+            MarkHeader(_btnHome)
             If IsHandleCreated Then _start.FocusDefault()
         End Sub
 
         ''' <summary>Schließt die Startseite und öffnet den gewählten Bereich.</summary>
         Private Sub OnAreaChosen(area As AreaPage, lessonMode As Boolean)
-            _header.Visible = True
             ShowArea(area)
             area.Open(lessonMode)
             _start.Visible = False

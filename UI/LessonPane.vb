@@ -40,6 +40,11 @@ Namespace UI
         Public Event ModeChosen(lessonMode As Boolean)
         ''' <summary>Der Benutzer öffnet eine Lektion oder setzt die aktuelle zurück.</summary>
         Public Event LessonChosen(index As Integer)
+        ''' <summary>»Weiter« in der letzten Lektion, wenn ein weiterer Abschnitt folgt.</summary>
+        Public Event SectionFinished()
+
+        ''' <summary>Beschriftung von »Weiter« in der letzten Lektion, wenn ein Abschnitt folgt, z. B. »Zum VEP«.</summary>
+        Public Property NextSection As String = ""
 
         Public Sub New(lessons As IEnumerable(Of (Chapter As String, Title As String)))
             Dock = DockStyle.Left
@@ -147,7 +152,13 @@ Namespace UI
             AddHandler _btnPrev.Click, Sub() Choose(_index - 1)
             _btnNext.Dock = DockStyle.Fill
             AddHandler _btnNext.Click, Sub()
-                                           If _index >= _lessonButtons.Count - 1 Then RaiseEvent ModeChosen(False) Else Choose(_index + 1)
+                                           If _index < _lessonButtons.Count - 1 Then
+                                               Choose(_index + 1)
+                                           ElseIf NextSection <> "" Then
+                                               RaiseEvent SectionFinished()
+                                           Else
+                                               RaiseEvent ModeChosen(False)
+                                           End If
                                        End Sub
             _lblProgress.Dock = DockStyle.Fill
             _lblProgress.TextAlign = ContentAlignment.MiddleCenter
@@ -187,7 +198,7 @@ Namespace UI
             _lblProgress.Text = $"{index + 1} / {_lessonButtons.Count}"
             _lblProgress.AccessibleName = $"Lektion {index + 1} von {_lessonButtons.Count}"
             _btnPrev.Enabled = index > 0
-            _btnNext.Text = If(index < _lessonButtons.Count - 1, "Weiter  ►", "Frei üben  ►")
+            _btnNext.Text = If(index < _lessonButtons.Count - 1, "Weiter  ►", If(NextSection = "", "Frei üben  ►", $"{NextSection}  ►"))
             UpdateChapterButton()
         End Sub
 
