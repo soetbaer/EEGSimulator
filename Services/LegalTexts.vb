@@ -13,7 +13,7 @@ Namespace Services
         Public ReadOnly Property About As String
             Get
                 Return String.Join(NL, {
-                    $"{AppInfo.Name} ist eine interaktive Schulungsanwendung für Medizinische Technologinnen und Technologen für Funktionsdiagnostik (MTF) und weiteres Fachpersonal in der Neurophysiologie. Sie zeigt an simulierten EEG-Kurven, wie der Verstärker arbeitet und wie sich Verschaltungen, LowCut, HiCut, Amplitude, 50-Hz-Filter, EKG-Filter und Elektrodenimpedanzen auswirken.",
+                    $"{AppInfo.Name} ist eine interaktive Schulungsanwendung für Medizinische Technologinnen und Technologen für Funktionsdiagnostik (MTF) und weiteres Fachpersonal in der Neurophysiologie. Sie zeigt an simulierten EEG-Kurven, wie der Verstärker arbeitet und wie sich Verschaltungen, LowCut, HiCut, Amplitude, 50-Hz-Filter, EKG-Filter und Elektrodenimpedanzen auswirken. Im Bereich Neurographie zeigt sie, wie man sechs Standardnerven an Arm und Bein reizt, ableitet und misst.",
                     "",
                     $"Entwickler: {AppInfo.Developer}",
                     $"Copyright © {AppInfo.CopyrightYear} {AppInfo.Developer}",
@@ -38,7 +38,7 @@ Namespace Services
                     $"{AppInfo.Name} ist kein Medizinprodukt im Sinne der Verordnung (EU) 2017/745 (MDR) und nicht für die Diagnose, Befundung, Therapie oder Überwachung von Patientinnen und Patienten bestimmt. Die Anwendung darf nicht als Grundlage für medizinische Entscheidungen verwendet werden.",
                     "",
                     "3. Kein Ersatz für Einweisung, Leitlinien und Fachaufsicht",
-                    "Die Anwendung ersetzt weder die Einweisung in das jeweilige EEG-Gerät noch die Gebrauchsanweisung des Herstellers, die geltenden Leitlinien und Empfehlungen der Fachgesellschaften, hausinterne Standards oder die Anleitung und Aufsicht durch ärztliches und fachlich verantwortliches Personal. Filterverhalten, Grenzwerte und Bezeichnungen können sich von Gerät zu Gerät unterscheiden.",
+                    "Die Anwendung ersetzt weder die Einweisung in das jeweilige Gerät noch die Gebrauchsanweisung des Herstellers, die geltenden Leitlinien und Empfehlungen der Fachgesellschaften, hausinterne Standards oder die Anleitung und Aufsicht durch ärztliches und fachlich verantwortliches Personal. Filterverhalten, Grenzwerte und Bezeichnungen können sich von Gerät zu Gerät unterscheiden.",
                     "",
                     "4. Inhalte ohne Gewähr",
                     "Alle Inhalte wurden nach bestem Wissen und Gewissen anhand der im Reiter »Quellen« genannten Unterlagen zusammengestellt. Eine Gewähr für Richtigkeit, Vollständigkeit und Aktualität wird nicht übernommen. Fachliche Empfehlungen ändern sich; maßgeblich sind stets die aktuellen Originalquellen. Teile der Simulation beruhen auf Modellannahmen und Beispielwerten.",
@@ -69,11 +69,17 @@ Namespace Services
                     "• Nuwer MR et al.: IFCN standards for digital recording of clinical EEG. Electroencephalogr Clin Neurophysiol 1998; 106: 259–261.",
                     "• ACNS: Guideline 3 – A Proposal for Standard Montages to Be Used in Clinical EEG. J Clin Neurophysiol 2016; 33: 312–316.",
                     "• Kane N et al.: A revised glossary of terms most commonly used by clinical electroencephalographers and updated proposal for the report format of the EEG findings. Clin Neurophysiol Pract 2017; 2: 170–185.",
+                    "• S3-Leitlinie Diagnostik und Therapie des Karpaltunnelsyndroms. AWMF-Register 005-003, 2022, mit Beteiligung der DGKN. Grenzwerte des N. medianus: distale motorische Latenz, sensible Leitgeschwindigkeit.",
+                    "• S3-Leitlinie Diagnostik und Therapie des Kubitaltunnelsyndroms. AWMF-Register 005-009, 2017, mit Beteiligung der DGKN. Die Gültigkeit ist abgelaufen, die Leitlinie wird überarbeitet. Kriterien für den Abschnitt am Ellenbogen.",
+                    "• Stålberg E et al.: Standards for quantification of EMG and neurography. Clin Neurophysiol 2019; 130: 1688–1729.",
                     "",
                     "Lehrbücher und Übersichten",
-                    "• Bischoff C, Straube A (Hrsg.): Leitlinien Klinische Neurophysiologie. Kohlhammer, Stuttgart 2014 – insbesondere Baier H: Ableitung und technische Grundlagen; Rosenow F: Das normale EEG und seine Grundrhythmusvarianten bei Erwachsenen.",
+                    "• Bischoff C, Straube A (Hrsg.): Leitlinien Klinische Neurophysiologie. Kohlhammer, Stuttgart 2014 – insbesondere Baier H: Ableitung und technische Grundlagen; Rosenow F: Das normale EEG und seine Grundrhythmusvarianten bei Erwachsenen; Bischoff C: Elektroneurographie; Kapitel zu den Engpasssyndromen.",
                     "• Kutluay E, Kalamangalam GP: Montages for noninvasive EEG recording. J Clin Neurophysiol 2019; 36: 330–336.",
                     "• Beniczky S, Schomer DL: Electroencephalography: basic biophysical and technological aspects important for clinical applications. Epileptic Disord 2020; 22.",
+                    "• Baum A-K: Neurophysiologie in der Praxis. 2. Auflage, Kohlhammer, Stuttgart 2013. Neurographie: Reiz- und Ableitorte, Beispielwerte und Grenzwerte, soweit die Leitlinien keine nennen.",
+                    "• Milnik V: Elektrophysiologie in der Praxis. 2. Auflage, Elsevier, München 2012. Neurographie: Technik, Fehlerquellen, distale Latenz des N. radialis.",
+                    "• Wöhrle JC: Elektroneurografische Techniken (NLG). In: Berlit P (Hrsg.): Klinische Neurologie. Springer 2020. Zum Vergleich der Grenzwerte.",
                     "",
                     "Einzelarbeiten",
                     "• Kappenman ES, Luck SJ: The effects of electrode impedance on data quality and statistical significance in ERP recordings. Psychophysiology 2010; 47: 888–904.",
@@ -94,6 +100,7 @@ Namespace Services
                     "• Die Verschaltungen folgen den Tabellen der DGKN-Empfehlung zu EEG-Ableiteprogrammen (jeweils die typische Variante). Die Quellenableitung ist dort nicht aufgeführt; die verwendeten Nachbarelektroden und gleichen Gewichte sind eine Annahme, Geräte rechnen unterschiedlich.",
                     "• Wie sich Hirnaktivität und Artefakte über die Elektroden verteilen (z. B. das Feld des Herdes unter C3, Alpha an den Ohren, das EKG-Artefakt) sowie die Größe der Gleichtaktstörung an den Verstärkereingängen sind Modellannahmen und keine Messwerte.",
                     "• Die Flankensteilheit der Filter ist geräteabhängig. Simuliert werden ein Hochpass 1. Ordnung (LowCut), ein Tiefpass 2. Ordnung (HiCut) und ein Kerbfilter bei 50 Hz.",
+                    "• Neurographie: Reizschwellen, Streuung der Fasergeschwindigkeiten, Größe des Reizartefakts und Ausmaß der gezeigten Befunde sind Modellannahmen. Die Grenzwerte sind Beispiele für Erwachsene. Im Alltag gelten die Grenzwerte des eigenen Labors. Das Schema von Arm und Bein ist nicht maßstäblich.",
                     "• Einzelheiten zum didaktischen Konzept und zum Simulationsmodell stehen in der Datei KONZEPT.md im Quellcode-Repository."})
             End Get
         End Property

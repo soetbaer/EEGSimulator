@@ -14,7 +14,7 @@ Namespace UI
         Inherits Form
 
         ''' <summary>Alle Lernbereiche in der Reihenfolge der Kopfzeile. Ein neuer Bereich wird nur hier eingetragen.</summary>
-        Private ReadOnly _areas As AreaPage() = {New EegArea()}
+        Private ReadOnly _areas As AreaPage() = {New EegArea(), New NerveArea()}
         Private ReadOnly _areaButtons As New List(Of FlatButton)
         Private ReadOnly _header As Panel
         Private ReadOnly _start As StartPage
