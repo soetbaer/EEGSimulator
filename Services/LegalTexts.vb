@@ -83,7 +83,7 @@ Namespace Services
                     "• Milnik V: Elektrophysiologie in der Praxis. 2. Auflage, Elsevier, München 2012. Neurographie: Technik, Fehlerquellen, distale Latenz des N. radialis, Streuung und Häufigkeit der F-Welle. VEP: Grenzwerte, Abstand und Sehwinkel, Einflüsse auf die P100, W-Form.",
                     "• Wöhrle JC: Elektroneurografische Techniken (NLG). In: Berlit P (Hrsg.): Klinische Neurologie. Springer 2020. Zum Vergleich der Grenzwerte.",
                     "• FND-Kurs 2022: Skript Evozierte Potentiale. VEP: Streuung bei Gesunden (nach Lowitzsch 1990), Verzug von Flachbildschirmen.",
-                    "• Nihon Kohden: NeuroNavi, elektronische Hilfe zum EP/EMG-Messsystem. Neurographie: Reiz- und Ableitorte, Kabel, Sperrfilter.",
+                    "• Nihon Kohden: NeuroNavi, elektronische Hilfe zum EP/EMG-Messsystem. Neurographie: Reiz- und Ableitorte, Kabel, Sperrfilter. VEP: zum Vergleich von Elektroden, Reiz und Einstellungen.",
                     "",
                     "Einzelarbeiten",
                     "• Kappenman ES, Luck SJ: The effects of electrode impedance on data quality and statistical significance in ERP recordings. Psychophysiology 2010; 47: 888–904.",

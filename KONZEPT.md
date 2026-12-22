@@ -283,7 +283,7 @@ Erst das Mitteln, dann Elektroden und Kurve, danach alles, was die Kurve verfäl
 | Streuung gesunder Personen (4,8 ms), P100 bei kleinen Karos (103,7 ± 6,6 ms), Verzug von Flachbildschirmen (8 bis 10 ms) | Skript Evozierte Potentiale, FND-Kurs 2022 (Werte nach Lowitzsch 1990); Grenze bei kleinen Karos daraus gerundet: 120 ms |
 | Kontrast mindestens 80 %, mittlere Leuchtdichte 50 cd/m² | ISCEV-Standard VEP, 2025 |
 
-Wo sich Quellen widersprechen, gilt die DGKN: Der ISCEV-Standard zeigt positiv nach oben, NeuroSim negativ nach oben. Das DGKN-Buch von 2014 nennt bei der Wiederholung im Text 3 ms, in einer Tabelle 1 ms; NeuroSim verwendet 3 ms. Bei der Sehschärfe gilt der neuere Wert 0,3 statt 0,5.
+Wo sich Quellen widersprechen, gilt die DGKN: Der ISCEV-Standard zeigt positiv nach oben, NeuroSim negativ nach oben. Das DGKN-Buch von 2014 nennt bei der Wiederholung im Text 3 ms, in einer Tabelle 1 ms; NeuroSim verwendet 3 ms. Bei der Sehschärfe gilt der neuere Wert 0,3 statt 0,5. NeuroNavi (Nihon Kohden) misst nach Gewöhnung im dunklen Raum, mit Karos von 30 statt 50 Bogenminuten, 100 bis 200 Mittelungen und Kontrast ab 50 %; auch hier bleibt es bei der DGKN. Elektroden, Polung, Augenklappe, Brille, zwei Durchgänge und Marker stimmen überein. NeuroNavi zählt ganze Zyklen: unter 1 Hz entspricht dort unter 2 Musterwechseln je Sekunde.
 
 ### Bewusste Vereinfachungen
 

@@ -57,6 +57,7 @@ Namespace Training
                 InfoBlock.Para("Das Gerät reizt deshalb viele Male und bildet den Mittelwert. Die Antwort kommt immer zur selben Zeit und bleibt. Das EEG ist jedes Mal anders und hebt sich auf."),
                 InfoBlock.Bullet("Beim VEP genügen meist **50 bis 100** Mittelungen (DGKN)."),
                 InfoBlock.Bullet("Vierfache Zahl, halbes Rauschen. Irgendwann lohnt sich mehr nicht, denn die Person wird müde."),
+                InfoBlock.Bullet("Große Störungen, etwa durch eine Bewegung, mitteln sich schlecht weg. Das Gerät lässt solche Durchgänge aus, wenn eine Schwelle eingestellt ist (**Reject**)."),
                 InfoBlock.TryIt("Erhöhen Sie rechts im Reiter »Gerät« die Mittelungen Schritt für Schritt. Ab wann erkennen Sie den großen Ausschlag nach unten?")))
 
             L.Add(Make(ChapterAverage, "Zweimal messen", Lesson.TabDevice, "A", Preset(Sub(s) s.Averages = 25),
@@ -73,6 +74,7 @@ Namespace Training
                 InfoBlock.Para("Die Netzspannung schwingt 50-mal je Sekunde. Bei genau 2 Reizen je Sekunde fällt jeder Reiz auf dieselbe Stelle dieser Schwingung. Das Brummen kommt dann immer gleich und mittelt sich **nicht** weg."),
                 InfoBlock.Para("Bei einer ungeraden Zahl wie **1,7** trifft jeder Reiz eine andere Stelle. Das Brummen verschwindet im Mittelwert."),
                 InfoBlock.Bullet("Die DGKN empfiehlt 1 bis 2 Reize je Sekunde, zum Beispiel 1,7."),
+                InfoBlock.Bullet("Gezählt wird hier jeder Wechsel. Manche Geräte zählen den ganzen Zyklus von Schwarz über Weiß zurück zu Schwarz. Dann ist die Zahl nur halb so groß."),
                 InfoBlock.Bullet("Bei sehr schnellen Reizen laufen die Antworten ineinander. N75 und P100 sind dann nicht mehr zu trennen."),
                 InfoBlock.Warning("Den Sperrfilter (50 Hz) nicht verwenden. Er verformt die Antwort. Besser die Störquelle suchen."),
                 InfoBlock.TryIt("Wechseln Sie rechts die Reizfrequenz von 2,0 auf 1,7 und dann auf 8,3 je Sekunde.")))
@@ -137,6 +139,7 @@ Namespace Training
                                                                                          End Sub),
                 InfoBlock.Para("Jedes Auge wird **einzeln** gereizt, das andere ist vollständig abgedeckt. Nur so lassen sich beide Sehnerven vergleichen."),
                 InfoBlock.Para("Hier fehlt die Augenklappe. Diese Person hatte rechts eine Sehnervenentzündung. Trotzdem sehen beide Kurven fast gleich aus, denn das gesunde linke Auge sieht immer mit."),
+                InfoBlock.Tip("Hinter den Augen liegt die **Sehnervenkreuzung**. Dort wechselt etwa die Hälfte der Fasern die Seite. Ist nur ein Auge auffällig, spricht das für einen Schaden vor der Kreuzung, im Sehnerv oder im Auge. Für die Sehbahn dahinter reizt man nur ein halbes Bildfeld und leitet zusätzlich seitlich ab."),
                 InfoBlock.Bullet("Die Klappe muss dicht sitzen. Beide Augen bleiben darunter offen."),
                 InfoBlock.Bullet("Sie darf keine Elektrode und kein Kabel verschieben."),
                 InfoBlock.Bullet("Vorher nach Augenkrankheiten fragen und die **Sehschärfe** beider Augen notieren. Sie soll mindestens 0,3 betragen (DGKN)."),
@@ -155,6 +158,7 @@ Namespace Training
                 InfoBlock.Bullet("So sitzen, dass Sie die Augen der Person ständig sehen."),
                 InfoBlock.Bullet("Den Monitor auf **Augenhöhe** stellen. Wer nach unten schauen muss, bekommt eine umgekehrte Kurve."),
                 InfoBlock.Bullet("Ansprechen, Musterwechsel mitzählen lassen, Pausen machen."),
+                InfoBlock.Bullet("Wer den Punkt nicht halten kann, etwa ein Säugling, wird mit Blitzen gereizt. Das **Blitz-VEP** schwankt stark und zeigt nur grob, ob eine Antwort ankommt."),
                 InfoBlock.Tip("Der häufigste Fehler beim VEP: Eine fehlende Antwort wird als Krankheit gedeutet, dabei hat die Person nicht hingeschaut (DGKN)."),
                 InfoBlock.TryIt("Probieren Sie rechts alle vier Blickrichtungen aus und vergleichen Sie die Kurven.")))
 
@@ -171,6 +175,7 @@ Namespace Training
                 InfoBlock.Tip("**Grenze = Mittelwert + 2,5 × Standardabweichung.** Beispiel: 102 + 2,5 × 4,8 = 114 ms."),
                 InfoBlock.Bullet("Enge Grenze: Mehr Gesunde gelten fälschlich als auffällig."),
                 InfoBlock.Bullet("Weite Grenze: Mehr Kranke werden übersehen."),
+                InfoBlock.Bullet("Im höheren Alter kommt die P100 einige ms später. Die Gruppe soll im Alter zu den Untersuchten passen."),
                 InfoBlock.Bullet("Kleine Gruppen schwanken stark. Für eigene Normwerte nennt Milnik mindestens 30 Personen."),
                 InfoBlock.Warning("Eigene Normwerte gelten nur, solange nichts verändert wird. Neuer Monitor, anderer Abstand oder anderer Filter: neu messen."),
                 InfoBlock.TryIt("Ermitteln Sie die Normwerte mit 10, 20 und 40 Personen und vergleichen Sie die Grenze. Ändern Sie danach im Reiter »Ableitung« den Abstand.")))
