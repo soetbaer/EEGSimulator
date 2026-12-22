@@ -38,6 +38,17 @@ Namespace UI
             SelectedIndex = 0
         End Sub
 
+        ''' <summary>Blendet Segmente aus, die gerade nicht zur Wahl stehen; die übrigen teilen sich die Breite.</summary>
+        Public Sub ShowSegments(ParamArray visible As Boolean())
+            SuspendLayout()
+            For i = 0 To _buttons.Count - 1
+                _buttons(i).Visible = visible(i)
+                ColumnStyles(i).SizeType = If(visible(i), SizeType.Percent, SizeType.Absolute)
+                ColumnStyles(i).Width = If(visible(i), 100.0F, 0)
+            Next
+            ResumeLayout()
+        End Sub
+
         Public Property SelectedIndex As Integer
             Get
                 Return _selected

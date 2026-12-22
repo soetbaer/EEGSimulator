@@ -87,6 +87,8 @@ Namespace Simulation
         Public Property SlowingName As String = ""
         ''' <summary>Herkunft der Grenzwerte für die distale Latenz und (sensibel) die Leitgeschwindigkeit.</summary>
         Public Property MainSource As String = NerveCatalog.SourceBook
+        ''' <summary>Nur bei der F-Wellen-Messung gesetzt: ihre Richtwerte.</summary>
+        Public Property F As FWaveNorm
 
         Public ReadOnly Property Stimuli As NervePoint()
             Get
@@ -101,6 +103,32 @@ Namespace Simulation
         End Property
     End Class
 
+    ''' <summary>Richtwerte der F-Welle eines Nervs. Am Bein hängen sie von der Körpergröße ab.</summary>
+    Public NotInheritable Class FWaveNorm
+        ''' <summary>Größenklassen in cm, gültig für <see cref="Latency"/> und <see cref="LatencyLimit"/> am Bein.</summary>
+        Public Shared ReadOnly BodySizes As String() = {"147 bis 160 cm", "163 bis 175 cm", "178 bis 193 cm"}
+
+        ''' <summary>Mittelwert der F-Latenz Gesunder in ms, je Größenklasse oder ein Wert für alle.</summary>
+        Public Property Latency As Double()
+        Public Property LatencyLimit As Double()
+        ''' <summary>Höchster unauffälliger Abstand zwischen kürzester und längster F-Latenz in ms.</summary>
+        Public Property DispersionLimit As Double
+        ''' <summary>Modellannahme: Anteil der Reize mit F-Welle bei Gesunden.</summary>
+        Public Property Persistence As Double
+        ''' <summary>Am N. peronaeus sind seltene oder fehlende F-Wellen kein sicherer Befund.</summary>
+        Public Property PersistenceCounts As Boolean = True
+
+        Public ReadOnly Property DependsOnSize As Boolean
+            Get
+                Return Latency.Length > 1
+            End Get
+        End Property
+
+        Public Function Index(bodySize As Integer) As Integer
+            Return If(DependsOnSize, bodySize, 0)
+        End Function
+    End Class
+
     Public NotInheritable Class Nerve
         Public Property Id As NerveId
         Public Property Name As String = ""
@@ -111,6 +139,28 @@ Namespace Simulation
         ''' <summary>Typische Engstelle, leer wenn keine hinterlegt ist.</summary>
         Public Property LesionName As String = ""
         Public Property Lesion As LesionSite
+
+        ''' <summary>Richtwerte der F-Welle; Nothing, wenn sie an diesem Nerv nicht gemessen wird.</summary>
+        Public Property F As FWaveNorm
+
+        Private _fStudy As NerveStudy
+
+        ''' <summary>Messung der F-Welle: wie motorisch, aber nur vom untersten Reizort und mit der Kathode zum Rückenmark.</summary>
+        Public ReadOnly Property FStudy As NerveStudy
+            Get
+                If F Is Nothing Then Return Nothing
+                If _fStudy Is Nothing Then
+                    _fStudy = New NerveStudy With {
+                        .Title = $"{Name}, F-Welle", .F = F, .DistalMm = Motor.DistalMm, .HalfCurrent = {Motor.HalfCurrent(0)},
+                        .Latency = Motor.Latency, .LatencyLimit = Motor.LatencyLimit, .MainSource = Motor.MainSource,
+                        .Velocity = Motor.Velocity, .VelocityLimit = Motor.VelocityLimit,
+                        .Amplitude = Motor.Amplitude, .AmplitudeLimit = Motor.AmplitudeLimit,
+                        .Points = Motor.Points.Where(Function(p) p.Key = "1" OrElse Not p.IsStimulus).
+                            Select(Function(p) If(p.Key = "1", New NervePoint(p.Key, p.Name, p.X, p.Y, "Gleicher Ort wie bei der motorischen Messung, aber mit gedrehtem Reizblock: Die Kathode (−) zeigt zum Rückenmark, die Anode (+) zur Ableitung."), p)).ToArray()}
+                End If
+                Return _fStudy
+            End Get
+        End Property
 
         ''' <summary>Gewünschte Messung; gibt es sie an diesem Nerv nicht, die andere.</summary>
         Public Function Study(sensoryWanted As Boolean) As NerveStudy
@@ -142,6 +192,7 @@ Namespace Simulation
             New Nerve With {
                 .Id = NerveId.Median, .Name = "N. medianus", .View = "Arm, Beugeseite",
                 .LesionName = "Karpaltunnelsyndrom", .Lesion = LesionSite.Distal,
+                .F = New FWaveNorm With {.Latency = {26.6}, .LatencyLimit = {31}, .DispersionLimit = 4, .Persistence = 0.85},
                 .Motor = New NerveStudy With {
                     .Title = "N. medianus, motorisch", .DistalMm = 65, .SegmentMm = {230, 120}, .HalfCurrent = {16, 20, 19},
                     .Latency = 3.5, .Velocity = 55, .Amplitude = 12, .LatencyLimit = 4.2, .MainSource = SourceGuideline, .VelocityLimit = 49, .AmplitudeLimit = 2.9,
@@ -163,6 +214,7 @@ Namespace Simulation
             New Nerve With {
                 .Id = NerveId.Ulnar, .Name = "N. ulnaris", .View = "Arm, Beugeseite",
                 .LesionName = "Sulcus-ulnaris-Syndrom", .Lesion = LesionSite.UpperSegment,
+                .F = New FWaveNorm With {.Latency = {27.0}, .LatencyLimit = {31}, .DispersionLimit = 4, .Persistence = 0.92},
                 .Motor = New NerveStudy With {
                     .Title = "N. ulnaris, motorisch", .DistalMm = 70, .SegmentMm = {200, 110}, .HalfCurrent = {16, 27, 20},
                     .Latency = 2.7, .Velocity = 58.1, .Amplitude = 12, .LatencyLimit = 3.5, .VelocityLimit = 48, .AmplitudeLimit = 2.5,
@@ -206,6 +258,7 @@ Namespace Simulation
             New Nerve With {
                 .Id = NerveId.Peroneal, .Name = "N. peronaeus", .View = "Bein, Außenseite",
                 .LesionName = "Druckläsion am Fibulaköpfchen", .Lesion = LesionSite.UpperSegment,
+                .F = New FWaveNorm With {.Latency = {43.0, 45.0, 48.0}, .LatencyLimit = {53.5, 56.9, 60.1}, .DispersionLimit = 6, .Persistence = 0.6, .PersistenceCounts = False},
                 .Motor = New NerveStudy With {
                     .Title = "N. peronaeus, motorisch", .DistalMm = 80, .SegmentMm = {310, 100}, .HalfCurrent = {18, 21, 26},
                     .Latency = 3.9, .Velocity = 46.5, .Amplitude = 9.3, .LatencyLimit = 5.0, .VelocityLimit = 41.2, .AmplitudeLimit = 2.1,
@@ -228,6 +281,7 @@ Namespace Simulation
             New Nerve With {
                 .Id = NerveId.Tibial, .Name = "N. tibialis", .View = "Bein, Innenseite",
                 .LesionName = "Tarsaltunnelsyndrom", .Lesion = LesionSite.Distal,
+                .F = New FWaveNorm With {.Latency = {43.5, 47.0, 50.0}, .LatencyLimit = {55, 58, 65}, .DispersionLimit = 6, .Persistence = 0.96},
                 .Motor = New NerveStudy With {
                     .Title = "N. tibialis, motorisch", .DistalMm = 80, .SegmentMm = {400}, .HalfCurrent = {18, 32},
                     .Latency = 4.3, .Velocity = 47.5, .Amplitude = 15.1, .LatencyLimit = 5.1, .VelocityLimit = 40, .AmplitudeLimit = 2.9,

@@ -15,6 +15,9 @@ Namespace UI
         Private Shared ReadOnly AverageOptions As Integer() = {1, 5, 20, 50, 100, 200}
         Private Shared ReadOnly MotorGains As Double() = {0.1, 1, 2, 5, 10}
         Private Shared ReadOnly SensoryGains As Double() = {2, 5, 10, 20}
+        Private Shared ReadOnly FGains As Double() = {1, 2, 5, 10}
+        Private Shared ReadOnly FSweeps As Integer() = {5, 10, 20}
+        Private Shared ReadOnly FStimuli As Integer() = {10, 20}
         Private Const ControlWidth As Integer = ControlPane.ControlWidth
 
         ' ---------- Daten ----------
@@ -33,14 +36,24 @@ Namespace UI
         Private ReadOnly _points As New FlowLayoutPanel()
         Private ReadOnly _pointText As New Label()
         Private ReadOnly _curves As New NerveCurveView()
+        Private ReadOnly _fwaves As New FWaveView()
         Private ReadOnly _values As New ValuesView()
         Private _valueCard As Panel
 
         Private ReadOnly _cmbNerve As New ComboBox()
-        Private ReadOnly _study As New SegmentBar({"Motorisch", "Sensibel"}, AccessibleRole.RadioButton, subtle:=True)
+        Private ReadOnly _study As New SegmentBar({"Motorisch", "Sensibel", "F-Welle"}, AccessibleRole.RadioButton, subtle:=True)
         Private ReadOnly _lblOnly As New Label()
         Private ReadOnly _temperature As New SliderRow("Hauttemperatur", "°C", 26, 36)
         Private ReadOnly _tglSwapped As New ToggleSwitch()
+        Private ReadOnly _tglRelaxed As New ToggleSwitch()
+        Private ReadOnly _tglAWave As New ToggleSwitch()
+        Private ReadOnly _cmbSize As New ComboBox()
+        Private ReadOnly _sizeControls As New List(Of Control)
+        Private ReadOnly _distanceControls As New List(Of Control)
+        Private ReadOnly _cmbStimuli As New ComboBox()
+        Private ReadOnly _cmbSweep As New ComboBox()
+        Private ReadOnly _fControls As New List(Of Control)
+        Private ReadOnly _gainHint As New Label()
         Private ReadOnly _tglGround As New ToggleSwitch()
         Private ReadOnly _distances As SliderRow() = {New SliderRow("Strecke 1 bis 2", "mm", 50, 450), New SliderRow("Strecke 2 bis 3", "mm", 50, 450), New SliderRow("Reiz bis Ableitung", "mm", 60, 200)}
         Private ReadOnly _cmbSite As New ComboBox()
@@ -156,7 +169,16 @@ Namespace UI
                                                 _settings.Markers(site) = ms
                                                 Recompute(simulate:=False)
                                             End Sub
+            _fwaves.Dock = DockStyle.Fill
+            _fwaves.Visible = False
+            _fwaves.AccessibleName = "F-Wellen"
+            _fwaves.AccessibleDescription = "Alle Einzelreize untereinander, negativ nach oben. Pfeil auf und ab wählt den Marker, Pfeil links und rechts verschiebt ihn."
+            AddHandler _fwaves.MarkerMoved, Sub(marker, ms)
+                                                _settings.Markers(marker) = ms
+                                                Recompute(simulate:=False)
+                                            End Sub
             Dim curveCard = Card(_curves, DockStyle.Fill)
+            curveCard.Controls.Add(_fwaves)
 
             ' ---- Messwerte ----
             _values.Dock = DockStyle.Fill
@@ -199,21 +221,41 @@ Namespace UI
             _lblOnly.Size = New Size(ControlWidth, 20)
             _lblOnly.Margin = New Padding(0, 2, 0, 2)
             flow.Controls.Add(_lblOnly)
+            Dim before = flow.Controls.Count
+            ControlPane.AddLabel(flow, "Körpergröße", "Am Bein hängt die F-Latenz stark davon ab.")
+            ControlPane.SetupCombo(_cmbSize, FWaveNorm.BodySizes)
+            _cmbSize.AccessibleName = "Körpergröße"
+            flow.Controls.Add(_cmbSize)
+            _sizeControls.AddRange(flow.Controls.Cast(Of Control)().Skip(before))
             flow.Controls.Add(_temperature)
+            ControlPane.SetupToggle(flow, _tglRelaxed, "Muskel entspannt", Color.Empty)
             ControlPane.AddSection(flow, "Elektroden")
             ControlPane.SetupToggle(flow, _tglGround, "Erde liegt richtig", NerveSchemaView.PointColor("E"))
             ControlPane.SetupToggle(flow, _tglSwapped, "Kathode und Anode vertauscht", NerveSchemaView.PointColor("1"))
+            before = flow.Controls.Count
             ControlPane.AddSection(flow, "Gemessene Strecke")
             ControlPane.AddHint(flow, "Mit dem Maßband auf der Haut gemessen, von Kathode zu Kathode bzw. Kathode zu Ableitung.")
+            _distanceControls.AddRange(flow.Controls.Cast(Of Control)().Skip(before))
             For Each d In _distances
                 flow.Controls.Add(d)
             Next
 
             AddHandler _cmbNerve.SelectedIndexChanged, Sub()
                                                            If _suspend Then Return
-                                                           ChangeStudy(NerveCatalog.All(_cmbNerve.SelectedIndex).Id, _settings.Sensory)
+                                                           ChangeStudy(NerveCatalog.All(_cmbNerve.SelectedIndex).Id, _settings.Sensory, _settings.FWave)
                                                        End Sub
-            AddHandler _study.SegmentClicked, Sub(i) ChangeStudy(_settings.NerveId, sensory:=(i = 1))
+            AddHandler _study.SegmentClicked, Sub(i) ChangeStudy(_settings.NerveId, sensory:=(i = 1), fwave:=(i = 2))
+            AddHandler _cmbSize.SelectedIndexChanged, Sub()
+                                                          If _suspend Then Return
+                                                          _settings.BodySize = _cmbSize.SelectedIndex
+                                                          _settings.ClearMeasurement()
+                                                          Recompute()
+                                                      End Sub
+            AddHandler _tglRelaxed.CheckedChanged, Sub()
+                                                       If _suspend Then Return
+                                                       _settings.Relaxed = _tglRelaxed.Checked
+                                                       Recompute()
+                                                   End Sub
             AddHandler _temperature.ValueChanged, Sub()
                                                       _settings.Temperature = _temperature.Value
                                                       Recompute()
@@ -261,6 +303,16 @@ Namespace UI
 
             ControlPane.AddSection(flow, "Aufzeichnung")
             Dim first = flow.Controls.Count
+            ControlPane.AddLabel(flow, "Zahl der Reize", "mindestens 10, einer alle 2 Sekunden")
+            ControlPane.SetupCombo(_cmbStimuli, FStimuli.Select(Function(n) $"{n} Reize"))
+            _cmbStimuli.AccessibleName = "Zahl der Reize"
+            flow.Controls.Add(_cmbStimuli)
+            ControlPane.AddLabel(flow, "Zeitachse", "DGKN: 10 ms je Skalenteil")
+            ControlPane.SetupCombo(_cmbSweep, FSweeps.Select(Function(n) $"{n} ms je Skalenteil"))
+            _cmbSweep.AccessibleName = "Zeitachse"
+            flow.Controls.Add(_cmbSweep)
+            _fControls.AddRange(flow.Controls.Cast(Of Control)().Skip(first))
+            first = flow.Controls.Count
             ControlPane.AddLabel(flow, "Durchgänge mitteln", "mehr Durchgänge, weniger Rauschen")
             ControlPane.SetupCombo(_cmbAverages, AverageOptions.Select(Function(n) If(n = 1, "1 Durchgang", $"{n} Durchgänge")))
             _cmbAverages.AccessibleName = "Durchgänge mitteln"
@@ -270,6 +322,13 @@ Namespace UI
             ControlPane.SetupCombo(_cmbGain, Array.Empty(Of String)())
             _cmbGain.AccessibleName = "Verstärkung"
             flow.Controls.Add(_cmbGain)
+            _gainHint.Text = "Gilt für die M-Antwort links. Rechts der Trennlinie werden die F-Wellen zehnmal größer gezeigt (DGKN)."
+            _gainHint.Font = Theme.FontSmall
+            _gainHint.ForeColor = Theme.TextMuted
+            _gainHint.Size = New Size(ControlWidth, 50)
+            _gainHint.Margin = New Padding(0, 0, 0, 2)
+            flow.Controls.Add(_gainHint)
+            _fControls.Add(_gainHint)
             _lblFilter.Font = Theme.FontSmall
             _lblFilter.ForeColor = Theme.TextMuted
             _lblFilter.Size = New Size(ControlWidth, 20)
@@ -289,6 +348,17 @@ Namespace UI
                                                   _settings.Currents(_settings.ActiveSite) = _current.Value
                                                   Recompute()
                                               End Sub
+            AddHandler _cmbStimuli.SelectedIndexChanged, Sub()
+                                                             If _suspend Then Return
+                                                             _settings.Stimuli = FStimuli(_cmbStimuli.SelectedIndex)
+                                                             _settings.ClearMeasurement()
+                                                             Recompute()
+                                                         End Sub
+            AddHandler _cmbSweep.SelectedIndexChanged, Sub()
+                                                           If _suspend Then Return
+                                                           _settings.FSweep = FSweeps(_cmbSweep.SelectedIndex)
+                                                           Recompute()
+                                                       End Sub
             AddHandler _cmbPulse.SelectedIndexChanged, Sub()
                                                            If _suspend Then Return
                                                            _settings.PulseMs = PulseOptions(_cmbPulse.SelectedIndex)
@@ -301,7 +371,9 @@ Namespace UI
                                                           End Sub
             AddHandler _cmbGain.SelectedIndexChanged, Sub()
                                                           If _suspend Then Return
-                                                          If _settings.Study.Sensory Then
+                                                          If _settings.Study.F IsNot Nothing Then
+                                                              _settings.FGain = FGains(_cmbGain.SelectedIndex)
+                                                          ElseIf _settings.Study.Sensory Then
                                                               _settings.SensoryGain = SensoryGains(_cmbGain.SelectedIndex)
                                                           Else
                                                               _settings.MotorGain = MotorGains(_cmbGain.SelectedIndex)
@@ -318,6 +390,12 @@ Namespace UI
             ControlPane.SetupCombo(_cmbFinding, Array.Empty(Of String)())
             _cmbFinding.AccessibleName = "Befund"
             flow.Controls.Add(_cmbFinding)
+            ControlPane.SetupToggle(flow, _tglAWave, "A-Welle (Axonreflex)", Color.Empty)
+            AddHandler _tglAWave.CheckedChanged, Sub()
+                                                     If _suspend Then Return
+                                                     _settings.AWave = _tglAWave.Checked
+                                                     Recompute()
+                                                 End Sub
             AddHandler _cmbFinding.SelectedIndexChanged, Sub()
                                                              If _suspend Then Return
                                                              _settings.Finding = NerveReport.FindingsFor(_settings.Nerve)(_cmbFinding.SelectedIndex)
@@ -359,9 +437,10 @@ Namespace UI
         End Sub
 
         ''' <summary>Neuer Nerv oder andere Messung: passende Reizstärke, frische Marker und Strecken. Technik und Befund bleiben.</summary>
-        Private Sub ChangeStudy(id As NerveId, sensory As Boolean)
+        Private Sub ChangeStudy(id As NerveId, sensory As Boolean, fwave As Boolean)
             _settings.NerveId = id
             _settings.Sensory = sensory
+            _settings.FWave = fwave AndAlso _settings.Nerve.F IsNot Nothing
             _settings.ActiveSite = 0
             If Not NerveReport.FindingsFor(_settings.Nerve).Contains(_settings.Finding) Then _settings.Finding = NerveFinding.Healthy
             _settings.SetSupramaximal()
@@ -392,11 +471,32 @@ Namespace UI
             _suspend = True
             Try
                 _cmbNerve.SelectedIndex = Array.FindIndex(NerveCatalog.All, Function(n) n.Id = _settings.NerveId)
-                Dim both = nerve.Motor IsNot Nothing AndAlso nerve.Sensory IsNot Nothing
-                _study.Visible = both
-                _study.SelectedIndex = If(study.Sensory, 1, 0)
-                _lblOnly.Visible = Not both
-                _lblOnly.Text = If(study.Sensory, "Rein sensibler Nerv, Messung antidrom.", "Hier nur motorisch.")
+                Dim isF = study.F IsNot Nothing
+                Dim choices = {nerve.Motor IsNot Nothing, nerve.Sensory IsNot Nothing, nerve.F IsNot Nothing}
+                _study.ShowSegments(choices)
+                Dim hasChoice = choices.Count(Function(c) c) > 1
+                _study.Visible = hasChoice
+                _study.SelectedIndex = If(isF, 2, If(study.Sensory, 1, 0))
+                _lblOnly.Visible = Not hasChoice
+                _lblOnly.Text = "Rein sensibler Nerv, Messung antidrom."
+                For Each c In _sizeControls
+                    c.Visible = isF AndAlso study.F.DependsOnSize
+                Next
+                _cmbSize.SelectedIndex = _settings.BodySize
+                _tglRelaxed.Visible = isF
+                _tglRelaxed.Checked = _settings.Relaxed
+                _tglAWave.Visible = isF
+                _tglAWave.Checked = _settings.AWave
+                For Each c In _distanceControls
+                    c.Visible = Not isF
+                Next
+                For Each c In _fControls
+                    c.Visible = isF
+                Next
+                _cmbStimuli.SelectedIndex = Math.Max(0, Array.IndexOf(FStimuli, _settings.Stimuli))
+                _cmbSweep.SelectedIndex = Math.Max(0, Array.IndexOf(FSweeps, _settings.FSweep))
+                _curves.Visible = Not isF
+                _fwaves.Visible = isF
                 _temperature.Value = CInt(_settings.Temperature)
                 _tglGround.Checked = _settings.GroundBetween
                 _tglSwapped.Checked = _settings.Swapped
@@ -416,10 +516,10 @@ Namespace UI
                 For Each c In _averageControls
                     c.Visible = study.Sensory
                 Next
-                Dim gains = If(study.Sensory, SensoryGains, MotorGains)
+                Dim gains = If(isF, FGains, If(study.Sensory, SensoryGains, MotorGains))
                 Fill(_cmbGain, gains.Select(Function(v) $"{NerveCurveView.GainText(v, study.AmplitudeUnit)} je Skalenteil"),
-                     Array.IndexOf(gains, If(study.Sensory, _settings.SensoryGain, _settings.MotorGain)))
-                _lblFilter.Text = If(study.Sensory, "Filter nach DGKN: 5 Hz bis 2 kHz", "Filter nach DGKN: 2 Hz bis 10 kHz")
+                     Array.IndexOf(gains, If(isF, _settings.FGain, If(study.Sensory, _settings.SensoryGain, _settings.MotorGain))))
+                _lblFilter.Text = If(isF, "Filter nach DGKN: 100 Hz bis 10 kHz", If(study.Sensory, "Filter nach DGKN: 5 Hz bis 2 kHz", "Filter nach DGKN: 2 Hz bis 10 kHz"))
                 Dim findings = NerveReport.FindingsFor(nerve)
                 Fill(_cmbFinding, findings.Select(Function(f) NerveReport.FindingName(nerve, f)), Array.IndexOf(findings, _settings.Finding))
             Finally
@@ -499,7 +599,7 @@ Namespace UI
         Private Sub Recompute(Optional simulate As Boolean = True)
             If simulate OrElse _result Is Nothing Then _result = NerveSimulator.Compute(_settings)
             _schema.SetState(_settings, _pointKey)
-            _curves.SetData(_settings, _result)
+            If _result.F Is Nothing Then _curves.SetData(_settings, _result) Else _fwaves.SetData(_settings, _result)
             Dim rows = NerveReport.Rows(_settings, _result)
             _values.SetRows(rows)
             Dim h = CInt(ValuesView.HeightFor(rows.Count) * DeviceDpi / 96.0F)

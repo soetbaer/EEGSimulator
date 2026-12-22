@@ -54,6 +54,7 @@ Namespace Training
             Dim list As New List(Of NerveValue)
             Dim first = result.Traces(0)
             Dim amplitude = If(first.Measurable, first.Amplitude, Double.NaN)
+            If result.F IsNot Nothing Then Return FRows(s, result, amplitude)
             If study.Sensory Then
                 list.Add(Row("Latenz", If(first.Measurable, result.Latency(s, 0), Double.NaN), "ms", 1, 0, False, ""))
                 list(0).Limit = "hängt vom Abstand ab"
@@ -72,6 +73,32 @@ Namespace Training
                              study.SlowingLimit, False, NerveCatalog.SourceGuideline))
             End If
             list.Add(AmplitudeDrop(s, result))
+            Return list
+        End Function
+
+        Private Function FRows(s As NerveSettings, result As NerveResult, amplitude As Double) As List(Of NerveValue)
+            Dim study = s.Study, f = result.F
+            Dim ofLeg = If(study.F.DependsOnSize, $", {FWaveNorm.BodySizes(s.BodySize).Substring(4)}", "")
+            Dim shortest = f.Latency(s, 1), m = If(result.Traces(0).Measurable, result.Latency(s, 0), Double.NaN)
+            Dim list As New List(Of NerveValue) From {
+                Row("DML der M-Antwort", m, "ms", 1, study.LatencyLimit, False, study.MainSource),
+                Row("Amplitude der M-Antwort", amplitude, "mV", 1, study.AmplitudeLimit, True, NerveCatalog.SourceBook),
+                Row("Kürzeste F-Latenz", shortest, "ms", 1, study.F.LatencyLimit(study.F.Index(s.BodySize)), False, NerveCatalog.SourceBook & ofLeg),
+                Row("F minus M", shortest - m, "ms", 1, 0, False, ""),
+                Row("Chronodispersion", If(f.Count > 1, f.Latency(s, 2) - shortest, Double.NaN), "ms", 1, study.F.DispersionLimit, False, NerveCatalog.SourceMilnik)}
+            list(3).Limit = "ohne festen Grenzwert"
+            If f.Readable AndAlso f.Count = 0 Then list(2).Value = "keine F-Welle"
+
+            Dim persistence As New NerveValue With {.Name = "Persistenz", .Limit = $"über 50 % ({NerveCatalog.SourceMilnik})", .Value = NotMeasurable}
+            If f.Readable Then
+                persistence.Value = $"{f.Count} von {f.Latencies.Length}, {Num(f.Persistence, 0)} %"
+                persistence.State = If(f.Persistence > 50, ValueState.Normal, ValueState.Abnormal)
+            End If
+            If Not study.F.PersistenceCounts Then
+                persistence.Limit = $"hier kein sicherer Befund ({NerveCatalog.SourceBook})"
+                persistence.State = ValueState.Neutral
+            End If
+            list.Add(persistence)
             Return list
         End Function
 
@@ -119,7 +146,11 @@ Namespace Training
                     list.Add($"{site}Der Reiz ist unnötig stark. Der Strom breitet sich aus, die Latenz wird zu kurz und Nachbarnerven werden mitgereizt.")
                 End If
             Next
-            If s.Swapped Then list.Add($"**Kathode und Anode sind vertauscht.** Der Strom erregt den Nerv etwa {Num(NerveSimulator.ElectrodeGapMm / 10, 1)} cm weiter weg, die Latenz ist zu lang.")
+            If s.Swapped AndAlso result.F IsNot Nothing Then
+                list.Add("**Der Reizblock liegt wie bei der motorischen Messung.** Für die F-Welle gehört die Kathode (−) nach proximal. So wird die F-Latenz zu lang und die DML zu kurz.")
+            ElseIf s.Swapped Then
+                list.Add($"**Kathode und Anode sind vertauscht.** Der Strom erregt den Nerv etwa {Num(NerveSimulator.ElectrodeGapMm / 10, 1)} cm weiter weg, die Latenz ist zu lang.")
+            End If
             If Not s.GroundBetween Then list.Add("Die **Erde** liegt nicht zwischen Reiz- und Ableitelektrode. Das Reizartefakt ist groß und verbiegt die Grundlinie.")
             If s.Temperature < NerveCatalog.MinimumTemperature Then
                 list.Add($"Die Haut ist mit {Num(s.Temperature, 0)} °C **zu kalt**. Kälte verlängert die Latenz und senkt die Leitgeschwindigkeit. Erst erwärmen, am besten auf 34 °C.")
@@ -135,6 +166,7 @@ Namespace Training
                     End If
                 End If
             Next
+            If result.F IsNot Nothing Then AddFProblems(s, result.F, list)
             For i = 0 To If(study.Sensory, 0, study.SegmentMm.Length - 1)
                 Dim off = s.DistanceMm(i) - s.TrueMm(i)
                 If Math.Abs(off) >= 5 Then
@@ -143,6 +175,18 @@ Namespace Training
             Next
             Return list
         End Function
+
+        Private Sub AddFProblems(s As NerveSettings, f As FWaveResult, list As List(Of String))
+            If Not s.Relaxed Then list.Add("Der **Muskel ist angespannt**. Seine Aktivität überdeckt die F-Wellen. Um Entspannung bitten und höchstens alle 2 Sekunden reizen.")
+            If f.CutOff Then list.Add("Die Zeitachse ist **zu kurz**. Späte F-Wellen liegen außerhalb des Fensters. Mehr ms je Skalenteil wählen.")
+            If Not f.Measurable Then Return
+            For marker = 1 To 2
+                Dim off = f.Latency(s, marker) - If(marker = 1, f.Shortest, f.Longest)
+                If Math.Abs(off) >= 0.5 Then
+                    list.Add($"Der **Marker** der {If(marker = 1, "kürzesten", "längsten")} F-Latenz sitzt {Num(Math.Abs(off), 1)} ms zu {If(off > 0, "spät", "früh")}.")
+                End If
+            Next
+        End Sub
 
         ''' <summary>Laufende Erklärung unter der Lektion und im Simulator.</summary>
         Public Function Describe(s As NerveSettings, result As NerveResult) As List(Of InfoBlock)
@@ -161,19 +205,46 @@ Namespace Training
                                          "Bei einem knapp auffälligen Wert erwärmen und neu messen."))
             End If
 
+            If result.F IsNot Nothing AndAlso s.AWave Then
+                blocks.Add(InfoBlock.Tip("Zwischen M-Antwort und F-Wellen steht bei jedem Reiz dieselbe kleine Welle an derselben Stelle: die **A-Welle**. Sie zählt nicht als F-Welle."))
+            End If
+
             Dim bad = Rows(s, result).Where(Function(r) r.State = ValueState.Abnormal).ToList()
             If bad.Count = 0 Then
                 If s.Finding = NerveFinding.Healthy Then
                     blocks.Add(InfoBlock.Good("Die Technik stimmt, alle Werte liegen innerhalb der Grenzwerte."))
                 Else
                     blocks.Add(InfoBlock.Para($"Eingestellt ist »{FindingName(s.Nerve, s.Finding)}«, doch bei dieser Messung liegen alle Werte innerhalb der Grenzwerte. " &
-                                              "Vergleichen Sie die Gegenseite und messen Sie auch " & If(s.Study.Sensory, "motorisch.", "sensibel.")))
+                                              NextStep(s, result)))
                 End If
                 Return blocks
             End If
             blocks.Add(InfoBlock.Para("Auffällig: " & String.Join(", ", bad.Select(Function(r) $"{r.Name} ({r.Value})")) & "."))
-            blocks.Add(InfoBlock.Tip(Interpretation(s)))
+            blocks.Add(InfoBlock.Tip(If(result.F Is Nothing, Interpretation(s), FInterpretation(s))))
             Return blocks
+        End Function
+
+        ''' <summary>Was hilft weiter, wenn diese Messung einen eingestellten Befund nicht zeigt?</summary>
+        Private Function NextStep(s As NerveSettings, result As NerveResult) As String
+            If result.F IsNot Nothing Then Return "Messen Sie auch die einzelnen Abschnitte motorisch."
+            If s.Finding = NerveFinding.Proximal Then Return "Die Schädigung liegt oberhalb aller Reizorte. Messen Sie die F-Welle."
+            Return "Vergleichen Sie die Gegenseite und messen Sie auch " & If(s.Study.Sensory, "motorisch.", "sensibel.")
+        End Function
+
+        Private Function FInterpretation(s As NerveSettings) As String
+            Select Case s.Finding
+                Case NerveFinding.Proximal
+                    Return "Die M-Antwort ist normal, die F-Wellen kommen spät oder selten. Die Störung liegt oberhalb des Reizortes. Sind auch die Abschnitte an Arm oder Bein normal, spricht das für eine Schädigung **nahe der Nervenwurzel**."
+                Case NerveFinding.Demyelination
+                    Return "Der ganze Weg zum Rückenmark und zurück ist verlangsamt, die F-Latenzen streuen stark. Das passt zu einer Schädigung der **Markscheide**."
+                Case NerveFinding.AxonLoss
+                    Return "Die M-Antwort ist klein, und F-Wellen sind selten oder fehlen. Das passt zu einem **Verlust von Nervenfasern**. Bei einer M-Antwort unter 2 mV sind nach Baum keine F-Wellen zu erwarten."
+                Case NerveFinding.Entrapment
+                    If s.Nerve.Lesion = LesionSite.Distal Then Return $"Die F-Latenz ist nur um so viel länger wie die DML. »F minus M« bleibt normal, die Engstelle liegt also unterhalb des Reizortes: **{s.Nerve.LesionName}**."
+                    Return "Der Weg der F-Welle führt auch über die Engstelle. Wo genau sie liegt, zeigt erst die motorische Messung der einzelnen Abschnitte."
+                Case Else
+                    Return "Der Nerv selbst ist gesund. Prüfen Sie Marker und Technik noch einmal."
+            End Select
         End Function
 
         Private Function Interpretation(s As NerveSettings) As String
@@ -199,14 +270,15 @@ Namespace Training
                 Case NerveFinding.Entrapment : Return n.LesionName
                 Case NerveFinding.AxonLoss : Return "Verlust von Nervenfasern"
                 Case NerveFinding.Demyelination : Return "Geschädigte Markscheiden"
+                Case NerveFinding.Proximal : Return "Schädigung nahe der Wurzel"
                 Case Else : Return "Gesund"
             End Select
         End Function
 
         ''' <summary>Befunde, die es am gewählten Nerv gibt.</summary>
         Public Function FindingsFor(n As Nerve) As NerveFinding()
-            Return {NerveFinding.Healthy, NerveFinding.Entrapment, NerveFinding.AxonLoss, NerveFinding.Demyelination}.
-                Where(Function(f) f <> NerveFinding.Entrapment OrElse n.Lesion <> LesionSite.None).ToArray()
+            Return {NerveFinding.Healthy, NerveFinding.Entrapment, NerveFinding.AxonLoss, NerveFinding.Demyelination, NerveFinding.Proximal}.
+                Where(Function(f) (f <> NerveFinding.Entrapment OrElse n.Lesion <> LesionSite.None) AndAlso (f <> NerveFinding.Proximal OrElse n.F IsNot Nothing)).ToArray()
         End Function
 
     End Module

@@ -188,16 +188,19 @@ Namespace UI
             ' Die Kathode sitzt genau am Reizort. Verdreht liegt sie um den Polabstand weiter proximal (links).
             ' Am unteren Rand des Beins liegt der Block darunter, sonst verdeckt er den Knöchel.
             Dim below = p.Y > 125
-            Dim block As New RectangleF(p.X - 56, If(below, p.Y + 19, p.Y - 38), 68, 19)
+            ' Bei der F-Welle ist der Block gedreht: Der zweite Pol liegt distal (rechts).
+            ' Sie liegen in der Zeichnung enger, damit die Erde frei bleibt.
+            Dim other = If(_study.F Is Nothing, -44, 25)
+            Dim block As New RectangleF(Math.Min(0, other) + p.X - 12, If(below, p.Y + 19, p.Y - 38), Math.Abs(other) + 24, 19)
             Dim edge = If(below, block.Top, block.Bottom)
             Dim side = If(below, 1, -1)
             Using path = Theme.RoundRect(block, 5), b As New SolidBrush(Theme.HeaderBack), pen As New Pen(Theme.HeaderBack, 2)
                 g.FillPath(b, path)
-                g.DrawLine(pen, p.X - 44, edge, p.X - 44, p.Y + side * 4)
+                g.DrawLine(pen, p.X + other, edge, p.X + other, p.Y + side * 4)
                 g.DrawLine(pen, p.X, edge, p.X, p.Y + side * 10)
             End Using
             Using f As New Font("Segoe UI Semibold", 13.0F, GraphicsUnit.Pixel), white As New SolidBrush(Color.White), sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
-                g.DrawString(If(_swapped, "−", "+"), f, white, New RectangleF(p.X - 56, block.Y, 24, 19), sf)
+                g.DrawString(If(_swapped, "−", "+"), f, white, New RectangleF(p.X + other - 12, block.Y, 24, 19), sf)
                 g.DrawString(If(_swapped, "+", "−"), f, white, New RectangleF(p.X - 12, block.Y, 24, 19), sf)
             End Using
         End Sub
