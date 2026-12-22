@@ -51,10 +51,11 @@ Namespace UI
 
             ' ---- Titel + Legende ----
             Dim title = $"Frequenz-Ansicht  ·  Kanal {ChannelName}"
-            TextRenderer.DrawText(g, title, Theme.FontBold, New Point(CInt(12 * sc), CInt(8 * sc)), Theme.TextDark)
             Dim hint = "links = langsame Wellen  ·  rechts = schnelle Wellen"
             Dim tw = TextRenderer.MeasureText(title, Theme.FontBold).Width
-            Dim legendLeft = DrawLegend(g, sc)
+            Dim legendLeft = DrawLegend(g, sc, tw + 4 * sc)
+            If legendLeft < tw + 4 * sc Then title = $"Frequenzen  ·  {ChannelName}"
+            TextRenderer.DrawText(g, title, Theme.FontBold, New Point(CInt(12 * sc), CInt(8 * sc)), Theme.TextDark)
             Dim hx = CInt(12 * sc + tw + 14 * sc)
             If hx + TextRenderer.MeasureText(hint, Theme.FontSmall).Width < legendLeft - 10 * sc Then
                 TextRenderer.DrawText(g, hint, Theme.FontSmall, New Point(hx, CInt(10 * sc)), Theme.TextMuted)
@@ -87,8 +88,8 @@ Namespace UI
                 Using b As New SolidBrush(bd.Item4)
                     g.FillRectangle(b, r.X, r.Bottom - 3 * sc, r.Width, 3 * sc)
                 End Using
-                TextRenderer.DrawText(g, bd.Item1, Theme.FontSmallBold, Rectangle.Round(r), Theme.Blend(bd.Item4, Color.Black, 0.55),
-                                      TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis)
+                TextRenderer.DrawText(g, bd.Item1, Theme.FontSmallBold, Rectangle.Round(RectangleF.Inflate(r, 4 * sc, 0)), Theme.Blend(bd.Item4, Color.Black, 0.55),
+                                      TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
             Next
 
             ' ---- Plot-Hintergrund + Sperrbereich-Schattierung ----
@@ -187,9 +188,16 @@ Namespace UI
             TextRenderer.DrawText(g, text, Theme.FontSmallBold, New Point(CInt(tx), CInt(plot.Top + 5 * sc)), Theme.TextDark)
         End Sub
 
-        ''' <summary>Zeichnet die Legende rechtsbündig und gibt deren linken Rand zurück.</summary>
-        Private Function DrawLegend(g As Graphics, sc As Single) As Single
+        ''' <summary>Zeichnet die Legende rechtsbündig und gibt deren linken Rand zurück. Reicht der Platz rechts von
+        ''' minLeft nicht, stehen kürzere Texte da.</summary>
+        Private Function DrawLegend(g As Graphics, sc As Single, minLeft As Single) As Single
             Dim items = {("vorher", Theme.SpectrumBefore, 0), ("nach dem Filter", Theme.ColAlpha, 0), ("Durchlass des Filters (Skala links)", Theme.Teal, 1), ("wird gedämpft", Color.FromArgb(90, Theme.Removed), 0)}
+            Dim needed = items.Sum(Function(it) TextRenderer.MeasureText(it.Item1, Theme.FontSmall).Width + 32 * sc)
+            If Width - 12 * sc - needed < minLeft Then
+                items(1).Item1 = "nachher"
+                items(2).Item1 = "Durchlass"
+                items(3).Item1 = "gedämpft"
+            End If
             Dim x = Width - 12 * sc
             Dim y = 10 * sc
             For i = items.Length - 1 To 0 Step -1

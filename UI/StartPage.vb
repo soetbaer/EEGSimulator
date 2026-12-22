@@ -7,9 +7,9 @@ Imports NeuroSim.Services
 Namespace UI
 
     ''' <summary>
-    ''' Startseite beim Programmstart: sagt in wenigen Zeilen, worum es geht, und bietet die beiden Modi an.
+    ''' Startseite beim Programmstart: sagt in wenigen Zeilen, worum es geht, und zeigt je Lernbereich eine Karte.
     ''' Hier wird auch die automatische Update-Suche ein- oder ausgeschaltet.
-    ''' Liegt als Fläche über dem ganzen Fenster, bis ein Modus gewählt ist.
+    ''' Liegt als Fläche über dem ganzen Fenster, bis ein Bereich gewählt ist.
     ''' </summary>
     ''' <remarks>
     ''' Gestaltung: eine klare Hauptaktion (gefüllt) und eine Nebenaktion (getönt), Abstände im 8er-Raster,
@@ -20,8 +20,8 @@ Namespace UI
     Public Class StartPage
         Inherits Panel
 
-        ''' <summary>Der Benutzer hat einen Modus gewählt (True = Geführte Lektionen, False = Freier Simulator).</summary>
-        Public Event ModeChosen(lessonMode As Boolean)
+        ''' <summary>Der Benutzer hat einen Bereich gewählt (lessonMode: True = Lektionen, False = Simulator).</summary>
+        Public Event AreaChosen(area As AreaPage, lessonMode As Boolean)
 
         Private Const CardWidth As Integer = 752
         Private Const PadX As Integer = 40
@@ -36,9 +36,9 @@ Namespace UI
         Private ReadOnly _tglUpdate As New ToggleSwitch()
         Private ReadOnly _tglShow As New ToggleSwitch()
         Private ReadOnly _tips As New ToolTip() With {.AutoPopDelay = 15000, .InitialDelay = 400}
-        Private _btnLessons As Button
+        Private ReadOnly _lessonButtons As New List(Of (Area As AreaPage, Button As Button))
 
-        Public Sub New(lessonCount As Integer, chapterCount As Integer)
+        Public Sub New(areas As IReadOnlyList(Of AreaPage))
             ' Nicht angedockt, sondern über die ganze Fläche verankert: So liegt die Seite auch
             ' über Kopfzeile und Seitenleisten (angedockte Flächen teilen sich sonst den Platz).
             Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
@@ -77,30 +77,18 @@ Namespace UI
             head.Controls.Add(New Label With {.Text = $"Willkommen bei {AppInfo.Name}", .Font = New Font("Segoe UI Semibold", 22.0F), .ForeColor = Theme.TextDark,
                                               .AutoSize = True, .Margin = New Padding(0)}, 1, 0)
             head.Controls.Add(New Label With {
-                .Text = "Lernen Sie an simulierten EEG-Kurven, wie Verstärker, Verschaltungen, Filter und Impedanzen das Signal verändern – ohne Risiko und ohne Patientendaten.",
+                .Text = "Lernen Sie Neurophysiologie an simulierten Kurven – ohne Risiko und ohne Patientendaten.",
                 .Font = Theme.FontBase, .ForeColor = Theme.TextMuted, .AutoSize = True, .MaximumSize = New Size(Inner - 80, 0),
                 .Margin = New Padding(2, 4, 0, 0)}, 1, 1)
             _flow.Controls.Add(head)
 
-            ' ---- Was man ausprobieren kann: vier kurze Punkte in zwei Spalten ----
-            Dim features = TwoColumns(New Padding(0, 0, 0, 32))
-            features.Controls.Add(Feature("Verstärker und Impedanzen", "Wie die Headbox Störungen unterdrückt", left:=True), 0, 0)
-            features.Controls.Add(Feature("Verschaltungen", "Dasselbe EEG in jeder Montage", left:=False), 1, 0)
-            features.Controls.Add(Feature("Filter", "LowCut, HiCut, 50-Hz- und EKG-Filter", left:=True), 0, 1)
-            features.Controls.Add(Feature("Artefakte und Provokation", "Störungen, HV und Fotostimulation", left:=False), 1, 1)
-            _flow.Controls.Add(features)
-
-            ' ---- Die beiden Wege ----
-            _flow.Controls.Add(New Label With {.Text = "Wie möchten Sie beginnen?", .Font = Theme.FontHeading, .ForeColor = Theme.TextDark,
+            ' ---- Eine Karte je Lernbereich ----
+            _flow.Controls.Add(New Label With {.Text = "Was möchten Sie üben?", .Font = Theme.FontHeading, .ForeColor = Theme.TextDark,
                                                .AutoSize = True, .Margin = New Padding(0, 0, 0, 8)})
-            Dim choices = TwoColumns(New Padding(0, 0, 0, 32))
-            _btnLessons = MakeChoice("Geführte Lektionen", primary:=True)
-            AddHandler _btnLessons.Click, Sub() RaiseEvent ModeChosen(True)
-            Dim btnFree = MakeChoice("Freier Simulator", primary:=False)
-            AddHandler btnFree.Click, Sub() RaiseEvent ModeChosen(False)
-            choices.Controls.Add(Choice(_btnLessons, $"{lessonCount} Lektionen in {chapterCount} Kapiteln, Schritt für Schritt", left:=True), 0, 0)
-            choices.Controls.Add(Choice(btnFree, "Alle Regler frei, mit laufender Erklärung", left:=False), 1, 0)
-            _flow.Controls.Add(choices)
+            For Each area In areas
+                _flow.Controls.Add(AreaCard(area))
+            Next
+            _flow.Controls.Add(New Panel With {.Size = New Size(Inner, 16), .Margin = New Padding(0)})
 
             ' ---- Einstellungen: zwei Schalter ----
             _flow.Controls.Add(New Panel With {.Size = New Size(Inner, 1), .BackColor = Theme.Border, .Margin = New Padding(0, 0, 0, Gap)})
@@ -148,9 +136,18 @@ Namespace UI
             AddHandler _footer.SizeChanged, Sub() PlaceContent()
         End Sub
 
-        ''' <summary>Setzt den Fokus auf »Geführte Lektionen«, damit Enter direkt startet.</summary>
+        ''' <summary>Setzt den Fokus auf die Lektionen des ersten Bereichs, damit Enter direkt startet.</summary>
         Public Sub FocusDefault()
-            _btnLessons.Focus()
+            _lessonButtons(0).Button.Focus()
+        End Sub
+
+        ''' <summary>Vor jedem Anzeigen: Lernstand auf den Schaltflächen und Schalterstellungen (auch im Info-Dialog änderbar).</summary>
+        Public Sub RefreshState()
+            For Each entry In _lessonButtons
+                entry.Button.Text = If(entry.Area.LessonIndex = 0, "Mit Lektion 1 beginnen", $"Weiter mit Lektion {entry.Area.LessonIndex + 1}")
+            Next
+            _tglUpdate.Checked = AppSettings.AutoUpdateCheck AndAlso Not Updater.DisabledByAdministrator
+            _tglShow.Checked = AppSettings.ShowStartPage
         End Sub
 
         ''' <summary>Karte mittig, Fußzeile unten links; bei kleinem Fenster wird gescrollt.</summary>
@@ -175,46 +172,62 @@ Namespace UI
 
         ' ---------- kleine Bau-Helfer ----------
 
-        ''' <summary>Zwei gleich breite Spalten, Zeilen so hoch wie ihr Inhalt.</summary>
-        Private Shared Function TwoColumns(margin As Padding) As TableLayoutPanel
-            Dim t As New TableLayoutPanel With {.ColumnCount = 2, .AutoSize = True, .AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                                                .Margin = margin, .BackColor = Theme.Card}
-            t.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, Inner \ 2))
-            t.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, Inner - Inner \ 2))
-            Return t
-        End Function
+        ''' <summary>Karte eines Bereichs: Name, Inhalt und Umfang, rechts eine Beispielkurve, darunter die beiden Wege.</summary>
+        Private Function AreaCard(area As AreaPage) As Control
+            Const pad As Integer = 20
+            Const curveWidth As Integer = 220
+            Const textWidth As Integer = Inner - 2 * pad - curveWidth - Gap
+            Const buttonWidth As Integer = (Inner - 2 * pad - Gap) \ 2
 
-        ''' <summary>Breite einer Spalte abzüglich des halben Spaltenabstands.</summary>
-        Private Shared ReadOnly Property ColWidth As Integer
-            Get
-                Return Inner \ 2 - Gap \ 2
-            End Get
-        End Property
+            Dim card As New TableLayoutPanel With {.ColumnCount = 2, .AutoSize = True, .AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                                                   .Margin = New Padding(0, 0, 0, Gap), .Padding = New Padding(pad), .BackColor = Theme.LabelColumn}
+            card.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, textWidth + Gap))
+            card.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, curveWidth))
+            AddHandler card.Paint, Sub(s, e)
+                                       Using p As New Pen(Theme.Border)
+                                           e.Graphics.DrawRectangle(p, 0, 0, card.Width - 1, card.Height - 1)
+                                       End Using
+                                   End Sub
 
-        Private Shared Function ColMargin(left As Boolean, bottom As Integer) As Padding
-            Return If(left, New Padding(0, 0, Gap \ 2, bottom), New Padding(Gap \ 2, 0, 0, bottom))
-        End Function
+            Dim text As New FlowLayoutPanel With {.FlowDirection = FlowDirection.TopDown, .WrapContents = False, .AutoSize = True,
+                                                  .AutoSizeMode = AutoSizeMode.GrowAndShrink, .Margin = New Padding(0, 0, Gap, Gap), .BackColor = card.BackColor}
+            text.Controls.Add(New Label With {.Text = area.Title, .Font = Theme.FontTitle, .ForeColor = Theme.TextDark, .AutoSize = True, .Margin = New Padding(0)})
+            text.Controls.Add(New Label With {.Text = area.Summary, .Font = Theme.FontBase, .ForeColor = Theme.TextDark, .AutoSize = True,
+                                              .MaximumSize = New Size(textWidth, 0), .Margin = New Padding(0, 4, 0, 0)})
+            text.Controls.Add(New Label With {.Text = $"{area.LessonCount} Lektionen in {area.ChapterCount} Kapiteln", .Font = Theme.FontSmall,
+                                              .ForeColor = Theme.TextMuted, .AutoSize = True, .Margin = New Padding(0, 8, 0, 0)})
+            card.Controls.Add(text, 0, 0)
 
-        Private Shared Function Feature(title As String, text As String, left As Boolean) As Control
-            Dim f As New FlowLayoutPanel With {.FlowDirection = FlowDirection.TopDown, .WrapContents = False, .AutoSize = True,
-                                               .AutoSizeMode = AutoSizeMode.GrowAndShrink, .Margin = ColMargin(left, 12), .BackColor = Theme.Card}
-            f.Controls.Add(New Label With {.Text = title, .Font = Theme.FontBold, .ForeColor = Theme.TextDark, .AutoSize = True,
-                                           .MaximumSize = New Size(ColWidth, 0), .Margin = New Padding(0)})
-            f.Controls.Add(New Label With {.Text = text, .Font = Theme.FontSmall, .ForeColor = Theme.TextMuted, .AutoSize = True,
-                                           .MaximumSize = New Size(ColWidth, 0), .Margin = New Padding(0, 2, 0, 0)})
-            Return f
-        End Function
+            Dim curve = area.PreviewCurve(curveWidth)
+            Dim preview As New Panel With {.Dock = DockStyle.Fill, .Margin = New Padding(0, 0, 0, Gap), .BackColor = card.BackColor}
+            AddHandler preview.Paint, Sub(s, e)
+                                          Dim mid = preview.Height / 2.0F, amp = Math.Min(preview.Height * 0.4F, 36 * preview.DeviceDpi / 96.0F)
+                                          Dim stepX = (preview.Width - 1.0F) / (curve.Length - 1)
+                                          e.Graphics.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias
+                                          Using p As New Pen(Theme.Accent, 2 * preview.DeviceDpi / 96.0F)
+                                              e.Graphics.DrawLines(p, curve.Select(Function(v, i) New PointF(i * stepX, mid - v * amp)).ToArray())
+                                          End Using
+                                      End Sub
+            card.Controls.Add(preview, 1, 0)
 
-        Private Shared Function Choice(button As Button, text As String, left As Boolean) As Control
-            Dim f As New FlowLayoutPanel With {.FlowDirection = FlowDirection.TopDown, .WrapContents = False, .AutoSize = True,
-                                               .AutoSizeMode = AutoSizeMode.GrowAndShrink, .Margin = ColMargin(left, 0), .BackColor = Theme.Card}
-            button.Size = New Size(ColWidth, 48)
-            button.Margin = New Padding(0)
-            button.AccessibleDescription = text
-            f.Controls.Add(button)
-            f.Controls.Add(New Label With {.Text = text, .Font = Theme.FontSmall, .ForeColor = Theme.TextMuted, .AutoSize = True,
-                                           .MaximumSize = New Size(ColWidth, 0), .Margin = New Padding(0, 8, 0, 0)})
-            Return f
+            Dim btnLessons = MakeChoice("Mit Lektion 1 beginnen", primary:=True)
+            btnLessons.Size = New Size(buttonWidth, 48)
+            btnLessons.Margin = New Padding(0, 0, Gap, 0)
+            btnLessons.AccessibleDescription = $"{area.Title}: geführte Lektionen, Schritt für Schritt"
+            AddHandler btnLessons.Click, Sub() RaiseEvent AreaChosen(area, True)
+            _lessonButtons.Add((area, btnLessons))
+            Dim btnFree = MakeChoice("Freier Simulator", primary:=False)
+            btnFree.Size = New Size(buttonWidth, 48)
+            btnFree.Margin = New Padding(0)
+            btnFree.AccessibleDescription = $"{area.Title}: alle Regler frei, mit laufender Erklärung"
+            AddHandler btnFree.Click, Sub() RaiseEvent AreaChosen(area, False)
+            Dim buttons As New FlowLayoutPanel With {.WrapContents = False, .AutoSize = True, .AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                                                     .Margin = New Padding(0), .BackColor = card.BackColor}
+            buttons.Controls.Add(btnLessons)
+            buttons.Controls.Add(btnFree)
+            card.Controls.Add(buttons, 0, 1)
+            card.SetColumnSpan(buttons, 2)
+            Return card
         End Function
 
         Private Shared Sub SetupToggle(t As ToggleSwitch, text As String)
