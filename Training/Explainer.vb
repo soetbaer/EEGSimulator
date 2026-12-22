@@ -199,9 +199,15 @@ Namespace Training
             End If
 
             ' ---------- Augen auf / zu ----------
-            If has(SignalPart.Alpha) AndAlso has(SignalPart.Blinks) Then
+            If has(SignalPart.Alpha) AndAlso has(SignalPart.Blinks) AndAlso s.Provocation <> Provocation.EyesOpenClose Then
                 list.Add(InfoBlock.Para("Hinweis: Augenblinzeln tritt bei offenen Augen auf, der Alpha-Rhythmus vor allem bei geschlossenen. In einer echten Ableitung sieht man beides meist nicht gleichzeitig."))
             End If
+
+            ' ---------- weitere Artefakte ----------
+            AddArtifactHints(list, s)
+
+            ' ---------- Provokation ----------
+            AddProvocationHints(list, s)
 
             ' ---------- Amplitude ----------
             list.Add(InfoBlock.Para($"Amplitude {SensLabel(s.Sensitivity)}: Eine Welle von {(s.Sensitivity * 10).ToString("0", De)} µV wird 1 cm hoch gezeichnet. (Die Amplitude verändert nur die Darstellung der EEG-Kanäle, nicht das Signal. Das EKG hat eine eigene Größe: Klick auf die EKG-Kurve.)"))
@@ -232,6 +238,56 @@ Namespace Training
             End If
             Return list
         End Function
+
+        ''' <summary>Live-Hinweise zu Augenbewegungen, Kauen, Puls und Kabelbewegung.</summary>
+        Private Sub AddArtifactHints(list As List(Of InfoBlock), s As SimSettings)
+            Dim has = Function(p As SignalPart) s.Parts.Contains(p)
+            Dim bipolar = (s.Montage.Kind = MontageKind.Bipolar)
+            If has(SignalPart.EyeMovement) Then
+                list.Add(InfoBlock.Tip(If(bipolar,
+                    "Seitliche Augenbewegungen: Beim Blick nach links wird F7 positiv und F8 negativ, beim Blick nach rechts umgekehrt. In der Längsreihe zeigen Fp1-F7 und F7-T3 eine Phasenumkehr bei F7, rechts spiegelbildlich bei F8 – links und rechts schlagen immer gegensinnig aus. Kastenförmige Stufen, die mit dem LowCut zur Grundlinie zurücklaufen.",
+                    "Seitliche Augenbewegungen: Beim Blick nach links wird F7 positiv und F8 negativ, beim Blick nach rechts umgekehrt. Die Kanäle von F7 und F8 schlagen deshalb immer gegensinnig aus – so unterscheidet man die Augenbewegung von einem Herd.")))
+            End If
+            If has(SignalPart.Chewing) Then
+                list.Add(InfoBlock.Tip("Kauen: kurze Schübe von Muskelaktivität im Kaurhythmus (etwa 1- bis 2-mal pro Sekunde), temporal am stärksten. Abhilfe: Patient bitten, nicht zu kauen und den Mund leicht zu öffnen – Kaugummi vor der Ableitung herausnehmen."))
+                If s.HighCutHz > 0 AndAlso s.HighCutHz <= 35 Then
+                    list.Add(InfoBlock.Warning("Mit niedrigem HiCut verlieren die Kauschübe ihr typisches »Gekritzel« und können wie rhythmische Wellen temporal aussehen. Besser die Ursache beheben als filtern."))
+                End If
+            End If
+            If has(SignalPart.Pulse) Then
+                list.Add(InfoBlock.Tip("Pulsartefakt an T4: langsame Wellen genau im Takt des Herzschlags, jeweils etwas nach der R-Zacke im EKG. Nur Kanäle mit T4 sind betroffen. Die Elektrode liegt über einer Schlagader – leicht versetzen. Weil die Pulswelle im Takt des Herzschlags kommt, kann der EKG-Filter sie teilweise mit abziehen; die Ursache bleibt aber bestehen."))
+            End If
+            If has(SignalPart.CableMove) Then
+                list.Add(InfoBlock.Tip("Kabelbewegung: kurze Phasen mit großen, unregelmäßigen Ausschlägen in den Kanälen mit P3, O1 und T5 – deren Kabel werden bewegt. Kein Feld, keine Phasenumkehr wie bei einem Befund. Abhilfe: Kabel bündeln und fixieren, Patient ruhig lagern; bei Bewegung im Protokoll vermerken."))
+            End If
+        End Sub
+
+        ''' <summary>Live-Hinweise zur Provokation (Augen öffnen und schließen, HV, FS).</summary>
+        Private Sub AddProvocationHints(list As List(Of InfoBlock), s As SimSettings)
+            Dim has = Function(p As SignalPart) s.Parts.Contains(p)
+            Select Case s.Provocation
+                Case Provocation.EyesOpenClose
+                    If has(SignalPart.Alpha) Then
+                        list.Add(InfoBlock.Good("Augen öffnen und schließen: Beim Öffnen wird der Alpha-Rhythmus blockiert (Berger-Effekt), nach dem Schließen kehrt er nach einem kurzen Moment zurück. Die Lidbewegungen erscheinen vorne als große Ausschläge nach unten."))
+                    Else
+                        list.Add(InfoBlock.Para("Augen öffnen und schließen: Zu sehen sind nur die Lidbewegungen vorne. Schalten Sie im Reiter »Signal« Alpha ein, um die Blockade des Alpha-Rhythmus zu sehen."))
+                    End If
+                Case Provocation.HvNormal
+                    list.Add(InfoBlock.Para("Hyperventilation (stark verkürzt): Ab etwa 10 s nimmt eine leichte, frontal betonte Verlangsamung zu, nach »HV Ende« bildet sie sich zurück. Hinten sieht man eine langsame Schwankung im Atemtakt – der Kopf bewegt sich auf der Unterlage."))
+                Case Provocation.HvBuildUp
+                    list.Add(InfoBlock.Para("Hyperventilation mit deutlicher Verlangsamung (Build-up): hohe, rhythmische Delta-Wellen, generalisiert und frontal betont. Bei Kindern und Jugendlichen häufig normal. Entscheidend: Sie bildet sich nach dem Ende der HV zügig zurück."))
+                    If s.Sensitivity < 15 Then list.Add(InfoBlock.Tip("Die Wellen überlappen. Für die Beurteilung die Amplitude vorübergehend größer stellen (z. B. 15 µV/mm) und das vermerken."))
+                Case Provocation.HvAbsence
+                    list.Add(InfoBlock.Warning("Ab 24 s: generalisierte, regelmäßige Spike-Wave-Komplexe um 3 pro Sekunde – eine Absence. Die Atmung stoppt (die Atemschwankung hinten fehlt). Das genannte Merkwort wird nicht erinnert: Das Bewusstsein war gestört. Ärztin oder Arzt informieren und alles dokumentieren."))
+                Case Provocation.PhoticDriving
+                    list.Add(InfoBlock.Para("Fotostimulation: Die gelben Streifen zeigen die Blitzserien, oben steht die Frequenz. Achten Sie auf P3-O1 und P4-O2: Bei 8 und 10 Hz folgt der Hinterkopf dem Takt am deutlichsten (Photic Driving), bei 2 Hz sieht man nur kleine Einzelantworten, bei 20 und 25 Hz wird die Antwort kleiner."))
+                    If has(SignalPart.Alpha) Then list.Add(InfoBlock.Tip("Der Alpha-Rhythmus überlagert sich mit der Antwort bei 8 und 10 Hz. Zum Vergleich Alpha kurz ausschalten."))
+                Case Provocation.PhotoParoxysmal
+                    list.Add(InfoBlock.Warning("Fotoparoxysmale Reaktion in der 15-Hz-Serie: generalisierte Polyspike-Wave-Komplexe. Die Blitze wurden sofort gestoppt, die Entladung endet kurz danach. Weiter ging es von oben (60 Hz, dann 50 Hz), um die obere Grenze zu bestimmen."))
+                Case Provocation.PhotoMyogenic
+                    list.Add(InfoBlock.Tip("Fotomyogene Reaktion: spitze Muskelpotentiale vorne (Fp1, Fp2, F7, F8) im Takt der Blitze, ab 8 Hz. Sie hören sofort mit der Serie auf und sind nicht generalisiert. Kein Grund, die Fotostimulation abzubrechen – aber im Protokoll beschreiben. Ein höherer HiCut-Wert lässt sie deutlicher sehen, ein niedriger kann sie wie Spikes aussehen lassen."))
+            End Select
+        End Sub
 
         ''' <summary>Hinweise, die von der Verschaltung UND vom eingeschalteten Signal abhängen.</summary>
         Private Sub AddMontageHints(list As List(Of InfoBlock), s As SimSettings, montage As Montage)

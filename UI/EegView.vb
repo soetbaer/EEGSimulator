@@ -20,6 +20,8 @@ Namespace UI
         Private _channels As IList(Of Derivation) = Array.Empty(Of Derivation)()
         Private _peaks As IReadOnlyList(Of Integer)
         Private _fs As Double = 500
+        Private _markers As IReadOnlyList(Of EegMarker) = Array.Empty(Of EegMarker)()
+        Private _trains As IReadOnlyList(Of StimTrain) = Array.Empty(Of StimTrain)()
 
         Public Property Sensitivity As Double = 7          ' µV/mm
         Public Property WindowSeconds As Double = 10
@@ -109,6 +111,13 @@ Namespace UI
         ''' <summary>Kanäle in der Reihenfolge der Verschaltung (von oben nach unten) mit Roh- und gefiltertem Signal.</summary>
         Public Sub SetData(channels As IList(Of Derivation), raw As Double()(), filtered As Double()(), fs As Double, peaks As IReadOnlyList(Of Integer))
             _channels = channels : _raw = raw : _filtered = filtered : _fs = fs : _peaks = peaks
+            Touch()
+        End Sub
+
+        ''' <summary>Beschriftungen (z. B. »Augen auf«, »HV Beginn«) und Blitzserien der Fotostimulation.</summary>
+        Public Sub SetEvents(markers As IReadOnlyList(Of EegMarker), trains As IReadOnlyList(Of StimTrain))
+            _markers = If(markers, Array.Empty(Of EegMarker)())
+            _trains = If(trains, Array.Empty(Of StimTrain)())
             Touch()
         End Sub
 
@@ -279,6 +288,7 @@ Namespace UI
                 Dim secPx = plot.Width / CSng(WindowSeconds)
                 Dim seg As New Segment With {.Origin = origin, .From = origin, .To = origin + WindowSeconds}
                 g.SetClip(New RectangleF(plot.Left + 1, plot.Top, plot.Width, plot.Height))
+                DrawEventBands(g, plot, seg)
                 Using pRaw As New Pen(Theme.TraceRaw, 1.4F * Sc),
                       pTrace As New Pen(Theme.Trace, 1.15F * Sc),
                       pRem As New Pen(Color.FromArgb(215, Theme.Removed), 1.15F * Sc)
@@ -310,6 +320,68 @@ Namespace UI
             _pages.Add(New PageLayer With {.Bmp = bmp, .Origin = origin, .Version = _version})
             Return bmp
         End Function
+
+        ''' <summary>
+        ''' Blitzserien als gelber Streifen mit einem Strich je Blitz (bei sehr schnellen Serien nur der Streifen),
+        ''' Beschriftungen als senkrechte gestrichelte Linie. Die Schrift dazu zeichnet DrawEventLabels.
+        ''' </summary>
+        Private Sub DrawEventBands(g As Graphics, plot As RectangleF, seg As Segment)
+            Dim secPx = plot.Width / CSng(WindowSeconds)
+            Dim xOf = Function(t As Double) plot.Left + CSng((t - seg.Origin) * secPx)
+            Using band As New SolidBrush(Theme.StimBand), tick As New Pen(Theme.StimTick, 1.2F * Sc)
+                For Each tr In _trains
+                    If tr.Stop <= seg.From OrElse tr.Start >= seg.To Then Continue For
+                    Dim x0 = xOf(Math.Max(tr.Start, seg.From)), x1 = xOf(Math.Min(tr.Stop, seg.To))
+                    g.FillRectangle(band, x0, plot.Top, x1 - x0, plot.Height)
+                    If tr.Hz <= 25 Then
+                        For Each f In tr.Flashes()
+                            If f < seg.From OrElse f > seg.To Then Continue For
+                            Dim x = xOf(f)
+                            g.DrawLine(tick, x, plot.Top, x, plot.Top + 7 * Sc)
+                        Next
+                    Else
+                        g.FillRectangle(Brushes.Goldenrod, x0, plot.Top, x1 - x0, 3 * Sc)
+                    End If
+                Next
+            End Using
+            Using p As New Pen(Color.FromArgb(170, Theme.MarkerLine), 1.2F * Sc) With {.DashStyle = DashStyle.Dash}
+                For Each m In _markers
+                    If m.Time < seg.From OrElse m.Time > seg.To Then Continue For
+                    Dim x = xOf(m.Time)
+                    g.DrawLine(p, x, plot.Top, x, plot.Bottom)
+                Next
+            End Using
+        End Sub
+
+        ''' <summary>Schrift zu Blitzserien (»FS 10 Hz«) und Beschriftungen zwischen zwei Stellen der Seite (s ab Seitenanfang).</summary>
+        Private Sub DrawEventLabels(g As Graphics, plot As RectangleF, origin As Double, fromSec As Double, toSec As Double)
+            If _trains.Count = 0 AndAlso _markers.Count = 0 Then Return
+            Dim secPx = plot.Width / CSng(WindowSeconds)
+            Dim items As New List(Of (Double, String, Color))
+            For Each tr In _trains
+                items.Add((tr.Start, $"FS {tr.Hz.ToString("0", Training.FilterText.De)} Hz", Theme.StimTick))
+            Next
+            For Each m In _markers
+                items.Add((m.Time, m.Text, Theme.MarkerLine))
+            Next
+            Dim legendX = LegendLeft(plot)
+            For Each it In items
+                Dim rel = it.Item1 - origin
+                If rel < fromSec - 0.000001 OrElse rel > toSec + 0.000001 OrElse rel > WindowSeconds Then Continue For
+                Dim x = plot.Left + CSng(rel * secPx)
+                Dim sz = TextRenderer.MeasureText(it.Item2, Theme.FontSmallBold)
+                Dim r As New Rectangle(CInt(x), 0, sz.Width + CInt(6 * Sc), sz.Height + CInt(2 * Sc))
+                ' im Streifen über den Kurven, damit nichts verdeckt wird; nur wenn dort die Legende steht, knapp darunter
+                r.Y = CInt((plot.Top - r.Height) / 2)
+                If r.Right > legendX - 4 * Sc Then r.Y = CInt(plot.Top + 9 * Sc)
+                If r.Right > plot.Right Then r.X = CInt(plot.Right) - r.Width
+                Using b As New SolidBrush(Color.FromArgb(235, Color.White)), pen As New Pen(it.Item3)
+                    g.FillRectangle(b, r)
+                    g.DrawRectangle(pen, r)
+                End Using
+                TextRenderer.DrawText(g, it.Item2, Theme.FontSmallBold, r, it.Item3, TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            Next
+        End Sub
 
         ''' <summary>Zeitachse: Sekundenangaben einer Seite zwischen zwei Stellen der Seite (in s ab Seitenanfang).</summary>
         Private Sub DrawTimeLabels(g As Graphics, plot As RectangleF, origin As Double, fromSec As Double, toSec As Double)
@@ -346,6 +418,7 @@ Namespace UI
             If Not SweepActive Then
                 g.DrawImageUnscaled(Page(StartSeconds), 0, 0)
                 DrawTimeLabels(g, plot, StartSeconds, 0, WindowSeconds)
+                DrawEventLabels(g, plot, StartSeconds, 0, WindowSeconds)
                 Return
             End If
 
@@ -363,7 +436,11 @@ Namespace UI
             g.Clip = oldClip
 
             DrawTimeLabels(g, plot, PageStart, 0, SweepPos)
-            If Not Double.IsNaN(OldPageStart) Then DrawTimeLabels(g, plot, OldPageStart, SweepPos + 0.000002, WindowSeconds)
+            DrawEventLabels(g, plot, PageStart, 0, SweepPos)
+            If Not Double.IsNaN(OldPageStart) Then
+                DrawTimeLabels(g, plot, OldPageStart, SweepPos + 0.000002, WindowSeconds)
+                DrawEventLabels(g, plot, OldPageStart, SweepPos + SweepGap, WindowSeconds)
+            End If
 
             g.SmoothingMode = SmoothingMode.AntiAlias
             Using glow As New Pen(Color.FromArgb(45, Theme.Accent), 7 * Sc), pen As New Pen(Theme.Accent, 2 * Sc)
@@ -441,14 +518,28 @@ Namespace UI
             TextRenderer.DrawText(g, "neg. ▲", Theme.FontSmall, New Point(CInt(x - 8 * Sc), CInt(plot.Top + 2 * Sc)), Theme.TextMuted)
         End Sub
 
-        Private Sub DrawLegend(g As Graphics, plot As RectangleF)
+        Private Function LegendItems() As List(Of (String, Color))
             Dim items As New List(Of (String, Color))
             items.Add(("EEG (gefiltert)", Theme.Trace))
             If ShowRaw Then items.Add(("Rohsignal (ungefiltert)", Theme.TraceRaw))
             If ShowRemoved Then items.Add(("vom Filter entfernt", Theme.Removed))
             If _peaks IsNot Nothing Then items.Add(("erkannter Herzschlag", Theme.ColEcg))
+            If _trains.Count > 0 Then items.Add(("Blitze (Fotostimulation)", Theme.StimTick))
+            Return items
+        End Function
 
-            Dim widths = items.Select(Function(it) TextRenderer.MeasureText(it.Item1, Theme.FontSmall).Width + CInt(28 * Sc)).ToList()
+        Private Function LegendWidths(items As List(Of (String, Color))) As List(Of Integer)
+            Return items.Select(Function(it) TextRenderer.MeasureText(it.Item1, Theme.FontSmall).Width + CInt(28 * Sc)).ToList()
+        End Function
+
+        ''' <summary>Linke Kante der Legende im oberen Streifen.</summary>
+        Private Function LegendLeft(plot As RectangleF) As Single
+            Return plot.Right - (LegendWidths(LegendItems()).Sum() + CInt(10 * Sc))
+        End Function
+
+        Private Sub DrawLegend(g As Graphics, plot As RectangleF)
+            Dim items = LegendItems()
+            Dim widths = LegendWidths(items)
             Dim total = widths.Sum() + CInt(10 * Sc)
             Dim x = plot.Right - total
             Dim h = 20 * Sc

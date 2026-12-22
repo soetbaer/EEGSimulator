@@ -60,6 +60,14 @@ Namespace UI
         Public ReadOnly ColBlink As Color = ColorTranslator.FromHtml("#6D8299")
         Public ReadOnly ColHum As Color = ColorTranslator.FromHtml("#EC407A")
         Public ReadOnly ColEcg As Color = ColorTranslator.FromHtml("#D0021B")
+        Public ReadOnly ColEyeMove As Color = ColorTranslator.FromHtml("#3F7CAC")
+        Public ReadOnly ColChew As Color = ColorTranslator.FromHtml("#B5651D")
+        Public ReadOnly ColPulse As Color = ColorTranslator.FromHtml("#8E44AD")
+        Public ReadOnly ColCable As Color = ColorTranslator.FromHtml("#5D6D7E")
+        ' Fotostimulation und Beschriftungen im EEG
+        Public ReadOnly StimBand As Color = Color.FromArgb(48, 255, 200, 0)
+        Public ReadOnly StimTick As Color = ColorTranslator.FromHtml("#B07D00")
+        Public ReadOnly MarkerLine As Color = ColorTranslator.FromHtml("#1A6FC0")
 
         ' Schriften
         Public ReadOnly FontBase As New Font("Segoe UI", 10.0F)
