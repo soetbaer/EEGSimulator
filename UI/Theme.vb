@@ -83,10 +83,14 @@ Namespace UI
 
         Private _appIcon As Icon
 
-        ''' <summary>Programm-Icon (in die EXE eingebettet); Nothing, falls es nicht geladen werden kann.</summary>
+        ''' <summary>Programm-Icon (in die EXE eingebettet, zur Weihnachts- und Osterzeit gezeichnet); Nothing, falls es nicht geladen werden kann.</summary>
         Public Function AppIcon() As Icon
             If _appIcon Is Nothing Then
                 Try
+                    If Services.Season.Current <> Services.LogoSeason.None Then
+                        _appIcon = LogoMark.CreateIcon(Services.Season.Current)
+                        Return _appIcon
+                    End If
                     Using s = Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("NeuroSim.Icon.ico")
                         If s IsNot Nothing Then _appIcon = New Icon(s)
                     End Using
