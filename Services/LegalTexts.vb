@@ -13,7 +13,7 @@ Namespace Services
         Public ReadOnly Property About As String
             Get
                 Return String.Join(NL, {
-                    $"{AppInfo.Name} ist eine interaktive Schulungsanwendung für Medizinische Technologinnen und Technologen für Funktionsdiagnostik (MTF) und weiteres Fachpersonal in der Neurophysiologie. Sie zeigt an simulierten EEG-Kurven, wie der Verstärker arbeitet und wie sich Verschaltungen, LowCut, HiCut, Amplitude, 50-Hz-Filter, EKG-Filter und Elektrodenimpedanzen auswirken. Im Bereich Neurographie zeigt sie, wie man sechs Standardnerven an Arm und Bein reizt, ableitet und misst. Im Bereich Evozierte Potentiale zeigt sie, wie man ein VEP ableitet und eigene Normwerte ermittelt.",
+                    $"{AppInfo.Name} ist eine interaktive Schulungsanwendung für Medizinische Technologinnen und Technologen für Funktionsdiagnostik (MTF) und weiteres Fachpersonal in der Neurophysiologie. Sie zeigt an simulierten EEG-Kurven, wie der Verstärker arbeitet und wie sich Verschaltungen, LowCut, HiCut, Amplitude, 50-Hz-Filter, EKG-Filter und Elektrodenimpedanzen auswirken. Im Bereich Neurographie zeigt sie, wie man sechs Standardnerven an Arm und Bein reizt, ableitet und misst. Im Bereich Evozierte Potentiale erklärt sie VEP, SEP an Arm und Bein mit ein bis vier Kanälen und MEP.",
                     "",
                     $"Entwickler: {AppInfo.Developer}",
                     $"Copyright © {AppInfo.CopyrightYear} {AppInfo.Developer}",
@@ -72,18 +72,18 @@ Namespace Services
                     "• S3-Leitlinie Diagnostik und Therapie des Karpaltunnelsyndroms. AWMF-Register 005-003, 2022, mit Beteiligung der DGKN. Grenzwerte des N. medianus: distale motorische Latenz, sensible Leitgeschwindigkeit.",
                     "• S3-Leitlinie Diagnostik und Therapie des Kubitaltunnelsyndroms. AWMF-Register 005-009, 2017, mit Beteiligung der DGKN. Die Gültigkeit ist abgelaufen, die Leitlinie wird überarbeitet. Kriterien für den Abschnitt am Ellenbogen.",
                     "• Stålberg E et al.: Standards for quantification of EMG and neurography. Clin Neurophysiol 2019; 130: 1688–1729.",
-                    "• Weise D, Groiss SJ, Klinker F et al.: Evozierte Potenziale – Reminder und Update. Klin Neurophysiol 2021; 52: 195–211 (Richtlinie der DGKN). VEP: Raum, Sehschärfe, Normwerte.",
+                    "• Weise D, Groiss SJ, Klinker F et al.: Evozierte Potenziale – Reminder und Update. Klin Neurophysiol 2021; 52: 195–211 (Richtlinie der DGKN). Evozierte Potentiale: Raum, Sehschärfe, Normwerte, Reiz- und Ableitparameter.",
                     "• Šuštar Habjan M et al.: ISCEV standard for clinical visual evoked potentials (2025 update). Doc Ophthalmol 2025; 151: 97–112. Kontrast und Leuchtdichte des Monitors.",
                     "",
                     "Lehrbücher und Übersichten",
-                    "• Bischoff C, Straube A (Hrsg.): Leitlinien Klinische Neurophysiologie. Kohlhammer, Stuttgart 2014 – insbesondere Baier H: Ableitung und technische Grundlagen; Rosenow F: Das normale EEG und seine Grundrhythmusvarianten bei Erwachsenen; Bischoff C: Elektroneurographie; Kapitel A-5: Evozierte Potenziale; Kapitel zu den Engpasssyndromen.",
+                    "• Bischoff C, Straube A (Hrsg.): Leitlinien Klinische Neurophysiologie. Kohlhammer, Stuttgart 2014 – insbesondere Baier H: Ableitung und technische Grundlagen; Rosenow F: Das normale EEG und seine Grundrhythmusvarianten bei Erwachsenen; Bischoff C: Elektroneurographie; Kapitel A-5: Evozierte Potenziale (VEP, SEP, AEP); Kapitel A-7: Motorisch evozierte Potenziale; Kapitel zu den Engpasssyndromen.",
                     "• Kutluay E, Kalamangalam GP: Montages for noninvasive EEG recording. J Clin Neurophysiol 2019; 36: 330–336.",
                     "• Beniczky S, Schomer DL: Electroencephalography: basic biophysical and technological aspects important for clinical applications. Epileptic Disord 2020; 22.",
                     "• Baum A-K: Neurophysiologie in der Praxis. 2. Auflage, Kohlhammer, Stuttgart 2013. Neurographie: Reiz- und Ableitorte, Beispielwerte und Grenzwerte (auch der F-Welle), soweit die Leitlinien keine nennen.",
-                    "• Milnik V: Elektrophysiologie in der Praxis. 2. Auflage, Elsevier, München 2012. Neurographie: Technik, Fehlerquellen, distale Latenz des N. radialis, Streuung und Häufigkeit der F-Welle. VEP: Grenzwerte, Abstand und Sehwinkel, Einflüsse auf die P100, W-Form.",
+                    "• Milnik V: Elektrophysiologie in der Praxis. 2. Auflage, Elsevier, München 2012. Neurographie: Technik, Fehlerquellen, distale Latenz des N. radialis, Streuung und Häufigkeit der F-Welle. VEP: Grenzwerte, Abstand und Sehwinkel, Einflüsse auf die P100, W-Form. SEP: Wirkung des vertauschten Reizkopfs. MEP: Grenzwerte nach Kloten.",
                     "• Wöhrle JC: Elektroneurografische Techniken (NLG). In: Berlit P (Hrsg.): Klinische Neurologie. Springer 2020. Zum Vergleich der Grenzwerte.",
-                    "• FND-Kurs 2022: Skript Evozierte Potentiale. VEP: Streuung bei Gesunden (nach Lowitzsch 1990), Verzug von Flachbildschirmen.",
-                    "• Nihon Kohden: NeuroNavi, elektronische Hilfe zum EP/EMG-Messsystem. Neurographie: Reiz- und Ableitorte, Kabel, Sperrfilter. VEP: zum Vergleich von Elektroden, Reiz und Einstellungen.",
+                    "• FND-Kurs 2022: Skripte Evozierte Potentiale. VEP: Streuung bei Gesunden (nach Lowitzsch 1990), Verzug von Flachbildschirmen. SEP: Mittelwerte (nach Buchner und Riffel), Grenzwerte (nach Stöhr), Einfluss der Körpergröße, Deutung mehrerer Kanäle.",
+                    "• Nihon Kohden: NeuroNavi, elektronische Hilfe zum EP/EMG-Messsystem. Neurographie: Reiz- und Ableitorte, Kabel, Sperrfilter. VEP, SEP und MEP: zum Vergleich von Elektroden, Reiz und Einstellungen.",
                     "",
                     "Einzelarbeiten",
                     "• Kappenman ES, Luck SJ: The effects of electrode impedance on data quality and statistical significance in ERP recordings. Psychophysiology 2010; 47: 888–904.",
@@ -106,6 +106,7 @@ Namespace Services
                     "• Die Flankensteilheit der Filter ist geräteabhängig. Simuliert werden ein Hochpass 1. Ordnung (LowCut), ein Tiefpass 2. Ordnung (HiCut) und ein Kerbfilter bei 50 Hz.",
                     "• Neurographie: Reizschwellen, Streuung der Fasergeschwindigkeiten, Größe des Reizartefakts und Ausmaß der gezeigten Befunde sind Modellannahmen. Die Grenzwerte sind Beispiele für Erwachsene. Im Alltag gelten die Grenzwerte des eigenen Labors. Das Schema von Arm und Bein ist nicht maßstäblich.",
                     "• VEP: Form der Antwort, Rauschen und das Ausmaß, in dem Raum, Monitor, Auge und Befund die Kurve verändern, sind Modellannahmen nach den Angaben der Quellen. Die Grenzwerte sind Beispiele, jedes Labor braucht eigene. Die Zeichnung ist nicht maßstäblich.",
+                    "• SEP und MEP: Form der Antworten, Rauschen, Reizschwellen, Wirkung von Kälte und das Ausmaß der Befunde sind Modellannahmen. Die Grenzwerte sind Beispiele für Erwachsene, jedes Labor braucht eigene. Die Zeichnungen sind nicht maßstäblich.",
                     "• Einzelheiten zum didaktischen Konzept und zum Simulationsmodell stehen in der Datei KONZEPT.md im Quellcode-Repository."})
             End Get
         End Property

@@ -18,9 +18,6 @@ Namespace Training
         Public Const AmplitudeLimit As Double = 50
         Public Const RunLimit As Double = 3
 
-        ''' <summary>Zahl der Zeilen von <see cref="Rows"/>.</summary>
-        Public Const RowCount As Integer = 6
-
         Public ReadOnly EyeNames As String() = {"rechtes Auge", "linkes Auge"}
 
         Private Function Num(value As Double, digits As Integer) As String
@@ -108,7 +105,7 @@ Namespace Training
             If s.Impedance > 5 Then list.Add($"Der **Übergangswiderstand** ist mit {s.Impedance} kΩ zu hoch (DGKN: unter 5 kΩ). Haut neu vorbereiten.")
             If VepSimulator.IsSteadyState(s) Then
                 list.Add("Die **Reize folgen zu schnell**. Die Antworten laufen ineinander, N75 und P100 sind nicht mehr zu erkennen (DGKN: 1 bis 2 je Sekunde).")
-            ElseIf VepSimulator.LocksToMains(s.Rate) Then
+            ElseIf EvokedMath.LocksToMains(s.Rate) Then
                 list.Add($"Bei {Num(s.Rate, 1)} Reizen je Sekunde fällt jeder Reiz auf dieselbe Stelle der **Netzspannung**. Das 50-Hz-Brummen mittelt sich nicht weg. Besser 1,7 je Sekunde.")
             End If
             If s.LowCut > 0.5 Then list.Add($"Der **Hochpass** steht auf {Num(s.LowCut, 0)} Hz (DGKN: höchstens 0,5 Hz). Er verformt die Antwort.")

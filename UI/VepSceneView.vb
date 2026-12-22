@@ -9,15 +9,6 @@ Imports NeuroSim.Training
 
 Namespace UI
 
-    ''' <summary>Anklickbarer Punkt im Untersuchungsraum.</summary>
-    Public NotInheritable Class VepPoint
-        Public Property Key As String = ""
-        Public Property Name As String = ""
-        ''' <summary>Verstärkereingang: »−« aktiv, »+« Referenz, sonst leer.</summary>
-        Public Property Sign As String = ""
-        Public Property Text As String = ""
-    End Class
-
     ''' <summary>
     ''' Untersuchungsraum beim VEP: Person mit Elektroden vor dem Monitor, daneben ihre Augen von vorn und das,
     ''' was sie sieht. Raumlicht, Abstand, Augenklappe, Brille, Pupille, Blick und Karos folgen den Einstellungen.
@@ -72,15 +63,15 @@ Namespace UI
             TabStop = False
         End Sub
 
-        Public Shared Function PointsFor(s As VepSettings) As VepPoint()
+        Public Shared Function PointsFor(s As VepSettings) As ScenePoint()
             Return {
-                New VepPoint With {.Key = "A", .Name = "Oz", .Sign = "−", .Text = "Mitte des Hinterkopfs über der Sehrinde, 3 bis 5 cm über dem Inion (tastbarer Knochenvorsprung). Übergangswiderstand unter 5 kΩ."},
-                New VepPoint With {.Key = "R", .Name = If(s.EarReference, "Ohren", "Fz"), .Sign = "+",
+                New ScenePoint With {.Key = "A", .Name = "Oz", .Sign = "−", .Text = "Mitte des Hinterkopfs über der Sehrinde, 3 bis 5 cm über dem Inion (tastbarer Knochenvorsprung). Übergangswiderstand unter 5 kΩ."},
+                New ScenePoint With {.Key = "R", .Name = If(s.EarReference, "Ohren", "Fz"), .Sign = "+",
                                    .Text = If(s.EarReference, "Beide Ohrläppchen (A1 und A2), miteinander verbunden. Hilft bei einer W-Form.", "Stirn in der Mitte, nach dem 10-20-System. Die übliche Referenz beim VEP.")},
-                New VepPoint With {.Key = "E", .Name = "Cz (Erde)", .Text = "Scheitelmitte. Die Erde hält Störungen aus der Umgebung klein."},
-                New VepPoint With {.Key = "1", .Name = "Auge", .Text = "Immer ein Auge messen, das andere vollständig abdecken. Brille auf, Blick auf den Fixpunkt. Die Augen ständig beobachten."},
-                New VepPoint With {.Key = "2", .Name = "Monitor", .Text = "100 cm vor dem Auge, Fixpunkt auf Augenhöhe. Helligkeit und Kontrast fest einstellen und regelmäßig prüfen."},
-                New VepPoint With {.Key = "3", .Name = "Raum", .Text = "Leicht abgedunkelt, nicht völlig dunkel und immer gleich. Ruhig, ohne zweiten Bildschirm im Blickfeld."}}
+                New ScenePoint With {.Key = "E", .Name = "Cz (Erde)", .Text = "Scheitelmitte. Die Erde hält Störungen aus der Umgebung klein."},
+                New ScenePoint With {.Key = "1", .Name = "Auge", .Text = "Immer ein Auge messen, das andere vollständig abdecken. Brille auf, Blick auf den Fixpunkt. Die Augen ständig beobachten."},
+                New ScenePoint With {.Key = "2", .Name = "Monitor", .Text = "100 cm vor dem Auge, Fixpunkt auf Augenhöhe. Helligkeit und Kontrast fest einstellen und regelmäßig prüfen."},
+                New ScenePoint With {.Key = "3", .Name = "Raum", .Text = "Leicht abgedunkelt, nicht völlig dunkel und immer gleich. Ruhig, ohne zweiten Bildschirm im Blickfeld."}}
         End Function
 
         Public Sub SetState(s As VepSettings, selectedKey As String)
@@ -377,13 +368,13 @@ Namespace UI
             centred("links", Theme.FontSmall, FaceLeft + 98, FaceTop + 113, Theme.TextDark)
             If sc.Factor * FieldHeight < 150 * px Then Return
             centred("Augen der Person", Theme.FontSmallBold, faceMiddle, 8, Theme.TextDark)
-            centred(If(_settings.Patched, $"gemessen: {If(_settings.Eye = 0, "rechtes", "linkes")} Auge", "beide Augen offen"), Theme.FontSmall, faceMiddle, FaceTop + 132,
+            centred(If(_settings.Patched, $"gemessen: {If(_settings.Eye = 0, "rechts", "links")}", "beide Augen offen"), Theme.FontSmall, faceMiddle, FaceTop + 132,
                     If(_settings.Patched, Theme.TextMuted, Theme.WarnText))
             centred("Das sieht die Person", Theme.FontSmallBold, viewMiddle, 8, Theme.TextDark)
             centred($"1 Karo = {NerveReport.Num(_settings.CheckMinutes, 0)} Bogenminuten", Theme.FontSmall, viewMiddle, FaceTop + 132, Theme.TextMuted)
         End Sub
 
-        Private Sub DrawPoint(g As Graphics, sc As (Factor As Single, Dx As Single, Dy As Single), q As VepPoint)
+        Private Sub DrawPoint(g As Graphics, sc As (Factor As Single, Dx As Single, Dy As Single), q As ScenePoint)
             Dim px = DeviceDpi / 96.0F
             Dim pos = Position(q.Key)
             Dim c As New PointF(sc.Dx + pos.X * sc.Factor, sc.Dy + pos.Y * sc.Factor)

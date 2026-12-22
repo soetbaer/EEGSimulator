@@ -237,12 +237,6 @@ Namespace Simulation
             Return s.Rate > 3.5
         End Function
 
-        ''' <summary>Fällt der Musterwechsel immer auf dieselbe Stelle der Netzspannung (50 Hz)?</summary>
-        Public Function LocksToMains(rate As Double) As Boolean
-            Dim periods = 50 / rate
-            Return Math.Abs(periods - Math.Round(periods)) < 0.02
-        End Function
-
         Private Function Bell(t As Double, centre As Double, width As Double) As Double
             Dim x = (t - centre) / width
             Return Math.Exp(-0.5 * x * x)

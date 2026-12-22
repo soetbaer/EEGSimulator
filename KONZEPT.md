@@ -291,3 +291,50 @@ Wo sich Quellen widersprechen, gilt die DGKN: Der ISCEV-Standard zeigt positiv n
 - Ein Kanal (Oz). O1 und O2, Halbfeldreizung und Blitz-VEP sind nicht enthalten.
 - Alter, Geschlecht und Kopfgröße sind nicht berücksichtigt.
 - Die Zeichnung ist nicht maßstäblich, der Abstand zum Monitor gerafft.
+
+## 7. Evozierte Potentiale: Einleitung, SEP und MEP
+
+### Didaktischer Aufbau
+
+Der Bereich ist in fünf Abschnitte geteilt: Einleitung, VEP, SEP Arme, SEP Beine, MEP. Die Einleitung klärt, was evozierte Potentiale sind, welche Arten es gibt und worauf bei allen zu achten ist. Akustisch evozierte Potentiale kommen dort als Verfahren vor, haben aber noch keinen eigenen Abschnitt.
+
+Die SEP wachsen Kanal für Kanal. Zu jeder Kanalzahl von 1 bis 4 gibt es ein eigenes Kapitel mit denselben Fragen: Warum, wann, wo und wie? Jeder zusätzliche Kanal beantwortet eine Frage, die der vorige offenließ. Am Ende steht die Suche nach dem Ort der Störung mit allen Kanälen und ein Übungsfall mit technischen Fehlern.
+
+| Kanäle | Arm (N. medianus) | Bein (N. tibialis) |
+|---|---|---|
+| 1 | CP3/CP4–Fz (N20) | CPz–Fz (P40) |
+| 2 | dazu HWK7–Fz (N13a) | dazu LWK1–Beckenkamm (N22) |
+| 3 | dazu Erb–Fz (N9) | dazu HWK2–Fz (N30) |
+| 4 | dazu HWK2–Fz (N13b) | dazu LWK5–Beckenkamm (N18) |
+
+Die DGKN empfiehlt am Arm vier Kanäle und mindestens zwei, am Bein zwei. Ein einzelner Kanal steht für Verlauf und Überwachung und zeigt vor allem, was er nicht kann.
+
+### Simulationsmodell
+
+- **SEP:** Jede Antwort ist eine Summe glockenförmiger Wellen und läuft mit Rauschen durch Hoch- und Tiefpass erster Ordnung. Die Latenzen hängen von Körpergröße, Hauttemperatur und Reizpolung ab. Zwei unabhängige Durchgänge, gemessen wird am Mittelwert. Eine Antwort gilt nur als erkennbar, wenn sie deutlich über dem Rauschen liegt und die Durchgänge zusammenpassen.
+- **Fernfeld:** Über HWK7 gegen Fz erscheint auch das Signal aus dem Hirnstamm. Fehlt die N13a, bleibt ein kleiner Rest. Mit der Referenz am vorderen Hals verschwindet er.
+- **Befunde:** Jeder Befund verzögert und verkleinert die Gipfel ab dem Ort der Störung. So ergibt sich das Muster der normalen und gestörten Stationen.
+- **MEP:** Fünf einzelne Reize werden übereinandergelegt, nicht gemittelt. Antwortgröße und Schwelle hängen von Reizstärke, Spulenlage, Stromrichtung und Anspannung ab. Es zählen die kürzeste Latenz und die größte Amplitude. Zentralmotorische Leitungszeit = Gesamtzeit minus periphere Zeit.
+- **Einleitung:** vereinfachte Musterkurven. Sie zeigen, wie viele Mittelungen ein Verfahren braucht.
+
+### Quellen der Werte
+
+| Wert | Quelle |
+|---|---|
+| SEP: Rechteckreiz 0,1 bis 0,2 ms, 3 bis 5 je Sekunde (ungerade), 4 mA über der motorischen Schwelle, Kathode zum Körper, unter 5 kΩ, Filter Hirnrinde höchstens 5 bis mindestens 1000 Hz, Rücken und Hals unter 10 bis mindestens 1000 Hz, 50 ms (Arm) und 100 ms (Bein), 250 bis 2000 Mittelungen, Wiederholung höchstens 0,25 ms (Arm) und 0,5 ms (Bein), Ableitorte und Kanäle | Leitlinien Klinische Neurophysiologie, 2014 (im Auftrag der DGKN) |
+| SEP: Grenzwerte der Latenzen, Abstände und Seitenunterschiede (Mittelwert + 2,5 Standardabweichungen) | Stöhr, zitiert im FND-Skript 2022 |
+| SEP: mittlere Latenzen und Abhängigkeit von der Körpergröße, Deutung der Kombinationen, N18 nur bei etwa 70 % der Gesunden | FND-Skripte 2022 (Mittelwerte nach Buchner und Riffel) |
+| P40 je Meter Körpergröße höchstens 25 | Jörg, zitiert im FND-Skript 2022 |
+| Vertauschter Reizkopf: 0,8 ms später | Milnik, Elektrophysiologie in der Praxis, 2012 |
+| MEP: Schwelle 50 µV bei der Hälfte der Reize, Messung mit 130 % der Schwelle, Anspannung 10 bis 20 %, mindestens 5 Antworten, Seitenunterschied Arm unter 2 ms und Bein unter 3,5 ms, Amplitude mindestens 20 % der Muskelantwort, Kontraindikationen | Leitlinien Klinische Neurophysiologie, 2014, Kapitel A-7 |
+| MEP: Grenzwerte für 30 bis 59 Jahre (M. interosseus dorsalis I und M. tibialis anterior) | Kloten, zitiert in Milnik 2012 |
+| AEP: 10 bis 15 Klicks je Sekunde, um 2000 Mittelungen, 10 ms, positiv nach oben | Leitlinien Klinische Neurophysiologie, 2014 |
+
+Wo NeuroNavi (Nihon Kohden) abweicht, etwa beim Beckenkamm der Gegenseite, bei Fpz statt Fz am Bein oder mit 120 % der Schwelle beim MEP, bleibt es bei der DGKN.
+
+### Bewusste Vereinfachungen
+
+- Nur N. medianus und N. tibialis; andere Nerven, Dermatome und der N. trigeminus sind nicht enthalten.
+- Form der Antwort, Rauschen, Reizschwellen, Wirkung von Kälte und Ausmaß der Befunde sind Modellannahmen.
+- Reiz am Bein beidseits, die Facilitation beim MEP und die Innervationspause (Silent period) sind nur vereinfacht oder gar nicht abgebildet.
+- Die Zeichnungen sind nicht maßstäblich.
