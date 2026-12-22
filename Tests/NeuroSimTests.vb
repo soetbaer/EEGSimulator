@@ -1056,6 +1056,76 @@ Public Class NeuroSimTests
         Next
     End Sub
 
+    Private Shared Function Aep(Optional edit As Action(Of AepSettings) = Nothing) As (S As AepSettings, R As AepResult)
+        Dim s As New AepSettings()
+        If edit IsNot Nothing Then edit(s)
+        Return (s, AepSimulator.Compute(s))
+    End Function
+
+    <Fact>
+    Public Sub AEP_Werte_und_Befunde_passen()
+        Dim abnormal = Function(finding As AepFinding) As String
+                           Dim v = Aep(Sub(s) s.Finding = finding)
+                           Assert.Empty(AepReport.TechnicalProblems(v.S, v.R))
+                           Return String.Join("; ", AepReport.Rows(v.S, v.R).Where(Function(x) x.State = ValueState.Abnormal).Select(Function(x) x.Name.Split(","c)(0)))
+                       End Function
+        Assert.Equal("", abnormal(AepFinding.Healthy))
+        Assert.Equal("Welle I; Welle V", abnormal(AepFinding.Conductive).Replace("Welle III; ", ""))
+        Assert.Contains("Welle I;", abnormal(AepFinding.HighTone))
+        Assert.Contains("Abstand I–III", abnormal(AepFinding.Nerve))
+        Assert.DoesNotContain("Abstand III–V", abnormal(AepFinding.Nerve))
+        Assert.Contains("Abstand III–V", abnormal(AepFinding.Brainstem))
+        Assert.DoesNotContain("Abstand I–III", abnormal(AepFinding.Brainstem))
+
+        Dim healthy = Aep()
+        Assert.All(healthy.R.Ears, Sub(e) Assert.DoesNotContain(e.Main.Peaks, Function(p) Double.IsNaN(p)))
+        Dim pons = Aep(Sub(s) s.Finding = AepFinding.Pons), onlyFirst = Aep(Sub(s) s.Finding = AepFinding.OnlyFirst)
+        For side As Integer = 0 To 1
+            Assert.False(Double.IsNaN(pons.R.Peak(pons.S, side, 1)))
+            Assert.True(Double.IsNaN(pons.R.Peak(pons.S, side, 2)))
+            Assert.False(Double.IsNaN(onlyFirst.R.Peak(onlyFirst.S, side, 0)))
+            Assert.True(Double.IsNaN(onlyFirst.R.Peak(onlyFirst.S, side, 1)))
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub AEP_Reizstaerke_Vertaeubung_und_Technikfehler_wirken()
+        Dim loud = Aep(), quiet = Aep(Sub(s) s.Intensity = 40), silent = Aep(Sub(s) s.Intensity = 0)
+        Assert.True(quiet.R.Peak(quiet.S, 0, 2) > loud.R.Peak(loud.S, 0, 2) + 0.2)
+        Assert.True(Double.IsNaN(silent.R.Peak(silent.S, 0, 2)))
+        Assert.True(Aep(Sub(s) s.ShowsSpl = True).R.Ears(0).Sensation < 50)
+
+        ' Taubes Ohr: Ohne Rauschen antwortet das andere, mit Rauschen niemand
+        Dim deaf = Function(masking As Integer) Aep(Sub(s)
+                                                        s.Finding = AepFinding.Deaf
+                                                        s.Intensity = 90
+                                                        s.MaskingBelow = masking
+                                                    End Sub)
+        Assert.True(deaf(0).R.Ears(0).Overheard)
+        Assert.False(Double.IsNaN(deaf(0).R.Peak(deaf(0).S, 0, 2)))
+        Assert.True(Double.IsNaN(deaf(30).R.Peak(deaf(30).S, 0, 2)))
+
+        For Each edit In New Action(Of AepSettings)() {
+            Sub(s) s.Intensity = 105, Sub(s) s.Intensity = 30, Sub(s) s.ShowsSpl = True, Sub(s) s.MaskingBelow = 0, Sub(s) s.Rate = 10, Sub(s) s.Rate = 31.3,
+            Sub(s) s.Averages = 250, Sub(s) s.LowCut = 10, Sub(s) s.LowCut = 500, Sub(s) s.HighCut = 1000, Sub(s) s.Impedance = 12,
+            Sub(s) s.Relaxed = False, Sub(s) s.CanalClear = False, Sub(s) s.HeadphonesCorrect = False, Sub(s) s.Markers(1)(2) = 6.6}
+            Dim v = Aep(edit)
+            Assert.Single(AepReport.TechnicalProblems(v.S, v.R))
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub AEP_Lektionen_sind_vollstaendig()
+        Dim lessons = AepLessons.Create()
+        Assert.Equal(5, lessons.Select(Function(l) l.Chapter).Distinct().Count())
+        For Each l In lessons
+            Assert.NotEmpty(l.Blocks)
+            Assert.InRange(l.RightTab, 0, 2)
+            Assert.Contains(l.PointKey, New String() {"K", "A", "R", "E", "I", "III", "V"})
+            Assert.NotEmpty(AepReport.Describe(l.Preset, AepSimulator.Compute(l.Preset)))
+        Next
+    End Sub
+
     Private Shared Function Mep(muscle As MepMuscle, Optional edit As Action(Of MepSettings) = Nothing) As (S As MepSettings, R As MepResult)
         Dim s = MepLessons.Create().First().Preset.Clone()
         s.Muscle = muscle

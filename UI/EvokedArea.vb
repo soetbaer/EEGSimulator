@@ -7,7 +7,7 @@ Imports NeuroSim.Training
 Namespace UI
 
     ''' <summary>
-    ''' Bereich Evozierte Potentiale: Einleitung, VEP, SEP der Arme, SEP der Beine und MEP als eigene Abschnitte.
+    ''' Bereich Evozierte Potentiale: Einleitung, VEP, AEP, SEP der Arme, SEP der Beine und MEP als eigene Abschnitte.
     ''' Jeder Abschnitt hat seine Kapitel, sein Bild und seine Regler und wird erst beim ersten Öffnen aufgebaut.
     ''' </summary>
     Public Class EvokedArea
@@ -28,6 +28,7 @@ Namespace UI
         Private ReadOnly _sections As Section() = {
             NewSection("Einleitung", "", EvokedIntroLessons.Create(), Function() New EvokedIntroPage()),
             NewSection("VEP", "Zum VEP", VepLessons.Create(), Function() New VepPage()),
+            NewSection("AEP", "Zum AEP", AepLessons.Create(), Function() New AepPage()),
             NewSection("SEP Arme", "SEP Arme", SepLessons.CreateArm(), Function() New SepPage(Simulation.SepLimb.Arm)),
             NewSection("SEP Beine", "SEP Beine", SepLessons.CreateLeg(), Function() New SepPage(Simulation.SepLimb.Leg)),
             NewSection("MEP", "Zum MEP", MepLessons.Create(), Function() New MepPage())}
@@ -92,7 +93,7 @@ Namespace UI
         Public Overrides ReadOnly Property Title As String = "Evozierte Potentiale"
 
         Public Overrides ReadOnly Property Summary As String =
-            "VEP, SEP an Arm und Bein mit 1 bis 4 Kanälen und MEP: richtig reizen, ableiten und den Ort der Störung finden."
+            "VEP, AEP, SEP an Arm und Bein mit 1 bis 4 Kanälen und MEP: richtig reizen, ableiten und den Ort der Störung finden."
 
         Public Overrides ReadOnly Property LessonCount As Integer
             Get

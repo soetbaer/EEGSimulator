@@ -186,12 +186,8 @@ Namespace UI
                 End Using
             Next
             g.Restore(clip)
-            If Not Double.IsNaN(t.Limit) AndAlso t.LimitName <> "" Then
-                ' oben oder unten, wo die Kurve gleich hinter dem Grenzwert nicht verläuft
-                Dim after = t.Mean.Skip(CInt(t.Limit / _stepMs)).Take(CInt(_windowMs * 0.08 / _stepMs)).DefaultIfEmpty(0).Average() * scale
-                TextRenderer.DrawText(g, t.LimitName, Theme.FontSmall, New Point(CInt(XOf(t.Limit) + 4 * s), CInt(If(after > 0, band.Top + 3 * s, band.Bottom - 17 * s))), Theme.WarnText, TextFormatFlags.NoPadding)
-            End If
-
+            ' Rechtes Ende des Schilds, das über die Grenzlinie ragt
+            Dim tagEnd = 0
             For marker = 0 To t.Markers.Length - 1
                 Dim m = t.Markers(marker)
                 If Double.IsNaN(m.Ms) Then Continue For
@@ -208,8 +204,20 @@ Namespace UI
                 Dim toLeft = m.LabelLeft AndAlso Not m.Ms > t.Limit
                 Dim label = If(IsNarrow(band), m.Name, LabelOf(m))
                 Dim w = TextRenderer.MeasureText(label, Theme.FontSmallBold, Size.Empty, TextFormatFlags.NoPadding).Width
+                If Not toLeft AndAlso t.Markers.Any(Function(o) o.Ms > m.Ms AndAlso Not o.LabelLeft AndAlso XOf(o.Ms) < x + w) Then
+                    ' Der nächste Gipfel ist zu nah für die Zeitangabe
+                    label = m.Name
+                    w = TextRenderer.MeasureText(label, Theme.FontSmallBold, Size.Empty, TextFormatFlags.NoPadding).Width
+                End If
+                If Not toLeft AndAlso x < XOf(t.Limit) + 60 * s Then tagEnd = Math.Max(tagEnd, CInt(x + w + 8 * s))
                 DrawTag(g, label, Theme.FontSmallBold, CInt(If(toLeft, x - w - If(IsNarrow(band), 9, 3) * s, x + 3 * s)), CInt(band.Top + 3 * s), Theme.AccentDark)
             Next
+            If Not Double.IsNaN(t.Limit) AndAlso t.LimitName <> "" Then
+                ' oben oder unten, wo die Kurve gleich hinter dem Grenzwert nicht verläuft
+                Dim after = t.Mean.Skip(CInt(t.Limit / _stepMs)).Take(CInt(_windowMs * 0.08 / _stepMs)).DefaultIfEmpty(0).Average() * scale
+                Dim left = CInt(XOf(t.Limit) + 4 * s)
+                TextRenderer.DrawText(g, t.LimitName, Theme.FontSmall, New Point(If(after > 0, Math.Max(left, tagEnd), left), CInt(If(after > 0, band.Top + 3 * s, band.Bottom - 17 * s))), Theme.WarnText, TextFormatFlags.NoPadding)
+            End If
         End Sub
 
         ''' <summary>In niedrigen Streifen stehen die Zeiten links in der Beschriftung statt auf der Kurve.</summary>
