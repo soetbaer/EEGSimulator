@@ -182,7 +182,7 @@ Namespace Training
                 InfoBlock.Bullet("Die Form ist gut erhalten."),
                 InfoBlock.Bullet("Der Seitenunterschied ist besonders empfindlich: Mehr als 8 ms sind auffällig, auch wenn beide Augen einzeln noch in der Norm liegen (Milnik)."),
                 InfoBlock.Tip("Deshalb hilft das VEP bei der Frage nach **Multipler Sklerose**. Es zeigt auch alte Schäden, von denen die Person nichts bemerkt hat."),
-                InfoBlock.Warning("Eine späte P100 beweist keine bestimmte Krankheit. Auch Augenleiden, Druck auf den Sehnerv oder Vitamin-B12-Mangel kommen infrage."),
+                InfoBlock.Warning("Eine späte P100 beweist keine bestimmte Krankheit. Auch Augenleiden, Druck auf den Sehnerv oder Stoffwechselkrankheiten kommen infrage."),
                 InfoBlock.TryIt("Vergleichen Sie beide Augen. Nehmen Sie dann im Reiter »Ableitung« die Augenklappe weg.")))
 
             L.Add(Make(ChapterFindings, "Keine Antwort", Lesson.TabSignal, "1", Preset(Sub(s) s.Finding = VepFinding.Loss),
