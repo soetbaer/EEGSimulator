@@ -603,6 +603,18 @@ Public Class NeuroSimTests
     End Sub
 
     <Fact>
+    Public Sub Neurographie_Ulnaris_vergleicht_Amplitude_unter_und_ueber_dem_Sulcus()
+        Dim s = NerveSet(NerveId.Ulnar, finding:=NerveFinding.Entrapment)
+        Dim r = NerveSimulator.Compute(s)
+        Assert.Equal(100 * (1 - r.Traces(2).Amplitude / r.Traces(1).Amplitude), NerveReport.DropPercent(s, r), 6)
+        Assert.Contains("Amplitudenabfall 2 bis 3", Abnormal(s))
+        ' ein zu schwacher Reiz am Handgelenk darf den Vergleich nicht verändern
+        Dim before = NerveReport.DropPercent(s, r)
+        s.Currents(0) *= 0.6
+        Assert.Equal(before, NerveReport.DropPercent(s, NerveSimulator.Compute(s)), 6)
+    End Sub
+
+    <Fact>
     Public Sub Neurographie_schwacher_Reiz_macht_Antwort_klein()
         Dim s = NerveSet(NerveId.Median)
         Dim full = NerveSimulator.Compute(s).Traces(0)

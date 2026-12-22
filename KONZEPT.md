@@ -236,7 +236,7 @@ Zuerst der Ort, dann die Technik, dann der Wert, zuletzt der Befund. Jede Lektio
 | Wert | Quelle |
 |---|---|
 | N. medianus: DML höchstens 4,2 ms bei 6,5 cm, sensible Leitgeschwindigkeit mindestens 46,9 m/s (34 °C, unter 60 Jahren) | S3-Leitlinie Karpaltunnelsyndrom, AWMF 005-003, 2022 (mit DGKN) |
-| N. ulnaris: Abschnitt am Ellenbogen mehr als 18 m/s langsamer als am Unterarm oder Amplitudenabfall ab 20 %, Strecke über 10 cm | S3-Leitlinie Kubitaltunnelsyndrom, AWMF 005-009, 2017 (mit DGKN, abgelaufen, in Überarbeitung) |
+| N. ulnaris: Abschnitt am Ellenbogen mehr als 18 m/s langsamer als am Unterarm oder Amplitudenabfall ab 20 % von unter nach über dem Sulcus, Strecke über 10 cm | S3-Leitlinie Kubitaltunnelsyndrom, AWMF 005-009, 2017 (mit DGKN, abgelaufen, in Überarbeitung) |
 | Übrige Orte, Mittelwerte und Grenzwerte | Baum, Neurophysiologie in der Praxis, 2. Auflage |
 | Amplitudenabfall über 50 % als Hinweis auf einen Leitungsblock | Milnik, Elektrophysiologie in der Praxis, 2. Auflage |
 

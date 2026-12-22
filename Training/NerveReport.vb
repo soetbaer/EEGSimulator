@@ -79,17 +79,25 @@ Namespace Training
             Return list
         End Function
 
-        ''' <summary>Um wie viel Prozent ist die Antwort am obersten Reizort kleiner als am untersten?</summary>
-        Public Function DropPercent(result As NerveResult) As Double
-            If Not result.Traces.First().Measurable OrElse Not result.Traces.Last().Measurable Then Return Double.NaN
-            Return Math.Max(0, 100 * (1 - result.Traces.Last().Amplitude / result.Traces.First().Amplitude))
+        ''' <summary>
+        ''' Um wie viel Prozent ist die Antwort am obersten Reizort kleiner als am Vergleichsort?
+        ''' Verglichen wird mit dem untersten Reizort, am N. ulnaris nach der Leitlinie mit dem Reizort unter dem Sulcus.
+        ''' </summary>
+        Public Function DropPercent(s As NerveSettings, result As NerveResult) As Double
+            Dim lower = result.Traces(DropReference(s)), upper = result.Traces.Last()
+            If Not lower.Measurable OrElse Not upper.Measurable Then Return Double.NaN
+            Return Math.Max(0, 100 * (1 - upper.Amplitude / lower.Amplitude))
+        End Function
+
+        Private Function DropReference(s As NerveSettings) As Integer
+            Return If(s.NerveId = NerveId.Ulnar, 1, 0)
         End Function
 
         Private Function AmplitudeDrop(s As NerveSettings, result As NerveResult) As NerveValue
-            Dim drop = DropPercent(result)
+            Dim drop = DropPercent(s, result)
             Dim ulnar = (s.NerveId = NerveId.Ulnar)
             Dim limit = If(ulnar, 20, 50)
-            Dim r As New NerveValue With {.Name = $"Amplitudenabfall 1 bis {s.Study.Stimuli.Length}", .Limit = $"unter {limit} % ({If(ulnar, NerveCatalog.SourceGuideline, "Milnik")})"}
+            Dim r As New NerveValue With {.Name = $"Amplitudenabfall {DropReference(s) + 1} bis {s.Study.Stimuli.Length}", .Limit = $"unter {limit} % ({If(ulnar, NerveCatalog.SourceGuideline, "Milnik")})"}
             If Double.IsNaN(drop) Then
                 r.Value = NotMeasurable
             Else

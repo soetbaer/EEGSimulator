@@ -206,7 +206,7 @@ Namespace Training
                 InfoBlock.Bullet("Handgelenk und Unterarm sind unauffällig."),
                 InfoBlock.Bullet("Über den Ellenbogen leitet der Nerv deutlich langsamer."),
                 InfoBlock.Bullet("Die Antwort von oberhalb ist kleiner als die von unterhalb."),
-                InfoBlock.Tip("Die Leitlinie zum Kubitaltunnelsyndrom wertet als auffällig: am Ellenbogen mehr als **18 m/s langsamer** als am Unterarm, oder ein Abfall der Amplitude um mindestens **20 %**. Sie wird derzeit überarbeitet."),
+                InfoBlock.Tip("Die Leitlinie zum Kubitaltunnelsyndrom wertet als auffällig: am Ellenbogen mehr als **18 m/s langsamer** als am Unterarm, oder von unter nach über dem Sulcus ein Abfall der Amplitude um mindestens **20 %**. Sie wird derzeit überarbeitet."),
                 InfoBlock.Warning("Der Grenzwert ist bewusst hoch, weil Messfehler auf der kurzen Strecke häufig sind. Eine kleine Antwort von oben kann auch an einer Nervenverbindung am Unterarm liegen (Martin-Gruber-Anastomose)."),
                 InfoBlock.TryIt("Vergleichen Sie die Kurven von Reizort 2 und 3. Verkürzen Sie dann im Reiter »Ableitung« die Strecke 2 bis 3 um 1 cm: Wie stark ändert sich der Wert?")))
 
