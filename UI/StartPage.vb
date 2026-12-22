@@ -213,8 +213,8 @@ Namespace UI
 
         Private Const Inset As Integer = 18
         Private Const ButtonHeight As Integer = 38
-        ''' <summary>Laufendes Signal: ms je Kartenbreite (Echtzeit, eine Karte zeigt eine Sekunde).</summary>
-        Private Const ScrollMs As Integer = 1000
+        ''' <summary>Laufendes Signal: ms je Kartenbreite (halbe Geschwindigkeit, eine Karte zeigt eine Sekunde EEG).</summary>
+        Private Const ScrollMs As Integer = 2000
         ''' <summary>Reizantwort: Dauer des Aufbaus in ms, stark verlangsamt.</summary>
         Private Const ResponseMs As Integer = 1500
         Private Const StimulusMs As Integer = 450
