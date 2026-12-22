@@ -103,6 +103,8 @@ Namespace Training
                 InfoBlock.Bullet("Die Erde zwischen Reiz- und Ableitelektrode kleben."),
                 InfoBlock.Bullet("Die Haut reinigen und trocknen. Feuchte Haut leitet den Strom an der Oberfläche weiter."),
                 InfoBlock.Bullet("Die Anode leicht um die Kathode drehen, bis die Grundlinie gerade ist."),
+                InfoBlock.Bullet("Reizkabel und Ableitkabel nicht kreuzen."),
+                InfoBlock.Warning("Den 50-Hz-Filter (Sperrfilter) ausgeschaltet lassen. Er verformt die Antwort. Besser die Störquelle suchen."),
                 InfoBlock.TryIt("Schalten Sie rechts »Erde liegt richtig« ein. Jetzt ist der Beginn der Antwort klar zu sehen.")))
 
             ' ---------- 3. Messen ----------
@@ -150,8 +152,8 @@ Namespace Training
                 InfoBlock.Para("Der N. ulnaris zieht am Ellenbogen durch den Sulcus ulnaris. Dort ist er leicht zu verletzen. Deshalb wird unter und über dem Sulcus gereizt."),
                 InfoBlock.Bullet("**Ableitung:** M. abductor digiti minimi am Kleinfingerballen."),
                 InfoBlock.Bullet("**Reizort 1:** Handgelenk, neben der Sehne des M. flexor carpi ulnaris."),
-                InfoBlock.Bullet("**Reizort 2:** knapp unter dem Sulcus."),
-                InfoBlock.Bullet("**Reizort 3:** über dem Sulcus, Innenseite des Oberarms."),
+                InfoBlock.Bullet("**Reizort 2:** 5 bis 6 cm unter dem Sulcus."),
+                InfoBlock.Bullet("**Reizort 3:** 5 bis 6 cm über dem Sulcus, Innenseite des Oberarms."),
                 InfoBlock.Tip("Die Leitlinie zum Kubitaltunnelsyndrom verlangt für den Abschnitt am Ellenbogen **mehr als 10 cm** Abstand und dieselbe Gelenkstellung wie bei den Grenzwerten. Die DGKN nennt einen um 100 bis 130° gebeugten Ellenbogen."),
                 InfoBlock.Warning("Am Oberarm liegen N. ulnaris und N. medianus nah beieinander. Zu viel Strom reizt beide."),
                 InfoBlock.TryIt("Wechseln Sie rechts auf »Sensibel«. Die Ringelektroden sitzen jetzt am Kleinfinger.")))

@@ -147,8 +147,8 @@ Namespace Simulation
                     .Latency = 3.5, .Velocity = 55, .Amplitude = 12, .LatencyLimit = 4.2, .MainSource = SourceGuideline, .VelocityLimit = 49, .AmplitudeLimit = 2.9,
                     .Points = {
                         P("1", "Handgelenk", 430, 101, "Beugeseite, zwischen den Sehnen von M. flexor carpi radialis und M. palmaris longus. Die Kathode liegt 6,5 cm von der Ableitelektrode entfernt."),
-                        P("2", "Ellenbeuge", 190, 97, "Medial der Bizepssehne."),
-                        P("3", "Oberarm", 75, 86, "Innenseite des Oberarms, unterhalb des M. biceps brachii. Der Nerv liegt hier oberflächlich."),
+                        P("2", "Ellenbeuge", 190, 86, "Medial der Bizepssehne."),
+                        P("3", "Oberarm", 75, 77, "Innenseite des Oberarms, unterhalb des M. biceps brachii. Der Nerv liegt hier oberflächlich."),
                         P("A", "Aktiv", 513, 151, "M. abductor pollicis brevis am Daumenballen, mitten auf dem Muskelbauch über der Endplattenregion."),
                         P("R", "Referenz", 572, 173, "Sehnenansatz am Daumengrundgelenk, 3 bis 4 cm distal der Ableitelektrode."),
                         P("E", "Erde", 474, 101, "Gehört zwischen Reiz- und Ableitelektrode.")}},
@@ -169,8 +169,8 @@ Namespace Simulation
                     .SlowingLimit = 18, .SlowingName = "Sulcus langsamer als Unterarm um",
                     .Points = {
                         P("1", "Handgelenk", 428, 75, "Neben der Sehne des M. flexor carpi ulnaris, etwa 7 cm von der Ableitelektrode."),
-                        P("2", "Unter dem Sulcus", 232, 65, "Knapp distal des Sulcus ulnaris am Ellenbogen. Der Nerv liegt tief: senkrecht drücken, bei Bedarf 0,5 ms Reizdauer."),
-                        P("3", "Über dem Sulcus", 80, 72, "Innenseite des Oberarms, etwas mehr als 10 cm von Reizort 2. Den N. medianus nicht mitreizen."),
+                        P("2", "Unter dem Sulcus", 232, 65, "5 bis 6 cm distal des Sulcus ulnaris am Ellenbogen. Der Nerv liegt tief: senkrecht drücken, bei Bedarf 0,5 ms Reizdauer."),
+                        P("3", "Über dem Sulcus", 80, 64, "Innenseite des Oberarms, 5 bis 6 cm proximal des Sulcus und mehr als 10 cm von Reizort 2. Den N. medianus nicht mitreizen."),
                         P("A", "Aktiv", 526, 53, "M. abductor digiti minimi, 2 bis 3 cm distal des Handgelenks."),
                         P("R", "Referenz", 590, 50, "Kleinfingergrundgelenk."),
                         P("E", "Erde", 474, 74, "Gehört zwischen Reiz- und Ableitelektrode.")}},
@@ -179,7 +179,7 @@ Namespace Simulation
                     .Velocity = 54.1, .Amplitude = 10, .VelocityLimit = 43.1, .AmplitudeLimit = 2,
                     .Points = {
                         P("1", "Handgelenk", 428, 75, "Radial der Sehne des M. flexor carpi ulnaris."),
-                        P("A", "Aktiv", 604, 47, "Ringelektrode am Kleinfinger."),
+                        P("A", "Aktiv", 611, 45, "Ringelektrode am Kleinfinger."),
                         P("R", "Referenz", 640, 38, "Ringelektrode am Fingerendglied."),
                         P("E", "Erde", 510, 68, "Gehört zwischen Reiz- und Ableitelektrode.")}}},
             New Nerve With {
@@ -189,9 +189,9 @@ Namespace Simulation
                     .Title = "N. radialis, motorisch", .DistalMm = 150, .SegmentMm = {180, 120}, .HalfCurrent = {26, 25, 22},
                     .Latency = 2.5, .Velocity = 68, .Amplitude = 6, .LatencyLimit = 3.1, .MainSource = SourceMilnik, .VelocityLimit = 50, .AmplitudeLimit = 2,
                     .Points = {
-                        P("1", "Ellenbeuge außen", 212, 72, "Laterale Ellenbeuge, medial des M. brachioradialis. Kräftig senkrecht drücken, bei Bedarf 0,5 ms Reizdauer."),
-                        P("2", "Oberarm außen", 110, 62, "Außenseite des mittleren Oberarmdrittels, direkt am Knochen."),
-                        P("3", "Achsel", 30, 103, "In der Axilla."),
+                        P("1", "Ellenbeuge außen", 212, 65, "Laterale Ellenbeuge, medial des M. brachioradialis. Kräftig senkrecht drücken, bei Bedarf 0,5 ms Reizdauer."),
+                        P("2", "Oberarm außen", 110, 61, "Außenseite des mittleren Oberarmdrittels, direkt am Knochen."),
+                        P("3", "Achsel", 30, 121, "In der Axilla."),
                         P("A", "Aktiv", 372, 113, "M. extensor indicis, zwei bis drei Fingerbreit über dem Handgelenk."),
                         P("R", "Referenz", 428, 130, "Über der Ulna."),
                         P("E", "Erde", 296, 91, "Gehört zwischen Reiz- und Ableitelektrode.")}},
@@ -200,7 +200,7 @@ Namespace Simulation
                     .Velocity = 65.1, .Amplitude = 16.1, .VelocityLimit = 54.1, .AmplitudeLimit = 2.5,
                     .Points = {
                         P("1", "Unterarm", 345, 67, "Distales Unterarmdrittel, 8 bis 9 cm über dem Processus styloideus radii, an der Kante des Radius."),
-                        P("A", "Aktiv", 540, 66, "Handrücken zwischen Daumen und Zeigefinger, 9 bis 10 cm vom Reizort."),
+                        P("A", "Aktiv", 536, 59, "Handrücken zwischen Daumen und Zeigefinger, 9 bis 10 cm vom Reizort."),
                         P("R", "Referenz", 622, 60, "Streckseite des Zeigefingers."),
                         P("E", "Erde", 440, 72, "Gehört zwischen Reiz- und Ableitelektrode.")}}},
             New Nerve With {
@@ -211,20 +211,20 @@ Namespace Simulation
                     .Latency = 3.9, .Velocity = 46.5, .Amplitude = 9.3, .LatencyLimit = 5.0, .VelocityLimit = 41.2, .AmplitudeLimit = 2.1,
                     .SlowingLimit = 10, .SlowingName = "Fibulaköpfchen langsamer um",
                     .Points = {
-                        P("1", "Sprunggelenk", 484, 88, "Lateral der Sehne des M. tibialis anterior, etwa 8 cm von der Ableitelektrode."),
+                        P("1", "Sprunggelenk", 476, 92, "Lateral der Sehne des M. tibialis anterior, etwa 8 cm von der Ableitelektrode."),
                         P("2", "Unter Fibulaköpfchen", 206, 106, "Distal des Fibulaköpfchens. Die Elektrode gegen den Knochen drücken."),
-                        P("3", "Kniekehle außen", 100, 118, "Proximal des Fibulaköpfchens, mindestens 10 cm von Reizort 2. Oft ist mehr Reizstärke nötig."),
-                        P("A", "Aktiv", 578, 91, "M. extensor digitorum brevis auf dem Fußrücken."),
-                        P("R", "Referenz", 674, 76, "Kleinzehengrundgelenk."),
-                        P("E", "Erde", 528, 87, "Gehört zwischen Reiz- und Ableitelektrode.")}},
+                        P("3", "Kniekehle außen", 100, 134, "Proximal des Fibulaköpfchens, mindestens 10 cm von Reizort 2. Oft ist mehr Reizstärke nötig."),
+                        P("A", "Aktiv", 540, 101, "M. extensor digitorum brevis auf dem Fußrücken."),
+                        P("R", "Referenz", 606, 82, "Kleinzehengrundgelenk."),
+                        P("E", "Erde", 511, 97, "Gehört zwischen Reiz- und Ableitelektrode.")}},
                 .Sensory = New NerveStudy With {
                     .Title = "N. peronaeus superficialis, sensibel (antidrom)", .Sensory = True, .DistalMm = 130, .HalfCurrent = {10},
                     .Velocity = 50.5, .Amplitude = 12, .VelocityLimit = 37.5, .AmplitudeLimit = 0,
                     .Points = {
                         P("1", "Unterschenkel", 390, 104, "10 bis 15 cm über dem Außenknöchel, vor dem M. peronaeus longus."),
-                        P("A", "Aktiv", 536, 78, "Fußrücken, Übergang vom äußeren zum mittleren Drittel zwischen den Knöcheln."),
-                        P("R", "Referenz", 586, 62, "2 bis 3 cm weiter distal."),
-                        P("E", "Erde", 462, 95, "Gehört zwischen Reiz- und Ableitelektrode.")}}},
+                        P("A", "Aktiv", 523, 86, "Fußrücken, Übergang vom äußeren zum mittleren Drittel zwischen den Knöcheln."),
+                        P("R", "Referenz", 555, 76, "2 bis 3 cm weiter distal."),
+                        P("E", "Erde", 468, 98, "Gehört zwischen Reiz- und Ableitelektrode.")}}},
             New Nerve With {
                 .Id = NerveId.Tibial, .Name = "N. tibialis", .View = "Bein, Innenseite",
                 .LesionName = "Tarsaltunnelsyndrom", .Lesion = LesionSite.Distal,
@@ -232,11 +232,11 @@ Namespace Simulation
                     .Title = "N. tibialis, motorisch", .DistalMm = 80, .SegmentMm = {400}, .HalfCurrent = {18, 32},
                     .Latency = 4.3, .Velocity = 47.5, .Amplitude = 15.1, .LatencyLimit = 5.1, .VelocityLimit = 40, .AmplitudeLimit = 2.9,
                     .Points = {
-                        P("1", "Innenknöchel", 496, 136, "Hinter dem Malleolus medialis, etwa 8 cm von der Ableitelektrode."),
-                        P("2", "Kniekehle", 120, 121, "Etwa mittig, bis 1 cm lateral. Der Nerv liegt tief: mehr Reizstärke, bei Bedarf 0,5 ms Reizdauer."),
-                        P("A", "Aktiv", 595, 133, "M. abductor hallucis im Fußgewölbe. Bei positiver Vorwelle die Elektrode versetzen oder vom M. flexor hallucis brevis ableiten."),
-                        P("R", "Referenz", 660, 74, "Großzehengrundgelenk."),
-                        P("E", "Erde", 540, 148, "Gehört zwischen Reiz- und Ableitelektrode.")}}},
+                        P("1", "Innenknöchel", 481, 137, "Hinter dem Malleolus medialis, etwa 8 cm von der Ableitelektrode."),
+                        P("2", "Kniekehle", 120, 139, "Etwa mittig, bis 1 cm lateral. Der Nerv liegt tief: mehr Reizstärke, bei Bedarf 0,5 ms Reizdauer."),
+                        P("A", "Aktiv", 556, 113, "M. abductor hallucis im Fußgewölbe. Bei positiver Vorwelle die Elektrode versetzen oder vom M. flexor hallucis brevis ableiten."),
+                        P("R", "Referenz", 608, 65, "Großzehengrundgelenk."),
+                        P("E", "Erde", 518, 139, "Gehört zwischen Reiz- und Ableitelektrode.")}}},
             New Nerve With {
                 .Id = NerveId.Sural, .Name = "N. suralis", .View = "Bein, Außenseite",
                 .Sensory = New NerveStudy With {
@@ -244,9 +244,9 @@ Namespace Simulation
                     .Velocity = 51, .Amplitude = 20.9, .VelocityLimit = 40, .AmplitudeLimit = 4.5,
                     .Points = {
                         P("1", "Wade", 364, 143, "Unteres Drittel des Unterschenkels, 1 bis 2 cm lateral der Mittellinie, etwa 15 cm über der Ableitelektrode."),
-                        P("A", "Aktiv", 510, 147, "Zwischen Außenknöchel und Achillessehne."),
-                        P("R", "Referenz", 572, 136, "3 bis 4 cm weiter distal."),
-                        P("E", "Erde", 440, 134, "Gehört zwischen Reiz- und Ableitelektrode.")}}}}
+                        P("A", "Aktiv", 492, 153, "Zwischen Außenknöchel und Achillessehne."),
+                        P("R", "Referenz", 530, 151, "3 bis 4 cm weiter distal."),
+                        P("E", "Erde", 436, 129, "Gehört zwischen Reiz- und Ableitelektrode.")}}}}
 
         Private Function P(key As String, name As String, x As Single, y As Single, text As String) As NervePoint
             Return New NervePoint(key, name, x, y, text)

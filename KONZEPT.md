@@ -240,6 +240,7 @@ Zuerst der Ort, dann die Technik, dann der Wert, zuletzt der Befund. Jede Lektio
 | Filter motorisch 2 Hz bis 10 kHz, sensibel 5 Hz bis 2 kHz; Latenz bei 100 µV je Skalenteil; Hauttemperatur 32 bis 34 °C; Leitungsblock bei Amplitudenabfall über 50 %; Demyelinisierung in der Regel unter 30 m/s; keine Reizung nahe Schrittmachern | Bischoff, Straube (Hrsg.), Leitlinien Klinische Neurophysiologie, 2014 (im Auftrag der DGKN), Kapitel A-4 |
 | N. peronaeus: mindestens 10 cm zwischen den Reizorten am Fibulaköpfchen, mehr als 10 m/s Verlangsamung auffällig; N. medianus gegen N. ulnaris: DML 1,0 ms, sensibel 8 m/s; Ellenbogen 100 bis 130° gebeugt | wie oben, Kapitel B-2.3 |
 | Distale Latenz des N. radialis (1,9 bis 3,1 ms) | Milnik, Elektrophysiologie in der Praxis, 2. Auflage 2012. Baum nennt 2,0 ms bei 7 cm; das passt nicht zu einem Reizort in der Ellenbeuge und einer Ableitung kurz über dem Handgelenk |
+| N. ulnaris: Reizorte 5 bis 6 cm unter und über dem Sulcus; Reiz- und Ableitkabel nicht kreuzen; Sperrfilter aus | NeuroNavi, Nihon Kohden (Hilfe zum EP/EMG-Messsystem) |
 | Übrige Orte, Mittelwerte und Grenzwerte | Baum, Neurophysiologie in der Praxis, 2. Auflage 2013 |
 
 Wo sich Quellen widersprechen, gilt die neuere Leitlinie: Das DGKN-Buch von 2014 nennt am N. medianus 7 cm und am Ellenbogen 16 m/s, die späteren S3-Leitlinien 6,5 cm und 18 m/s.
