@@ -56,7 +56,7 @@ Namespace UI
                 TextRenderer.DrawText(g, r.Limit, Theme.FontSmall, cell(2), Theme.TextMuted, Flags)
                 y += h
             Next
-            TextRenderer.DrawText(g, "Leitlinie: AWMF mit Beteiligung der DGKN. Im Alltag gelten die Grenzwerte des eigenen Labors.", Theme.FontSmall,
+            TextRenderer.DrawText(g, "Leitlinie: DGKN oder AWMF mit DGKN. Im Alltag gelten die Grenzwerte des eigenen Labors.", Theme.FontSmall,
                                   New Rectangle(CInt(left), CInt(y), CInt(total), CInt(h)), Theme.TextMuted, Flags)
         End Sub
 

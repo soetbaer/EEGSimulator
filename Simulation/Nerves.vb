@@ -81,8 +81,12 @@ Namespace Simulation
         Public Property LatencyLimit As Double
         Public Property VelocityLimit As Double
         Public Property AmplitudeLimit As Double
-        ''' <summary>Latenz und Tempo stammen aus einer Leitlinie mit Beteiligung der DGKN statt aus dem Lehrbuch.</summary>
-        Public Property GuidelineLimits As Boolean
+        ''' <summary>Um so viel (m/s) darf der oberste Abschnitt höchstens langsamer sein als der darunter; 0 = kein Leitlinienwert.</summary>
+        Public Property SlowingLimit As Double
+        ''' <summary>Bezeichnung dieses Vergleichs in der Messwert-Tabelle.</summary>
+        Public Property SlowingName As String = ""
+        ''' <summary>Herkunft der Grenzwerte für die distale Latenz und (sensibel) die Leitgeschwindigkeit.</summary>
+        Public Property MainSource As String = NerveCatalog.SourceBook
 
         Public ReadOnly Property Stimuli As NervePoint()
             Get
@@ -117,19 +121,22 @@ Namespace Simulation
 
     ''' <summary>
     ''' Die sechs Standardnerven. Orte und Beispielwerte nach Baum (Neurophysiologie in der Praxis, 2. Auflage).
-    ''' Wo eine Leitlinie mit Beteiligung der DGKN Zahlen nennt, gelten diese: Karpaltunnelsyndrom (AWMF 005-003, 2022)
-    ''' und Kubitaltunnelsyndrom (AWMF 005-009, 2017).
+    ''' Wo eine Leitlinie Zahlen nennt, gelten diese: Karpaltunnelsyndrom (AWMF 005-003, 2022) und Kubitaltunnelsyndrom
+    ''' (AWMF 005-009, 2017), beide mit Beteiligung der DGKN, sonst Leitlinien Klinische Neurophysiologie (im Auftrag der DGKN, 2014).
+    ''' Die distale Latenz des N. radialis stammt von Milnik, weil sie zum gezeigten Reiz- und Ableitort passt.
     ''' </summary>
     Public Module NerveCatalog
 
         Public Const SourceBook As String = "Baum"
         Public Const SourceGuideline As String = "Leitlinie"
 
-        ''' <summary>Ab dieser Hauttemperatur gelten die Grenzwerte.</summary>
+        Public Const SourceMilnik As String = "Milnik"
+
+        ''' <summary>Hauttemperatur, für die die Grenzwerte gelten.</summary>
         Public Const NormalTemperature As Double = 34
 
-        ''' <summary>Leitlinie Kubitaltunnel: So viel langsamer (m/s) als am Unterarm darf der Ellenbogenabschnitt höchstens sein.</summary>
-        Public Const UlnarSlowingLimit As Double = 18
+        ''' <summary>Unter dieser Hauttemperatur soll nicht gemessen werden (DGKN: ideal sind 32 bis 34 °C).</summary>
+        Public Const MinimumTemperature As Double = 32
 
         Public ReadOnly All As Nerve() = {
             New Nerve With {
@@ -137,7 +144,7 @@ Namespace Simulation
                 .LesionName = "Karpaltunnelsyndrom", .Lesion = LesionSite.Distal,
                 .Motor = New NerveStudy With {
                     .Title = "N. medianus, motorisch", .DistalMm = 65, .SegmentMm = {230, 120}, .HalfCurrent = {16, 20, 19},
-                    .Latency = 3.5, .Velocity = 55, .Amplitude = 12, .LatencyLimit = 4.2, .GuidelineLimits = True, .VelocityLimit = 49, .AmplitudeLimit = 2.9,
+                    .Latency = 3.5, .Velocity = 55, .Amplitude = 12, .LatencyLimit = 4.2, .MainSource = SourceGuideline, .VelocityLimit = 49, .AmplitudeLimit = 2.9,
                     .Points = {
                         P("1", "Handgelenk", 430, 101, "Beugeseite, zwischen den Sehnen von M. flexor carpi radialis und M. palmaris longus. Die Kathode liegt 6,5 cm von der Ableitelektrode entfernt."),
                         P("2", "Ellenbeuge", 190, 97, "Medial der Bizepssehne."),
@@ -147,7 +154,7 @@ Namespace Simulation
                         P("E", "Erde", 474, 101, "Gehört zwischen Reiz- und Ableitelektrode.")}},
                 .Sensory = New NerveStudy With {
                     .Title = "N. medianus, sensibel (antidrom)", .Sensory = True, .DistalMm = 140, .HalfCurrent = {9},
-                    .Velocity = 55, .Amplitude = 12.1, .VelocityLimit = 46.9, .GuidelineLimits = True, .AmplitudeLimit = 2,
+                    .Velocity = 55, .Amplitude = 12.1, .VelocityLimit = 46.9, .MainSource = SourceGuideline, .AmplitudeLimit = 2,
                     .Points = {
                         P("1", "Handgelenk", 430, 101, "Gleicher Ort wie motorisch, 13 bis 15 cm von der Ableitelektrode."),
                         P("A", "Aktiv", 626, 139, "Ringelektrode am Zeige- oder Mittelfinger."),
@@ -159,10 +166,11 @@ Namespace Simulation
                 .Motor = New NerveStudy With {
                     .Title = "N. ulnaris, motorisch", .DistalMm = 70, .SegmentMm = {200, 110}, .HalfCurrent = {16, 27, 20},
                     .Latency = 2.7, .Velocity = 58.1, .Amplitude = 12, .LatencyLimit = 3.5, .VelocityLimit = 48, .AmplitudeLimit = 2.5,
+                    .SlowingLimit = 18, .SlowingName = "Sulcus langsamer als Unterarm um",
                     .Points = {
                         P("1", "Handgelenk", 428, 75, "Neben der Sehne des M. flexor carpi ulnaris, etwa 7 cm von der Ableitelektrode."),
                         P("2", "Unter dem Sulcus", 232, 65, "Knapp distal des Sulcus ulnaris am Ellenbogen. Der Nerv liegt tief: senkrecht drücken, bei Bedarf 0,5 ms Reizdauer."),
-                        P("3", "Über dem Sulcus", 80, 72, "Innenseite des Oberarms, mehr als 10 cm von Reizort 2. Den N. medianus nicht mitreizen."),
+                        P("3", "Über dem Sulcus", 80, 72, "Innenseite des Oberarms, etwas mehr als 10 cm von Reizort 2. Den N. medianus nicht mitreizen."),
                         P("A", "Aktiv", 526, 53, "M. abductor digiti minimi, 2 bis 3 cm distal des Handgelenks."),
                         P("R", "Referenz", 590, 50, "Kleinfingergrundgelenk."),
                         P("E", "Erde", 474, 74, "Gehört zwischen Reiz- und Ableitelektrode.")}},
@@ -178,8 +186,8 @@ Namespace Simulation
                 .Id = NerveId.Radial, .Name = "N. radialis", .View = "Arm, Streckseite",
                 .LesionName = "Druckläsion am Oberarm", .Lesion = LesionSite.UpperSegment,
                 .Motor = New NerveStudy With {
-                    .Title = "N. radialis, motorisch", .DistalMm = 70, .SegmentMm = {180, 120}, .HalfCurrent = {26, 25, 22},
-                    .Latency = 2.0, .Velocity = 68, .Amplitude = 6, .LatencyLimit = 2.6, .VelocityLimit = 50, .AmplitudeLimit = 2,
+                    .Title = "N. radialis, motorisch", .DistalMm = 150, .SegmentMm = {180, 120}, .HalfCurrent = {26, 25, 22},
+                    .Latency = 2.5, .Velocity = 68, .Amplitude = 6, .LatencyLimit = 3.1, .MainSource = SourceMilnik, .VelocityLimit = 50, .AmplitudeLimit = 2,
                     .Points = {
                         P("1", "Ellenbeuge außen", 212, 72, "Laterale Ellenbeuge, medial des M. brachioradialis. Kräftig senkrecht drücken, bei Bedarf 0,5 ms Reizdauer."),
                         P("2", "Oberarm außen", 110, 62, "Außenseite des mittleren Oberarmdrittels, direkt am Knochen."),
@@ -201,10 +209,11 @@ Namespace Simulation
                 .Motor = New NerveStudy With {
                     .Title = "N. peronaeus, motorisch", .DistalMm = 80, .SegmentMm = {310, 100}, .HalfCurrent = {18, 21, 26},
                     .Latency = 3.9, .Velocity = 46.5, .Amplitude = 9.3, .LatencyLimit = 5.0, .VelocityLimit = 41.2, .AmplitudeLimit = 2.1,
+                    .SlowingLimit = 10, .SlowingName = "Fibulaköpfchen langsamer um",
                     .Points = {
                         P("1", "Sprunggelenk", 484, 88, "Lateral der Sehne des M. tibialis anterior, etwa 8 cm von der Ableitelektrode."),
                         P("2", "Unter Fibulaköpfchen", 206, 106, "Distal des Fibulaköpfchens. Die Elektrode gegen den Knochen drücken."),
-                        P("3", "Kniekehle außen", 100, 118, "Proximal des Fibulaköpfchens, mindestens 8 cm von Reizort 2, hier 10 cm. Oft ist mehr Reizstärke nötig."),
+                        P("3", "Kniekehle außen", 100, 118, "Proximal des Fibulaköpfchens, mindestens 10 cm von Reizort 2. Oft ist mehr Reizstärke nötig."),
                         P("A", "Aktiv", 578, 91, "M. extensor digitorum brevis auf dem Fußrücken."),
                         P("R", "Referenz", 674, 76, "Kleinzehengrundgelenk."),
                         P("E", "Erde", 528, 87, "Gehört zwischen Reiz- und Ableitelektrode.")}},

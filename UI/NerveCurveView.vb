@@ -101,6 +101,12 @@ Namespace UI
             End If
         End Sub
 
+        ''' <summary>Verstärkung als Text: 0,1 mV heißt im Labor 100 µV.</summary>
+        Public Shared Function GainText(gain As Double, unit As String) As String
+            If unit = "mV" AndAlso gain < 1 Then Return $"{NerveReport.Num(gain * 1000, 0)} µV"
+            Return $"{NerveReport.Num(gain, 0)} {unit}"
+        End Function
+
         Private Sub DrawRow(g As Graphics, site As Integer, row As RectangleF, stim As NervePoint)
             Dim s = Sc()
             Dim t = _result.Traces(site)
@@ -144,7 +150,7 @@ Namespace UI
                 g.DrawLine(pen, barX - 3 * s, baseY, barX + 3 * s, baseY)
                 g.DrawLine(pen, barX - 3 * s, baseY - division, barX + 3 * s, baseY - division)
             End Using
-            TextRenderer.DrawText(g, $"{NerveReport.Num(Gain(), 0)} {unit}", Theme.FontSmall, New Point(CInt(barX + 3 * s), CInt(baseY - division / 2 - 8 * s)), Theme.TextDark, TextFormatFlags.NoPadding)
+            TextRenderer.DrawText(g, GainText(Gain(), unit), Theme.FontSmall, New Point(CInt(barX + 3 * s), CInt(baseY - division / 2 - 8 * s)), Theme.TextDark, TextFormatFlags.NoPadding)
 
             ' ---- Marker ----
             If Not t.Measurable Then Return

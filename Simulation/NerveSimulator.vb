@@ -167,7 +167,7 @@ Namespace Simulation
             Return HalfCurrent(s, site) * 1.4
         End Function
 
-        ''' <summary>20 % über der maximalen Antwort (Leitwert der Quellen: 10 bis 30 %).</summary>
+        ''' <summary>20 % über der maximalen Antwort (Leitwert der Quellen: 10 bis 30 %, meist 20 %).</summary>
         Public Function SupramaximalCurrent(s As NerveSettings, site As Integer) As Double
             Return Math.Min(MaxCurrent, Math.Ceiling(MaximalCurrent(s, site) * 1.2))
         End Function
@@ -229,7 +229,7 @@ Namespace Simulation
             Dim v = study.Velocity - 2.0 * (NerveCatalog.NormalTemperature - s.Temperature)
             Select Case s.Finding
                 Case NerveFinding.AxonLoss : v -= 3
-                Case NerveFinding.Demyelination : v *= 0.6
+                Case NerveFinding.Demyelination : v *= 0.5
                 Case NerveFinding.Entrapment
                     If study.Sensory Then
                         If s.Nerve.Lesion = LesionSite.Distal Then v -= 18

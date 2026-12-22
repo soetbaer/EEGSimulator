@@ -18,7 +18,7 @@ Namespace Training
 
     ''' <summary>
     ''' Lektionen zur Neurographie: erst das Handwerk (reizen, ableiten, messen), dann die sechs Standardnerven,
-    ''' zuletzt die Befunde. Zahlen nach Leitlinien mit Beteiligung der DGKN, sonst nach Lehrbuch (Baum, Milnik).
+    ''' zuletzt die Befunde. Zahlen nach Leitlinien der DGKN oder mit ihrer Beteiligung, sonst nach Lehrbuch (Baum, Milnik).
     ''' </summary>
     Public Module NerveLessons
 
@@ -72,13 +72,14 @@ Namespace Training
                 InfoBlock.Bullet("**E, Erde:** zwischen Reiz- und Ableitelektrode."),
                 InfoBlock.Tip("Die aktive Elektrode gehört an den **Minus-Eingang** des Verstärkers, die Referenz an den **Plus-Eingang**. Dann zeigt die negative Antwort nach oben. Sind beide vertauscht, steht die Kurve auf dem Kopf."),
                 InfoBlock.Warning("Beginnt die Kurve mit einem Ausschlag nach unten (positive Vorwelle), liegt die Ableitelektrode meist nicht über der Endplattenregion. Dann die Elektrode versetzen."),
-                InfoBlock.Tip("Der Abstand zwischen Reizort 1 und Ableitelektrode ist festgelegt, sonst passt der Grenzwert der DML nicht. Am N. medianus nennt die Leitlinie zum Karpaltunnelsyndrom 6,5 cm."),
+                InfoBlock.Tip("Der Abstand zwischen Reizort 1 und Ableitelektrode ist festgelegt, sonst passt der Grenzwert der DML nicht. Am N. medianus nennt die S3-Leitlinie zum Karpaltunnelsyndrom 6,5 cm, ältere Quellen nennen 7 cm."),
                 InfoBlock.TryIt("Wählen Sie rechts einen anderen Nerv und suchen Sie im Schema A, R und E.")))
 
             L.Add(Make(ChapterStimulus, "Supramaximal reizen", Lesson.TabDevice, "1", Change(Good(NerveId.Median), Sub(s) s.Currents(0) = 15),
                 InfoBlock.Para("Ein schwacher Reiz erregt nur einen Teil der Nervenfasern. Die Antwort bleibt klein, und oft fehlen gerade schnelle Fasern. Dann ist auch die Latenz zu lang."),
                 InfoBlock.Para("Man steigert die Reizstärke, bis die Antwort nicht mehr wächst. Danach gibt man noch etwa 20 % dazu. Das heißt **supramaximal**."),
                 InfoBlock.Warning("Ein zu schwacher Reiz sieht aus wie ein kranker Nerv. Ein viel zu starker Reiz erregt Nachbarnerven mit und verkürzt die Latenz."),
+                InfoBlock.Warning("Nie in unmittelbarer Nähe eines **Herzschrittmachers** reizen (DGKN). Auch bei einem zentralen Venenkatheter nicht nahe der Einstichstelle reizen. Im Zweifel erst ärztlich klären."),
                 InfoBlock.TryIt("Erhöhen Sie rechts im Reiter »Gerät« die Reizstärke an Reizort 1 langsam. Ab wann wird die Kurve nicht mehr größer? Drehen Sie danach auf über 50 mA und beobachten Sie die DML.")))
 
             L.Add(Make(ChapterStimulus, "Kathode und Anode", Lesson.TabLead, "1", Change(Good(NerveId.Median), Sub(s) s.Swapped = True),
@@ -107,10 +108,10 @@ Namespace Training
             ' ---------- 3. Messen ----------
             L.Add(Make(ChapterMeasure, "Den Latenzmarker setzen", Lesson.TabDevice, "1",
                 Change(Good(NerveId.Median), Sub(s) s.Markers = {4.6, 7.0, Nothing}),
-                InfoBlock.Para("Der Marker gehört an den **Beginn** der Antwort: dort, wo die Kurve die Grundlinie zum ersten Mal verlässt. Das Gerät schlägt eine Stelle vor. Prüfen müssen Sie."),
+                InfoBlock.Para("Der Marker gehört an den **Beginn** der Antwort: dort, wo die Kurve die Grundlinie zum ersten Mal verlässt. Das Gerät schlägt eine Stelle vor. Prüfen müssen Sie. Die DGKN empfiehlt dafür immer dieselbe hohe Verstärkung von **100 µV je Skalenteil**, denn dann ist der Beginn gut zu sehen."),
                 InfoBlock.Para("Hier sitzen zwei Marker falsch: an Reizort 1 zu spät, an Reizort 2 zu früh. Die DML ist deshalb zu lang, und die Leitgeschwindigkeiten sind unglaubwürdig."),
                 InfoBlock.Tip("Die **Amplitude** wird hier von der höchsten zur tiefsten Spitze gemessen. Manche Labore messen nur von der Grundlinie zur negativen Spitze. Grenzwerte gelten nur für dieselbe Messweise."),
-                InfoBlock.TryIt("Ziehen Sie die Marker mit der Maus an den Beginn der Kurve. Genauer geht es mit den Tasten ← und →. Zum Vergleich gibt es rechts »Marker automatisch setzen«.")))
+                InfoBlock.TryIt("Ziehen Sie die Marker mit der Maus an den Beginn der Kurve. Genauer geht es mit den Tasten ← und →. Stellen Sie dafür rechts die Verstärkung auf 100 µV. Zum Vergleich gibt es »Marker automatisch setzen«.")))
 
             L.Add(Make(ChapterMeasure, "Die Strecke genau messen", Lesson.TabLead, "2",
                 Change(Good(NerveId.Median), Sub(s) s.MeasuredMm = {230, 95}),
@@ -124,7 +125,7 @@ Namespace Training
             L.Add(Make(ChapterMeasure, "Kalte Haut täuscht einen Befund vor", Lesson.TabLead, "1", Change(Good(NerveId.Median), Sub(s) s.Temperature = 28),
                 InfoBlock.Para("Kalte Nerven leiten langsamer. Je Grad unter 34 °C sinkt die Leitgeschwindigkeit um etwa 1 bis 2,5 m/s, und die DML wird rund 0,2 ms länger. NeuroSim rechnet mit 2 m/s je Grad."),
                 InfoBlock.Para("Diese Hand hat 28 °C. Der gesunde Nerv sieht krank aus."),
-                InfoBlock.Warning("Die Hauttemperatur bei jeder Untersuchung messen. Sie soll mindestens 34 °C betragen. Eine kalte Hand vorher erwärmen."),
+                InfoBlock.Warning("Die Hauttemperatur bei jeder Untersuchung messen. Die DGKN nennt **32 bis 34 °C** als ideal, die Grenzwerte gelten für 34 °C. Eine kalte Hand vorher erwärmen."),
                 InfoBlock.Tip("Bei Kälte ist die Antwort breiter und eher etwas größer. Bei einem Verlust von Nervenfasern wäre sie kleiner."),
                 InfoBlock.TryIt("Erwärmen Sie die Hand rechts Grad für Grad auf 34 °C. Bei welcher Temperatur sind alle Werte wieder im Grenzbereich?")))
 
@@ -151,7 +152,7 @@ Namespace Training
                 InfoBlock.Bullet("**Reizort 1:** Handgelenk, neben der Sehne des M. flexor carpi ulnaris."),
                 InfoBlock.Bullet("**Reizort 2:** knapp unter dem Sulcus."),
                 InfoBlock.Bullet("**Reizort 3:** über dem Sulcus, Innenseite des Oberarms."),
-                InfoBlock.Tip("Die Leitlinie zum Kubitaltunnelsyndrom verlangt für den Abschnitt am Ellenbogen **mehr als 10 cm** Abstand und dieselbe Gelenkstellung wie bei den Grenzwerten."),
+                InfoBlock.Tip("Die Leitlinie zum Kubitaltunnelsyndrom verlangt für den Abschnitt am Ellenbogen **mehr als 10 cm** Abstand und dieselbe Gelenkstellung wie bei den Grenzwerten. Die DGKN nennt einen um 100 bis 130° gebeugten Ellenbogen."),
                 InfoBlock.Warning("Am Oberarm liegen N. ulnaris und N. medianus nah beieinander. Zu viel Strom reizt beide."),
                 InfoBlock.TryIt("Wechseln Sie rechts auf »Sensibel«. Die Ringelektroden sitzen jetzt am Kleinfinger.")))
 
@@ -162,7 +163,7 @@ Namespace Training
                 InfoBlock.Bullet("**Reizort 2:** Außenseite des mittleren Oberarmdrittels."),
                 InfoBlock.Bullet("**Reizort 3:** Achsel."),
                 InfoBlock.Tip("Beim sensiblen N. radialis liegt die Ableitelektrode auf dem Handrücken zwischen Daumen und Zeigefinger. Der Nerv lässt sich dort oft über der Sehne tasten."),
-                InfoBlock.Warning("Die Amplitude hängt hier besonders stark vom Ort der Elektrode ab. Die Lehrbücher nennen sehr verschiedene Werte. Vergleichen Sie mit der Gegenseite und mit den Werten Ihres Labors."),
+                InfoBlock.Warning("Die Amplitude hängt hier besonders stark vom Ort der Elektrode ab. Eine kleine positive Vorwelle ist hier oft nicht zu vermeiden. Die Lehrbücher nennen sehr verschiedene Werte. Vergleichen Sie mit der Gegenseite und mit den Werten Ihres Labors."),
                 InfoBlock.TryIt("Reizen Sie an Reizort 1 mit wenig Strom und verlängern Sie dann die Reizdauer. Auch hier liegt der Nerv tief.")))
 
             ' ---------- 5. Bein ----------
@@ -171,7 +172,7 @@ Namespace Training
                 InfoBlock.Bullet("**Ableitung:** M. extensor digitorum brevis auf dem Fußrücken."),
                 InfoBlock.Bullet("**Reizort 1:** Sprunggelenk, lateral der Sehne des M. tibialis anterior."),
                 InfoBlock.Bullet("**Reizort 2:** unterhalb des Fibulaköpfchens."),
-                InfoBlock.Bullet("**Reizort 3:** Kniekehle außen, oberhalb des Fibulaköpfchens."),
+                InfoBlock.Bullet("**Reizort 3:** Kniekehle außen, oberhalb des Fibulaköpfchens, mindestens 10 cm von Reizort 2 (DGKN)."),
                 InfoBlock.Tip("Sensibel misst man den N. peronaeus superficialis am Fußrücken. Seine Amplitude beurteilt man im Seitenvergleich."),
                 InfoBlock.TryIt("Vergleichen Sie die Leitgeschwindigkeit mit der am Arm. Am Bein sind die Werte auch bei Gesunden niedriger.")))
 
@@ -190,6 +191,7 @@ Namespace Training
                 InfoBlock.Bullet("**Reizort:** Wade, unteres Drittel, 1 bis 2 cm lateral der Mittellinie, etwa 15 cm über der Ableitelektrode."),
                 InfoBlock.Tip("Es zuckt kein Muskel. Ob Sie richtig liegen, erkennen Sie nur an der Kurve und daran, dass die Person ein Kribbeln am Fußaußenrand spürt."),
                 InfoBlock.Warning("Kalte Füße sind häufig. Vor der Messung die Temperatur prüfen und den Fuß erwärmen."),
+                InfoBlock.Tip("Mit dem Alter werden die Werte kleiner. Die Grenzwerte hier gelten unter 40 Jahren. Über 60 Jahren nennt Baum 38,1 m/s und 3,5 µV. Fehlt die Antwort bei geschwollenen oder sehr kräftigen Beinen, ist das allein kein Befund."),
                 InfoBlock.TryIt("Kühlen Sie den Fuß rechts auf 28 °C. Bei welchem Wert wird die Leitgeschwindigkeit auffällig?")))
 
             ' ---------- 6. Befunde ----------
@@ -198,7 +200,7 @@ Namespace Training
                 InfoBlock.Bullet("**Motorisch:** Die DML ist verlängert. Am Unterarm leitet der Nerv normal."),
                 InfoBlock.Bullet("**Sensibel:** Die Leitgeschwindigkeit zwischen Handgelenk und Finger ist verlangsamt. Das fällt oft früher auf als die motorische Störung."),
                 InfoBlock.Tip("Die Leitlinie nennt als auffällig: DML über 4,2 ms bei 6,5 cm Abstand und eine sensible Leitgeschwindigkeit unter 46,9 m/s (34 °C, unter 60 Jahren)."),
-                InfoBlock.Warning("Immer auch den N. ulnaris derselben Hand messen. Ist er ebenfalls langsam, spricht das gegen eine reine Engstelle im Karpaltunnel."),
+                InfoBlock.Warning("Immer auch den N. ulnaris derselben Hand messen. Ist er ebenfalls langsam, spricht das gegen eine reine Engstelle im Karpaltunnel. Auffällig ist nach DGKN, wenn die DML des N. medianus mehr als 1,0 ms länger oder seine sensible Leitgeschwindigkeit mehr als 8 m/s niedriger ist als am N. ulnaris."),
                 InfoBlock.TryIt("Wechseln Sie im Reiter »Ableitung« auf »Sensibel«. Vergleichen Sie danach im Reiter »Signal« mit »Gesund«.")))
 
             L.Add(Make(ChapterFindings, "Sulcus-ulnaris-Syndrom", Lesson.TabSignal, "3",
@@ -208,29 +210,29 @@ Namespace Training
                 InfoBlock.Bullet("Über den Ellenbogen leitet der Nerv deutlich langsamer."),
                 InfoBlock.Bullet("Die Antwort von oberhalb ist kleiner als die von unterhalb."),
                 InfoBlock.Tip("Die Leitlinie zum Kubitaltunnelsyndrom wertet als auffällig: am Ellenbogen mehr als **18 m/s langsamer** als am Unterarm, oder von unter nach über dem Sulcus ein Abfall der Amplitude um mindestens **20 %**. Sie wird derzeit überarbeitet."),
-                InfoBlock.Warning("Der Grenzwert ist bewusst hoch, weil Messfehler auf der kurzen Strecke häufig sind. Eine kleine Antwort von oben kann auch an einer Nervenverbindung am Unterarm liegen (Martin-Gruber-Anastomose)."),
+                InfoBlock.Warning("Der Grenzwert ist bewusst hoch, weil Messfehler auf der kurzen Strecke häufig sind. Eine kleine Antwort von oben kann auch an einer Nervenverbindung am Unterarm liegen (Martin-Gruber-Anastomose). Zum Ausschluss reizt man zusätzlich den N. medianus am Ellenbogen und leitet weiter vom Kleinfingerballen ab."),
                 InfoBlock.TryIt("Vergleichen Sie die Kurven von Reizort 2 und 3. Verkürzen Sie dann im Reiter »Ableitung« die Strecke 2 bis 3 um 1 cm: Wie stark ändert sich der Wert?")))
 
             L.Add(Make(ChapterFindings, "Leitungsblock am Fibulaköpfchen", Lesson.TabSignal, "3",
                 Good(NerveId.Peroneal, finding:=NerveFinding.Entrapment),
                 InfoBlock.Para("Nach längerem Druck auf das Fibulaköpfchen hängt der Fuß. Die Nervenfasern leben noch, aber viele leiten über die Druckstelle nicht mehr weiter. Das heißt **Leitungsblock**."),
                 InfoBlock.Bullet("Von unterhalb gereizt ist die Antwort fast normal."),
-                InfoBlock.Bullet("Von oberhalb gereizt ist sie viel kleiner."),
-                InfoBlock.Tip("Fällt die Amplitude zwischen zwei Reizorten um mehr als die Hälfte ab, spricht das nach Milnik für einen teilweisen Leitungsblock. Die Aussicht auf Erholung ist meist gut, solange die Fasern erhalten sind."),
+                InfoBlock.Bullet("Von oberhalb gereizt ist sie viel kleiner, und der Abschnitt ist mehr als 10 m/s langsamer als der Unterschenkel."),
+                InfoBlock.Tip("Fällt die Amplitude zwischen zwei Reizorten um mehr als die Hälfte ab, spricht das nach DGKN für einen Leitungsblock. Die Aussicht auf Erholung ist meist gut, solange die Fasern erhalten sind. Wie viele Fasern untergegangen sind, zeigt nach 5 bis 7 Tagen die Amplitude am Sprunggelenk im Vergleich mit der Gegenseite."),
                 InfoBlock.Warning("Vorher ausschließen: Reizstärke in der Kniekehle zu gering, Reizelektrode neben dem Nerv."),
                 InfoBlock.TryIt("Senken Sie im Reiter »Gerät« die Reizstärke an Reizort 3. Sie sehen: Ein schwacher Reiz macht dasselbe Bild noch schlimmer. Stellen Sie dann »Gesund« ein und wiederholen Sie es.")))
 
             L.Add(Make(ChapterFindings, "Verlust von Nervenfasern", Lesson.TabSignal, "1", Good(NerveId.Peroneal, finding:=NerveFinding.AxonLoss),
                 InfoBlock.Para("Gehen Nervenfasern (Axone) zugrunde, tragen weniger Fasern zur Antwort bei. Die übrigen leiten fast normal schnell."),
                 InfoBlock.Bullet("Die Amplitude ist an **allen** Reizorten klein."),
-                InfoBlock.Bullet("Latenz und Leitgeschwindigkeit sind normal oder nur wenig verändert."),
+                InfoBlock.Bullet("Latenz und Leitgeschwindigkeit sind normal oder nur wenig verändert. Bei schwerem Faserverlust kann das Tempo auf etwa 80 % des unteren Grenzwerts sinken."),
                 InfoBlock.Tip("Beim Leitungsblock ist nur die Antwort von oberhalb klein, beim Faserverlust sind alle klein."),
                 InfoBlock.Warning("Kleine Antworten haben auch harmlose Ursachen: zu schwacher Reiz, falsch sitzende Elektrode, geschwollene Haut. Erst die Technik prüfen."),
                 InfoBlock.TryIt("Messen Sie auch den N. suralis: Nerv wechseln, im Reiter »Signal« »Verlust von Nervenfasern« wählen. Reichen 20 Durchgänge für die kleine Antwort?")))
 
             L.Add(Make(ChapterFindings, "Geschädigte Markscheiden", Lesson.TabSignal, "1", Good(NerveId.Median, finding:=NerveFinding.Demyelination),
                 InfoBlock.Para("Bei manchen Polyneuropathien ist die Markscheide auf ganzer Länge geschädigt (Demyelinisierung). Dann leitet der ganze Nerv langsam."),
-                InfoBlock.Bullet("DML verlängert, Leitgeschwindigkeit in **allen** Abschnitten niedrig."),
+                InfoBlock.Bullet("DML verlängert, Leitgeschwindigkeit in **allen** Abschnitten niedrig, nach DGKN in der Regel unter 30 m/s."),
                 InfoBlock.Bullet("Die Fasern sind unterschiedlich schnell. Die Antwort wird breit und flacher, je weiter oben man reizt. Das heißt **zeitliche Dispersion**."),
                 InfoBlock.Tip("Engstelle: ein Abschnitt langsam. Demyelinisierung: alle Abschnitte langsam."),
                 InfoBlock.Warning("Auch Dispersion senkt die Amplitude. Bevor man von einem Leitungsblock spricht, muss man die Breite der Antwort ansehen."),

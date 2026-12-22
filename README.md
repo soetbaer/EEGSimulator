@@ -51,7 +51,7 @@ Weil die EXE nicht signiert ist, zeigt Windows beim ersten Start eventuell den H
 - Das **Schema** zeigt Arm oder Bein mit dem Verlauf des Nervs und dem abgeleiteten Muskel, dazu Reizorte (1, 2, 3), aktive Ableitelektrode (A, −), Referenz (R, +), Erde (E) und den Reizblock mit Kathode und Anode. Ein Klick auf einen Punkt beschreibt den genauen Ort.
 - Die **Latenzmarker** in den Kurven lassen sich mit der Maus ziehen oder mit `←` / `→` verschieben. Die Messwerte darunter rechnen sofort mit.
 - Rechte Leiste: **Ableitung** (Nerv, motorisch oder sensibel, Temperatur, Elektroden, Strecken), **Gerät** (Reizort, Reizstärke, Reizdauer, Mitteln, Verstärkung) und **Signal** (Befund).
-- **Grenzwerte:** Wo eine Leitlinie mit Beteiligung der DGKN Zahlen nennt (Karpaltunnel, Kubitaltunnel), gelten diese, sonst Beispielwerte aus den Lehrbüchern. Die Herkunft steht an jedem Wert.
+- **Grenzwerte:** Wo eine Leitlinie der DGKN oder mit ihrer Beteiligung Zahlen nennt, gelten diese, sonst Beispielwerte aus den Lehrbüchern. Die Herkunft steht an jedem Wert.
 
 ## Info, Lizenz und Updates
 

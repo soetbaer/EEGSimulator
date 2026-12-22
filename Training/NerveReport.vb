@@ -49,10 +49,6 @@ Namespace Training
             Return r
         End Function
 
-        Private Function MainSource(study As NerveStudy) As String
-            Return If(study.GuidelineLimits, NerveCatalog.SourceGuideline, NerveCatalog.SourceBook)
-        End Function
-
         Public Function Rows(s As NerveSettings, result As NerveResult) As List(Of NerveValue)
             Dim study = s.Study
             Dim list As New List(Of NerveValue)
@@ -61,19 +57,19 @@ Namespace Training
             If study.Sensory Then
                 list.Add(Row("Latenz", If(first.Measurable, result.Latency(s, 0), Double.NaN), "ms", 1, 0, False, ""))
                 list(0).Limit = "hängt vom Abstand ab"
-                list.Add(Row("Sensible Leitgeschwindigkeit", result.Velocity(s, 0), "m/s", 1, study.VelocityLimit, True, MainSource(study)))
+                list.Add(Row("Sensible Leitgeschwindigkeit", result.Velocity(s, 0), "m/s", 1, study.VelocityLimit, True, study.MainSource))
                 list.Add(Row("Amplitude", amplitude, "µV", 1, study.AmplitudeLimit, True, NerveCatalog.SourceBook))
                 Return list
             End If
 
-            list.Add(Row("Distale motorische Latenz (DML)", If(first.Measurable, result.Latency(s, 0), Double.NaN), "ms", 1, study.LatencyLimit, False, MainSource(study)))
+            list.Add(Row("Distale motorische Latenz (DML)", If(first.Measurable, result.Latency(s, 0), Double.NaN), "ms", 1, study.LatencyLimit, False, study.MainSource))
             list.Add(Row("Amplitude an Reizort 1", amplitude, "mV", 1, study.AmplitudeLimit, True, NerveCatalog.SourceBook))
             For seg = 0 To study.SegmentMm.Length - 1
                 list.Add(Row($"Leitgeschwindigkeit {seg + 1} bis {seg + 2}", result.Velocity(s, seg), "m/s", 1, study.VelocityLimit, True, NerveCatalog.SourceBook))
             Next
-            If s.NerveId = NerveId.Ulnar Then
-                list.Add(Row("Sulcus langsamer als Unterarm um", Math.Max(0, result.Velocity(s, 0) - result.Velocity(s, 1)), "m/s", 1,
-                             NerveCatalog.UlnarSlowingLimit, False, NerveCatalog.SourceGuideline))
+            If study.SlowingLimit > 0 Then
+                list.Add(Row(study.SlowingName, Math.Max(0, result.Velocity(s, 0) - result.Velocity(s, 1)), "m/s", 1,
+                             study.SlowingLimit, False, NerveCatalog.SourceGuideline))
             End If
             list.Add(AmplitudeDrop(s, result))
             Return list
@@ -96,13 +92,14 @@ Namespace Training
         Private Function AmplitudeDrop(s As NerveSettings, result As NerveResult) As NerveValue
             Dim drop = DropPercent(s, result)
             Dim ulnar = (s.NerveId = NerveId.Ulnar)
+            ' Leitlinien: am Ellenbogen auffällig ab 20 %, sonst spricht erst ein Abfall über 50 % für einen Leitungsblock
             Dim limit = If(ulnar, 20, 50)
-            Dim r As New NerveValue With {.Name = $"Amplitudenabfall {DropReference(s) + 1} bis {s.Study.Stimuli.Length}", .Limit = $"unter {limit} % ({If(ulnar, NerveCatalog.SourceGuideline, "Milnik")})"}
+            Dim r As New NerveValue With {.Name = $"Amplitudenabfall {DropReference(s) + 1} bis {s.Study.Stimuli.Length}", .Limit = $"{If(ulnar, "unter", "höchstens")} {limit} % ({NerveCatalog.SourceGuideline})"}
             If Double.IsNaN(drop) Then
                 r.Value = NotMeasurable
             Else
                 r.Value = $"{Num(drop, 0)} %"
-                r.State = If(Math.Round(drop) >= limit, ValueState.Abnormal, ValueState.Normal)
+                r.State = If(If(ulnar, Math.Round(drop) >= limit, Math.Round(drop) > limit), ValueState.Abnormal, ValueState.Normal)
             End If
             Return r
         End Function
@@ -124,8 +121,8 @@ Namespace Training
             Next
             If s.Swapped Then list.Add($"**Kathode und Anode sind vertauscht.** Der Strom erregt den Nerv etwa {Num(NerveSimulator.ElectrodeGapMm / 10, 1)} cm weiter weg, die Latenz ist zu lang.")
             If Not s.GroundBetween Then list.Add("Die **Erde** liegt nicht zwischen Reiz- und Ableitelektrode. Das Reizartefakt ist groß und verbiegt die Grundlinie.")
-            If s.Temperature < NerveCatalog.NormalTemperature Then
-                list.Add($"Die Haut ist mit {Num(s.Temperature, 0)} °C **zu kalt**. Kälte verlängert die Latenz und senkt die Leitgeschwindigkeit. Erst auf mindestens 34 °C erwärmen.")
+            If s.Temperature < NerveCatalog.MinimumTemperature Then
+                list.Add($"Die Haut ist mit {Num(s.Temperature, 0)} °C **zu kalt**. Kälte verlängert die Latenz und senkt die Leitgeschwindigkeit. Erst erwärmen, am besten auf 34 °C.")
             End If
             If study.Sensory AndAlso result.Traces(0).Recruited > 0.5 AndAlso Not result.Traces(0).Measurable Then
                 list.Add("Die Antwort geht im **Rauschen** unter. Mehr Durchgänge mitteln.")
@@ -157,6 +154,11 @@ Namespace Training
             If problems.Count > 0 Then
                 blocks.Add(InfoBlock.Para("Zuerst die Technik in Ordnung bringen, dann die Werte deuten."))
                 Return blocks
+            End If
+
+            If s.Temperature < NerveCatalog.NormalTemperature Then
+                blocks.Add(InfoBlock.Tip($"Die Haut hat {Num(s.Temperature, 0)} °C. Das ist noch in Ordnung (DGKN: ideal 32 bis 34 °C), die Grenzwerte gelten aber für 34 °C. " &
+                                         "Bei einem knapp auffälligen Wert erwärmen und neu messen."))
             End If
 
             Dim bad = Rows(s, result).Where(Function(r) r.State = ValueState.Abnormal).ToList()

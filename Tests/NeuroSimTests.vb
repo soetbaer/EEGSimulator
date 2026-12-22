@@ -579,7 +579,31 @@ Public Class NeuroSimTests
         Assert.Equal(4.2, median.Motor.LatencyLimit)
         Assert.Equal(46.9, median.Sensory.VelocityLimit)
         Assert.True(NerveCatalog.ById(NerveId.Ulnar).Motor.SegmentMm(1) > 100)
-        Assert.Equal(18.0, NerveCatalog.UlnarSlowingLimit)
+        Assert.Equal(18.0, NerveCatalog.ById(NerveId.Ulnar).Motor.SlowingLimit)
+        Assert.Equal(10.0, NerveCatalog.ById(NerveId.Peroneal).Motor.SlowingLimit)
+        Assert.True(NerveCatalog.ById(NerveId.Peroneal).Motor.SegmentMm(1) >= 100)
+    End Sub
+
+    <Fact>
+    Public Sub Neurographie_ab_32_Grad_kein_technischer_Fehler_und_gesund()
+        For Each n In NerveCatalog.All
+            Dim s = NerveSet(n.Id, n.Motor Is Nothing)
+            s.Temperature = 32
+            Assert.Empty(NerveReport.TechnicalProblems(s, NerveSimulator.Compute(s)))
+            Assert.Empty(Abnormal(s))
+            s.Temperature = 31
+            Assert.NotEmpty(NerveReport.TechnicalProblems(s, NerveSimulator.Compute(s)))
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub Neurographie_geschaedigte_Markscheide_leitet_unter_30_Meter_je_Sekunde()
+        For Each id In {NerveId.Median, NerveId.Ulnar, NerveId.Peroneal, NerveId.Tibial}
+            Dim s = NerveSet(id, finding:=NerveFinding.Demyelination)
+            Dim r = NerveSimulator.Compute(s)
+            Assert.True(r.AllMeasurable)
+            Assert.True(r.Velocity(s, 0) < 30)
+        Next
     End Sub
 
     <Fact>

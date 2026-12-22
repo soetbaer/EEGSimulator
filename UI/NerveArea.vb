@@ -13,7 +13,7 @@ Namespace UI
 
         Private Shared ReadOnly PulseOptions As Double() = {0.1, 0.2, 0.5}
         Private Shared ReadOnly AverageOptions As Integer() = {1, 5, 20, 50, 100, 200}
-        Private Shared ReadOnly MotorGains As Double() = {1, 2, 5, 10}
+        Private Shared ReadOnly MotorGains As Double() = {0.1, 1, 2, 5, 10}
         Private Shared ReadOnly SensoryGains As Double() = {2, 5, 10, 20}
         Private Const ControlWidth As Integer = ControlPane.ControlWidth
 
@@ -417,9 +417,9 @@ Namespace UI
                     c.Visible = study.Sensory
                 Next
                 Dim gains = If(study.Sensory, SensoryGains, MotorGains)
-                Fill(_cmbGain, gains.Select(Function(v) $"{NerveReport.Num(v, 0)} {study.AmplitudeUnit} je Skalenteil"),
+                Fill(_cmbGain, gains.Select(Function(v) $"{NerveCurveView.GainText(v, study.AmplitudeUnit)} je Skalenteil"),
                      Array.IndexOf(gains, If(study.Sensory, _settings.SensoryGain, _settings.MotorGain)))
-                _lblFilter.Text = If(study.Sensory, "Übliche Filter: 100 Hz bis 10 kHz", "Übliche Filter: 5 Hz bis 10 kHz")
+                _lblFilter.Text = If(study.Sensory, "Filter nach DGKN: 5 Hz bis 2 kHz", "Filter nach DGKN: 2 Hz bis 10 kHz")
                 Dim findings = NerveReport.FindingsFor(nerve)
                 Fill(_cmbFinding, findings.Select(Function(f) NerveReport.FindingName(nerve, f)), Array.IndexOf(findings, _settings.Finding))
             Finally
