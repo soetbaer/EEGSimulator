@@ -1,0 +1,41 @@
+Option Strict On
+
+Imports System.Windows.Forms
+
+Namespace UI
+
+    ''' <summary>
+    ''' Ein Lernbereich (z. B. EEG). Das Hauptfenster ist nur der Rahmen: Jeder Bereich bringt seine Lektionen,
+    ''' Kurven, Auswertung und Regler selbst mit. Aufbau in jedem Bereich gleich: links die Erklärung
+    ''' (<see cref="LessonPane"/>), in der Mitte die Kurve, rechts die Regler (<see cref="ControlPane"/>).
+    ''' </summary>
+    Public MustInherit Class AreaPage
+        Inherits Panel
+
+        ''' <summary>Name des Bereichs in der Kopfzeile und auf der Startseite.</summary>
+        Public MustOverride ReadOnly Property Title As String
+
+        ''' <summary>Kurze Beschreibung für die Startseite: Was lernt man hier?</summary>
+        Public MustOverride ReadOnly Property Summary As String
+
+        Public MustOverride ReadOnly Property LessonCount As Integer
+        Public MustOverride ReadOnly Property ChapterCount As Integer
+
+        ''' <summary>Aktuelle Lektion (ab 0).</summary>
+        Public MustOverride ReadOnly Property LessonIndex As Integer
+
+        ''' <summary>Öffnet den Bereich mit den Lektionen oder als freien Simulator.</summary>
+        Public MustOverride Sub Open(lessonMode As Boolean)
+
+        ''' <summary>Hält laufende Kurven an (beim Verlassen des Bereichs).</summary>
+        Public MustOverride Sub Pause()
+
+        ''' <summary>Tastenkürzel des Bereichs. True, wenn die Taste verarbeitet wurde.</summary>
+        Public MustOverride Function HandleKey(keyData As Keys, activeControl As Control) As Boolean
+
+        ''' <summary>Beispielkurve für die Startseite, Werte von −1 bis 1 (positiv = nach oben).</summary>
+        Public MustOverride Function PreviewCurve(points As Integer) As Single()
+
+    End Class
+
+End Namespace

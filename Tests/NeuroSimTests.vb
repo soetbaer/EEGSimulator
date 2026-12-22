@@ -446,6 +446,29 @@ Public Class NeuroSimTests
         Next
     End Sub
 
+    <Fact>
+    Public Sub Lektionen_verweisen_nur_auf_vorhandene_Reiter()
+        Dim tabs = {"»Ableitung«", "»Gerät«", "»Signal«"}
+        For Each les In LessonCatalog.Create()
+            Assert.InRange(les.RightTab, Lesson.TabLead, Lesson.TabSignal)
+            If les.ShowImpedances Then Assert.Equal(Lesson.TabLead, les.RightTab)
+            For Each b In les.Blocks.Where(Function(x) x.Text IsNot Nothing)
+                For Each part In b.Text.Split("Reiter ").Skip(1)
+                    Assert.Contains(tabs, Function(t) part.StartsWith(t))
+                Next
+            Next
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub Kapitel_stehen_in_einem_Stueck()
+        ' Die Kapitelübersicht fasst aufeinanderfolgende Lektionen zusammen: Kein Kapitel darf zweimal beginnen.
+        Dim chapters = LessonCatalog.Create().Select(Function(l) l.Chapter).ToList()
+        Dim starts = Enumerable.Range(0, chapters.Count).Count(Function(i) i = 0 OrElse chapters(i) <> chapters(i - 1))
+        Assert.Equal(6, starts)
+        Assert.Equal(starts, chapters.Distinct().Count())
+    End Sub
+
     ' ---------- Update-Funktion ----------
 
     <Fact>

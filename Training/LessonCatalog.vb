@@ -11,13 +11,15 @@ Namespace Training
         Public Property Title As String
         Public Property Blocks As New List(Of InfoBlock)
         Public Property Preset As SimSettings
-        ''' <summary>Reiter der rechten Leiste, den die Lektion braucht (TabFilter, TabMontage, TabImpedance, TabSignal).</summary>
+        ''' <summary>Reiter der rechten Leiste, den die Lektion braucht (TabLead, TabDevice, TabSignal).</summary>
         Public Property RightTab As Integer
+        ''' <summary>Im Reiter »Ableitung« die Impedanzen statt der Verschaltung zeigen.</summary>
+        Public Property ShowImpedances As Boolean
 
-        Public Const TabFilter As Integer = 0
-        Public Const TabMontage As Integer = 1
-        Public Const TabImpedance As Integer = 2
-        Public Const TabSignal As Integer = 3
+        ' Dieselben drei Reiter gibt es in jedem Lernbereich
+        Public Const TabLead As Integer = 0
+        Public Const TabDevice As Integer = 1
+        Public Const TabSignal As Integer = 2
     End Class
 
     ''' <summary>
@@ -50,7 +52,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterBasics,
                 .Title = "Willkommen: Was zeigt ein EEG?",
-                .RightTab = Lesson.TabFilter,
+                .RightTab = Lesson.TabDevice,
                 .Preset = Preset(0.3, 70, False, False, 7, Montages.Excerpt, "P3-O1", False, False, SignalPart.Alpha, SignalPart.Beta),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Das EEG misst winzige elektrische Spannungen der Hirnrinde – nur wenige millionstel Volt (Mikrovolt, µV)."),
@@ -82,7 +84,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterAmplifier,
                 .Title = "Die Headbox: vom Kopf in den Computer",
-                .RightTab = Lesson.TabMontage,
+                .RightTab = Lesson.TabLead,
                 .Preset = Preset(0.3, 70, False, False, 7, Montages.Amplifier, "P3-O1", False, False, SignalPart.Alpha, SignalPart.Beta),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Die Headbox (Elektrodenanschlussbox) ist das Kästchen, in das die Elektrodenkabel gesteckt werden. Zusammen mit dem Verstärker und dem Analog-Digital-Wandler – je nach Gerät im selben Gehäuse oder getrennt davon – macht sie aus der winzigen Spannung am Kopf ein Signal, das der Computer anzeigen und speichern kann."),
@@ -114,7 +116,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterAmplifier,
                 .Title = "Warum niedrige und gleiche Impedanzen zählen",
-                .RightTab = Lesson.TabImpedance,
+                .RightTab = Lesson.TabLead, .ShowImpedances = True,
                 .Preset = Preset(0.3, 70, False, False, 7, Montages.Amplifier, "P3-O1", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Hum).WithImpedance("O1", 25),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Jetzt sitzt O1 schlecht: 25 kΩ, während P3 mit 2 kΩ gut anliegt (siehe Kopfschema rechts). Die Störung in der Umgebung ist dieselbe wie in der vorigen Lektion – trotzdem erscheint am Ausgang jetzt Netzbrumm."),
@@ -130,11 +132,11 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterAmplifier,
                 .Title = "Impedanz: der Kontakt zur Kopfhaut",
-                .RightTab = Lesson.TabImpedance,
+                .RightTab = Lesson.TabLead, .ShowImpedances = True,
                 .Preset = Preset(0.3, 70, False, False, 7, Montages.Excerpt, "C3-P3", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Hum).WithImpedance("C3", 25),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Die Impedanz (Übergangswiderstand) beschreibt, wie gut der elektrische Kontakt zwischen Elektrode und Kopfhaut ist. Sie wird in Kiloohm (kΩ) gemessen. Niedrig heißt: guter Kontakt. Hornschicht, Hautfett, Haare unter der Elektrode oder eingetrocknete Paste erhöhen sie."),
-                    InfoBlock.Para("Rechts sehen Sie jetzt im Reiter »Impedanzen« das Kopfschema – wie bei der Impedanzmessung am Gerät. C3 hat hier 25 kΩ (rot), alle anderen Elektroden 2–3 kΩ."),
+                    InfoBlock.Para("Rechts sehen Sie jetzt im Reiter »Ableitung« unter »Impedanzen« das Kopfschema – wie bei der Impedanzmessung am Gerät. C3 hat hier 25 kΩ (rot), alle anderen Elektroden 2–3 kΩ."),
                     InfoBlock.Tip("Empfehlung: unter 10 kΩ und **möglichst gleichmäßig** (nicht unter 1 kΩ), weil stark unterschiedliche Übergangswiderstände die Gleichtaktunterdrückung beeinträchtigen."),
                     InfoBlock.Para("Der Impedanztest gehört zur Aufzeichnung: Er sollte vor und nach der Ableitung mit aufgezeichnet werden, bei Artefakten auch zwischendurch. Die meisten Geräte speichern die Messung automatisch in der Aufnahme. Bei Kindern werden die Impedanzen zwischendurch wiederholt geprüft."),
                     InfoBlock.Para("Warum »gleich« so wichtig ist, haben Sie in der vorigen Lektion am Verstärker gesehen: Nur was an beiden Eingängen gleich ankommt, fällt beim Abziehen heraus. Hat eine Elektrode 2 kΩ und die andere 25 kΩ, bleibt der Unterschied als Netzbrumm in der Kurve stehen."),
@@ -146,7 +148,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterAmplifier,
                 .Title = "Schlechte Impedanz verfälscht das EEG",
-                .RightTab = Lesson.TabImpedance,
+                .RightTab = Lesson.TabLead, .ShowImpedances = True,
                 .Preset = Preset(0.3, 70, False, False, 7, Montages.Excerpt, "F4-C4", False, False, SignalPart.Alpha, SignalPart.Beta).WithImpedance("F4", 50),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Netzbrumm ist nicht die einzige Folge. Hier ist die Netzeinstreuung ausgeschaltet, und F4 hat 50 kΩ – die Elektrode sitzt locker. Schauen Sie auf Fp2-F4 und F4-C4:"),
@@ -155,31 +157,31 @@ Namespace Training
                     InfoBlock.Warning("Verwechslungsgefahr! Ein Pop kann wie ein Spike aussehen, die langsame Unruhe wie ein Herdbefund. Das Erkennungszeichen: Die Störung betrifft nur **eine** Elektrode. In einer bipolaren Reihe wie hier erscheint sie in den beiden Nachbarkanälen spiegelbildlich (F4 ist einmal zweite, einmal erste Elektrode), in allen anderen Kanälen ist nichts zu sehen. In Referenzableitungen gibt es kein Spiegelbild: Dort steckt die Störung nur im Kanal dieser Elektrode – oder, wenn es die Bezugselektrode ist, in allen Kanälen dieses Bezugs. Ein echter Spike hat ein »Feld«: Er ist abgeschwächt auch in der Umgebung sichtbar (mehr dazu im Kapitel »Verschaltungen«)."),
                     InfoBlock.Para("Was **nicht** passiert: Das EEG wird durch hohe Impedanz nicht kleiner. Moderne Verstärker haben einen so hohen Eingangswiderstand (über 100 MΩ), dass selbst bei 50 kΩ weniger als 0,1 % der Spannung verloren gehen. Auch das reine Widerstandsrauschen ist winzig (unter 0,5 µV). Das »Rauschen« kommt vom instabilen Kontakt und von eingestreuten Störungen."),
                     InfoBlock.Para("Zu niedrig ist auch falsch: Verläuft Elektrodenpaste zwischen zwei Nachbarelektroden, entsteht eine leitende Gelbrücke. Beide Elektroden messen dann fast dasselbe, und der Kanal dazwischen wird flach. Ein Warnzeichen sind Übergangswiderstände unter 1 kΩ – deshalb empfiehlt die DGKN 1 bis 10 kΩ. (Für das EEG zur Feststellung des irreversiblen Hirnfunktionsausfalls gelten eigene Vorgaben; sie sind nicht Teil dieser Anwendung.)"),
-                    InfoBlock.TryIt("1. Versuchen Sie, die Störung wegzufiltern (LowCut, HiCut, 50-Hz-Filter): Es gelingt nicht, ohne das EEG zu verändern. 2. Stellen Sie F4 auf 2 kΩ: sofort sauber. 3. Schalten Sie »Gelbrücke F3–C3« ein und sehen Sie sich den Kanal F3-C3 an. (Die Filter finden Sie im Reiter »Filter«.)"),
+                    InfoBlock.TryIt("1. Versuchen Sie, die Störung wegzufiltern (LowCut, HiCut, 50-Hz-Filter): Es gelingt nicht, ohne das EEG zu verändern. 2. Stellen Sie F4 auf 2 kΩ: sofort sauber. 3. Schalten Sie »Gelbrücke F3–C3« ein und sehen Sie sich den Kanal F3-C3 an. (Die Filter finden Sie im Reiter »Gerät«.)"),
                     InfoBlock.Tip("Impedanzprobleme lassen sich nicht wegfiltern. Elektrode neu setzen: Haare zur Seite, Haut mit Alkohol entfetten, abrasive Reinigungspaste sparsam verwenden, Elektrode mit ausreichend Kontaktgel oder Paste aufsetzen und fixieren – danach erneut messen und auf kleine Unterschiede zwischen den Elektroden achten.")
                 }})
 
             L.Add(New Lesson With {
                 .Chapter = ChapterMontage,
                 .Title = "Was ist eine Verschaltung?",
-                .RightTab = Lesson.TabMontage,
+                .RightTab = Lesson.TabLead,
                 .Preset = Preset(0.3, 70, False, False, 10, Montages.Longitudinal, "P3-O1", False, False, SignalPart.Alpha, SignalPart.Beta),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Die Headbox misst jede Elektrode einzeln. Eine Verschaltung (auch Montage oder Ableiteprogramm genannt) legt fest, welche Elektroden in jedem Kanal miteinander verglichen werden – und in welcher Reihenfolge die Kanäle untereinander stehen."),
                     InfoBlock.Para("Das EEG im Kopf ist dabei immer dasselbe. Die Verschaltung ist nur der Blickwinkel – wie bei einem Berg, den man von verschiedenen Seiten fotografiert: Jede Ansicht zeigt etwas anderes deutlich und verdeckt etwas anderes."),
-                    InfoBlock.Para("Rechts im Reiter »Verschaltung« sehen Sie das Kopfschema mit den 21 Elektroden des 10/20-Systems. Die Linien zeigen, welche Elektroden verbunden sind. Klicken Sie links auf einen Kanalnamen: Eingang 1 wird blau markiert, Eingang 2 orange."),
+                    InfoBlock.Para("Rechts im Reiter »Ableitung« unter »Verschaltung« sehen Sie das Kopfschema mit den 21 Elektroden des 10/20-Systems. Die Linien zeigen, welche Elektroden verbunden sind. Klicken Sie links auf einen Kanalnamen: Eingang 1 wird blau markiert, Eingang 2 orange."),
                     InfoBlock.Bullet("Die Namen: Fp = frontopolar, F = frontal, C = zentral, P = parietal, O = okzipital, T = temporal, A = Ohr. Ungerade Zahlen liegen links, gerade rechts, z in der Mitte. T3/T5 und T4/T6 heißen in der neueren Bezeichnung T7/P7 und T8/P8."),
                     InfoBlock.Bullet("Es gibt zwei Familien: bipolare Reihen (Nachbar gegen Nachbar, z. B. Längsreihe und Querreihe) und Referenzableitungen (alle Elektroden gegen denselben Bezug, z. B. Ohr, Cz oder Durchschnitt)."),
                     InfoBlock.Bullet("Anordnung nach DGKN: rechts über links, vorne über hinten, mindestens 18 Kanäle. Das EKG läuft immer mit."),
                     InfoBlock.Tip("Jeder Befund muss in mindestens zwei Verschaltungen angesehen werden – einer bipolaren und einer Referenzableitung (DGKN). Erst der Wechsel des Blickwinkels zeigt, was echt ist."),
                     InfoBlock.Para("Weil digitale Geräte alle Elektroden gleichzeitig aufzeichnen, lässt sich die Verschaltung jederzeit wechseln, auch nachträglich bei der Auswertung. Laut DGKN müssen die Programme auch während der Ableitung gewechselt werden, damit alle Elektroden beurteilt werden können."),
-                    InfoBlock.TryIt("Wählen Sie im Reiter »Verschaltung« nacheinander die anderen Verschaltungen. Beobachten Sie den Alpha-Rhythmus: Er sitzt immer hinten am Kopf – sieht aber jedes Mal anders aus.")
+                    InfoBlock.TryIt("Wählen Sie im Reiter »Ableitung« unter »Verschaltung« nacheinander die anderen Verschaltungen. Beobachten Sie den Alpha-Rhythmus: Er sitzt immer hinten am Kopf – sieht aber jedes Mal anders aus.")
                 }})
 
             L.Add(New Lesson With {
                 .Chapter = ChapterMontage,
                 .Title = "Die Längsreihe",
-                .RightTab = Lesson.TabMontage,
+                .RightTab = Lesson.TabLead,
                 .Preset = Preset(0.3, 70, False, False, 10, Montages.Longitudinal, "F3-C3", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Spikes),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("In der Längsreihe laufen Ketten von vorne nach hinten, und jede Elektrode wird mit der nächsten dahinter verglichen: Fp1-F3, F3-C3, C3-P3, P3-O1. So entstehen auf jeder Seite eine äußere (temporale) und eine innere (parasagittale) Kette, dazu die Mittellinie."),
@@ -193,7 +195,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterMontage,
                 .Title = "Die Querreihe",
-                .RightTab = Lesson.TabMontage,
+                .RightTab = Lesson.TabLead,
                 .Preset = Preset(0.3, 70, False, False, 10, Montages.Transverse, "Cz-C3", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Spikes),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("In der Querreihe laufen die Ketten quer über den Kopf von rechts nach links, zum Beispiel A2-T4, T4-C4, C4-Cz, Cz-C3, C3-T3, T3-A1. Es gibt eine frontale, eine zentrale und eine parietale Reihe, dazu vorne und hinten je einen Bogen."),
@@ -202,13 +204,13 @@ Namespace Training
                     InfoBlock.Bullet("Sie verbindet die Mittellinie (Fz, Cz, Pz) mit beiden Seiten. Befunde nahe der Mittellinie, die in der Längsreihe unklar bleiben, können hier eine Phasenumkehr zeigen. Die Vertexwellen des Schlafs zum Beispiel haben ihre Phasenumkehr bei Cz."),
                     InfoBlock.Bullet("Jede Kette läuft über beide Seiten: Rechts und links stehen in derselben Reihe nebeneinander."),
                     InfoBlock.Warning("Auch hier gilt: Am Kettenende gibt es keine Phasenumkehr, und was an beiden Elektroden gleich ist, fällt heraus. Der Alpha-Rhythmus ist rechts und links ähnlich – deshalb ist er in O2-O1 nur etwa halb so groß wie an der einzelnen Elektrode."),
-                    InfoBlock.TryIt("Suchen Sie die Phasenumkehr in der zentralen Reihe. Wechseln Sie dann im Reiter »Verschaltung« zurück zur Längsreihe und vergleichen Sie: In beiden ist C3 die gemeinsame Elektrode.")
+                    InfoBlock.TryIt("Suchen Sie die Phasenumkehr in der zentralen Reihe. Wechseln Sie dann im Reiter »Ableitung« unter »Verschaltung« zurück zur Längsreihe und vergleichen Sie: In beiden ist C3 die gemeinsame Elektrode.")
                 }})
 
             L.Add(New Lesson With {
                 .Chapter = ChapterMontage,
                 .Title = "Referenzableitung zu den Ohren",
-                .RightTab = Lesson.TabMontage,
+                .RightTab = Lesson.TabLead,
                 .Preset = Preset(0.3, 70, False, False, 10, Montages.Ear, "C3-A1", False, False, SignalPart.Alpha, SignalPart.Spikes),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("In einer Referenzableitung werden alle Elektroden mit derselben Bezugselektrode verglichen – hier mit dem Ohr der gleichen Seite: links A1, rechts A2. Die Idee: Der Bezug liegt abseits des Geschehens und ist möglichst ruhig. Dann zeigt jeder Kanal, was unter **seiner** Elektrode passiert."),
@@ -224,7 +226,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterMontage,
                 .Title = "Referenzableitung zu Cz (Vertex)",
-                .RightTab = Lesson.TabMontage,
+                .RightTab = Lesson.TabLead,
                 .Preset = Preset(0.3, 70, False, False, 10, Montages.Vertex, "C3-Cz", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Spikes),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Hier ist Cz der Bezug, der Scheitelpunkt in der Mitte des Kopfes. Jede andere Elektrode wird mit Cz verglichen."),
@@ -238,7 +240,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterMontage,
                 .Title = "Die Durchschnittsreferenz (AV)",
-                .RightTab = Lesson.TabMontage,
+                .RightTab = Lesson.TabLead,
                 .Preset = Preset(0.3, 70, False, False, 10, Montages.Average, "C3-AV", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Spikes),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Statt einer einzelnen Elektrode dient hier der Mittelwert vieler Elektroden als Bezug: Kanal = Elektrode minus Durchschnitt. AV steht für Average. Diesen Durchschnitt gibt es nicht als Elektrode am Kopf – der Computer rechnet ihn aus."),
@@ -247,13 +249,13 @@ Namespace Training
                     InfoBlock.Warning("Große oder weit ausgebreitete Spannungen verschieben den Durchschnitt mit. Sie erscheinen dann kleiner und zusätzlich umgekehrt in den übrigen Kanälen. Hier sehen Sie zu jedem Spike einen kleinen Gegenausschlag in den Kanälen abseits des Herdes. Auch der Alpha-Rhythmus steckt im Durchschnitt und erscheint deshalb umgekehrt in den vorderen Kanälen, wo er kaum vorhanden ist. Bei Aktivität, die den ganzen Kopf erfasst, hilft die Durchschnittsreferenz meist nicht weiter."),
                     InfoBlock.Warning("Eine einzige schlechte Elektrode, die in den Durchschnitt eingeht, stört über den Durchschnitt **alle** Kanäle."),
                     InfoBlock.Tip("Die DGKN erlaubt die Durchschnittsreferenz, wenn den Auswertenden bewusst ist, dass sie keiner physikalischen Referenz entspricht."),
-                    InfoBlock.TryIt("1. Schalten Sie im Reiter »Signal« das Augenblinzeln ein: Obwohl Fp1 und Fp2 nicht im Durchschnitt stecken, gelangt es über F7, F3, Fz, F4 und F8 in den Durchschnitt. In den Stirnkanälen zeigt es weiter nach unten, in allen Kanälen dahinter erscheint es umgekehrt, bis nach okzipital. 2. Stellen Sie im Reiter »Impedanzen« T4 auf 50 kΩ: Die Pops dieser einen Elektrode tauchen klein in allen Kanälen auf.")
+                    InfoBlock.TryIt("1. Schalten Sie im Reiter »Signal« das Augenblinzeln ein: Obwohl Fp1 und Fp2 nicht im Durchschnitt stecken, gelangt es über F7, F3, Fz, F4 und F8 in den Durchschnitt. In den Stirnkanälen zeigt es weiter nach unten, in allen Kanälen dahinter erscheint es umgekehrt, bis nach okzipital. 2. Stellen Sie im Reiter »Ableitung« unter »Impedanzen« T4 auf 50 kΩ: Die Pops dieser einen Elektrode tauchen klein in allen Kanälen auf.")
                 }})
 
             L.Add(New Lesson With {
                 .Chapter = ChapterMontage,
                 .Title = "Die Quellenableitung",
-                .RightTab = Lesson.TabMontage,
+                .RightTab = Lesson.TabLead,
                 .Preset = Preset(0.3, 70, False, False, 10, Montages.Source, "C3-Q", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Spikes),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Die Quellenableitung (nach Hjorth, auch Laplace-Ableitung genannt) vergleicht jede Elektrode mit dem Mittelwert ihrer direkten Nachbarn. C3 zum Beispiel mit dem Durchschnitt aus F3, T3, Cz und P3. In der Kanalliste steht dafür hier das Kürzel Q."),
@@ -261,13 +263,13 @@ Namespace Training
                     InfoBlock.Bullet("Stärke: scharfe Ortsangabe, unabhängig von einer fernen Referenzelektrode. Sie eignet sich am besten für umschriebene Entladungen mit kleinem Feld. Der Spike erscheint hier fast nur noch in C3-Q."),
                     InfoBlock.Warning("Schwächen: 1. Weit ausgebreitete Aktivität wird verkleinert – der Alpha-Rhythmus über O1 ist hier nur noch etwa halb so groß wie in der Ohrreferenz. 2. Am Rand eines ausgedehnten Befundes kann fälschlich ein Herd erscheinen. 3. Um den Herd herum entstehen kleine Ausschläge in Gegenrichtung, hier zum Beispiel in T3-Q, F7-Q und T5-Q. 4. Die Elektroden am Rand des Kopfes haben in dieser Simulation nur drei Nachbarn, die alle auf einer Seite liegen."),
                     InfoBlock.Para("Die Kurven zeigen hier keine Spannung zwischen zwei Elektroden mehr, sondern eine berechnete Größe. Sie ist annähernd proportional zum Strom, der an dieser Stelle senkrecht durch die Kopfhaut tritt – daher der Name Quellenableitung. Die Berechnung hängt von der jeweiligen Elektrode und ihren Nachbarn ab; hier sind es vereinfacht die direkten Nachbarn mit gleichem Gewicht. Die DGKN-Empfehlung führt die Quellenableitung nicht unter ihren Standardprogrammen auf – sie ist eine Ergänzung."),
-                    InfoBlock.TryIt("Vergleichen Sie im Reiter »Verschaltung« nacheinander Ohrreferenz, Durchschnittsreferenz und Quellenableitung. Wie groß ist jeweils das Feld des Spikes um C3? Und was passiert mit dem Alpha-Rhythmus über O1 und O2?")
+                    InfoBlock.TryIt("Vergleichen Sie im Reiter »Ableitung« unter »Verschaltung« nacheinander Ohrreferenz, Durchschnittsreferenz und Quellenableitung. Wie groß ist jeweils das Feld des Spikes um C3? Und was passiert mit dem Alpha-Rhythmus über O1 und O2?")
                 }})
 
             L.Add(New Lesson With {
                 .Chapter = ChapterMontage,
                 .Title = "Welche Verschaltung wofür?",
-                .RightTab = Lesson.TabMontage,
+                .RightTab = Lesson.TabLead,
                 .Preset = Preset(0.3, 70, False, False, 10, Montages.Longitudinal, "F3-C3", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Delta),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Keine Verschaltung ist die richtige. Jede beantwortet eine andere Frage und hat ihre eigene Schwäche:"),
@@ -285,7 +287,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterFilter,
                 .Title = "Der LowCut (FU): Sieb für langsame Wellen",
-                .RightTab = Lesson.TabFilter,
+                .RightTab = Lesson.TabDevice,
                 .Preset = Preset(0, 70, False, False, 7, Montages.Excerpt, "Fp1-F3", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Sweat),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Der LowCut heißt auch Hochpass, untere Grenzfrequenz (FU) oder Zeitkonstante (TC). Er lässt schnelle Wellen durch und dämpft sehr langsame."),
@@ -299,7 +301,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterFilter,
                 .Title = "Vorsicht: LowCut zu hoch",
-                .RightTab = Lesson.TabFilter,
+                .RightTab = Lesson.TabDevice,
                 .Preset = Preset(0.03, 70, False, False, 7, Montages.Excerpt, "F3-C3", True, False, SignalPart.Beta, SignalPart.Delta, SignalPart.Blinks),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Ein zu starker LowCut entfernt nicht nur Störungen, sondern auch echte langsame Hirnaktivität. In dieser Aufnahme steckt ein Delta-Herd links zentral (F3-C3 und C3-P3)."),
@@ -314,7 +316,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterFilter,
                 .Title = "Der HiCut (FO): Sieb für schnelle Wellen",
-                .RightTab = Lesson.TabFilter,
+                .RightTab = Lesson.TabDevice,
                 .Preset = Preset(0.3, 0, False, False, 7, Montages.Excerpt, "Fp1-F3", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Emg),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Der HiCut heißt auch Tiefpass oder obere Grenzfrequenz (FO). Er lässt langsame Wellen durch und dämpft schnelle."),
@@ -327,7 +329,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterFilter,
                 .Title = "Vorsicht: HiCut zu niedrig",
-                .RightTab = Lesson.TabFilter,
+                .RightTab = Lesson.TabDevice,
                 .Preset = Preset(0.3, 15, False, False, 7, Montages.Excerpt, "F3-C3", True, False, SignalPart.Alpha, SignalPart.Spikes, SignalPart.Emg),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Spikes (spitze Potentiale, Dauer 20 bis unter 70 Millisekunden) sind wichtige Hinweise, z. B. bei Epilepsie. Weil sie so steil sind, enthalten sie viele schnelle Anteile."),
@@ -340,11 +342,11 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterFilter,
                 .Title = "Der 50-Hz-Filter (Netzfilter / Notch)",
-                .RightTab = Lesson.TabFilter,
+                .RightTab = Lesson.TabDevice,
                 .Preset = Preset(0.3, 70, False, False, 7, Montages.Excerpt, "P4-O2", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Hum).WithImpedance("P4", 15),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Unser Stromnetz schwingt 50-mal pro Sekunde (50 Hz) und streut überall ein wenig in die Ableitung ein. Normalerweise unterdrückt der Verstärker diese Störung, weil sie an beiden Elektroden eines Kanals gleich groß ist. Liegt aber eine Elektrode schlecht an (hoher oder ungleicher Übergangswiderstand = Impedanz), gelingt das nicht mehr: Die Kurve wird dick und »pelzig«."),
-                    InfoBlock.Para("Hier hat die Elektrode P4 einen schlechten Kontakt (15 kΩ, siehe Kopfschema im Reiter »Impedanzen«): Betroffen sind C4-P4 und P4-O2 – also genau die beiden Kanäle, in denen P4 vorkommt. Warum das so ist, zeigt das Kapitel »Verstärker und Impedanz«."),
+                    InfoBlock.Para("Hier hat die Elektrode P4 einen schlechten Kontakt (15 kΩ, siehe Kopfschema im Reiter »Ableitung« unter »Impedanzen«): Betroffen sind C4-P4 und P4-O2 – also genau die beiden Kanäle, in denen P4 vorkommt. Warum das so ist, zeigt das Kapitel »Verstärker und Impedanz«."),
                     InfoBlock.Para("Der 50-Hz-Filter ist ein »Kerbfilter«: Er schneidet gezielt einen schmalen Bereich um 50 Hz heraus und lässt den Rest in Ruhe. Der normale HiCut von 70 Hz hilft hier kaum – 50 Hz liegt ja noch darunter!"),
                     InfoBlock.Tip("Erst die Ursache beheben: Impedanz prüfen, Elektrode nachpräparieren, Kabelführung ändern, Störquellen suchen (Motor der Liege, Leuchtstofflampen, Geräte und Monitore in Patientennähe, defekter Schutzleiter)."),
                     InfoBlock.Warning("Der 50-Hz-Filter darf bei einer Standard-Ableitung nicht routinemäßig eingeschaltet sein: Er verdeckt Elektroden- und Kabeldefekte. Zulässig ist er allenfalls vorübergehend, z. B. auf der Intensivstation, wenn notwendige Geräte nicht abgeschaltet werden können."),
@@ -354,7 +356,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterFilter,
                 .Title = "Der EKG-Filter",
-                .RightTab = Lesson.TabFilter,
+                .RightTab = Lesson.TabDevice,
                 .Preset = Preset(0.3, 70, False, False, 7, Montages.Excerpt, "P4-O2", False, False, SignalPart.Beta, SignalPart.Theta, SignalPart.Ecg),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Das Herz erzeugt viel größere Spannungen als das Gehirn. Ein Teil davon erreicht die Kopfelektroden: Es entstehen kleine, regelmäßige Zacken im Takt des Herzschlags – das EKG-Artefakt. Vergleichen Sie mit dem EKG-Kanal ganz unten."),
@@ -417,7 +419,7 @@ Namespace Training
                     InfoBlock.Warning("Bewusstsein prüfen: Auch ohne Spike-Wave kann während einer sehr hohen, rhythmischen Verlangsamung die Reaktion gestört sein. In einer Studie trat eine solche Verlangsamung bei etwa jedem dritten Kind zwischen 5 und 15 Jahren auf, und die meisten davon reagierten dabei verändert (Nasreddine et al. 2020). Deshalb während der HV ansprechen und antworten lassen."),
                     InfoBlock.Tip("Unauffällig ist die Verlangsamung, wenn sie beidseits gleich ist, keine epilepsietypischen Potentiale enthält und sich nach dem Ende der HV zügig zurückbildet – meist innerhalb von etwa einer Minute."),
                     InfoBlock.Warning("Hält die Verlangsamung deutlich länger an, ist sie einseitig betont oder bei einem Erwachsenen sehr ausgeprägt, der Ärztin oder dem Arzt mitteilen. Ein niedriger Blutzucker verstärkt die Reaktion: nach der letzten Mahlzeit fragen und dokumentieren."),
-                    InfoBlock.TryIt("Vergleichen Sie die Seite 30–40 s (Ende der HV) mit 50–60 s (Erholung). Wechseln Sie dann im Reiter »Verschaltung« zur Längsreihe und vergleichen Sie die Größe der Wellen.")
+                    InfoBlock.TryIt("Vergleichen Sie die Seite 30–40 s (Ende der HV) mit 50–60 s (Erholung). Wechseln Sie dann im Reiter »Ableitung« unter »Verschaltung« zur Längsreihe und vergleichen Sie die Größe der Wellen.")
                 }})
 
             L.Add(New Lesson With {
@@ -560,7 +562,7 @@ Namespace Training
             L.Add(New Lesson With {
                 .Chapter = ChapterPractice,
                 .Title = "Die Amplitude (Empfindlichkeit)",
-                .RightTab = Lesson.TabFilter,
+                .RightTab = Lesson.TabDevice,
                 .Preset = Preset(0.3, 70, False, False, 7, Montages.Excerpt, "P3-O1", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Theta),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Die Amplitude (Empfindlichkeit) bestimmt, wie groß die Kurven gezeichnet werden. Sie wird in µV/mm angegeben: wie viele Mikrovolt nötig sind, damit die Kurve 1 mm ausschlägt."),
@@ -606,13 +608,13 @@ Namespace Training
                     InfoBlock.Subtitle("Kabelbewegung"),
                     InfoBlock.Bullet("Werden Elektrodenkabel bewegt – durch Kopfbewegung, Berührung oder frei schwingende Kabel –, entstehen große, unregelmäßige Ausschläge in den Kanälen der betroffenen Elektroden, hier P3, O1 und T5. Sie haben kein Feld und keine sinnvolle Verteilung über den Kopf."),
                     InfoBlock.Tip("Kabel bündeln, nicht frei hängen lassen und am Kopf oder an der Kleidung fixieren; die Person bequem lagern. Bewegungen im EEG markieren."),
-                    InfoBlock.TryIt("Schalten Sie im Reiter »Filter« den EKG-Filter ein und beobachten Sie F8-T4: Ein Teil der Pulswelle wird mit abgezogen, weil sie im Herztakt kommt – die Ursache bleibt. Schalten Sie dann im Reiter »Signal« das Pulsartefakt aus: Welche Kanäle zeigen noch die Kabelbewegung?")
+                    InfoBlock.TryIt("Schalten Sie im Reiter »Gerät« den EKG-Filter ein und beobachten Sie F8-T4: Ein Teil der Pulswelle wird mit abgezogen, weil sie im Herztakt kommt – die Ursache bleibt. Schalten Sie dann im Reiter »Signal« das Pulsartefakt aus: Welche Kanäle zeigen noch die Kabelbewegung?")
                 }})
 
             L.Add(New Lesson With {
                 .Chapter = ChapterPractice,
                 .Title = "Alles zusammen: Ihre Einstellung",
-                .RightTab = Lesson.TabFilter,
+                .RightTab = Lesson.TabDevice,
                 .Preset = Preset(0, 0, False, False, 7, Montages.Excerpt, "Fp1-F3", False, False, SignalPart.Alpha, SignalPart.Beta, SignalPart.Theta, SignalPart.Sweat, SignalPart.Emg, SignalPart.Hum, SignalPart.Ecg).WithImpedance("P4", 15),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Im Alltag kommen Störungen selten allein. Hier sind fast alle typischen Artefakte gleichzeitig eingeschaltet – und alle Filter stehen auf **aus**."),
@@ -625,7 +627,7 @@ Namespace Training
                     InfoBlock.Bullet("Verschaltung: mindestens 18 Kanäle; jeder Befund wird bipolar **und** in einer Referenzableitung betrachtet"),
                     InfoBlock.Bullet("Amplitude: 5–10 µV/mm, üblich 7 µV/mm (= 70 µV/cm). Bei Kindern gelten laut DGKN dieselben Geräte- und Darstellungseinstellungen wie bei Erwachsenen."),
                     InfoBlock.Para("Bei digitalen Geräten werden Filter, Verschaltung, Amplitude und Zeitachse rechnerisch angewendet und können bei der Auswertung nachträglich geändert werden. Bitte immer an die Standards Ihres Labors halten."),
-                    InfoBlock.TryIt("Beheben Sie zuerst, was sich an der Ursache beheben lässt (Kopfschema im Reiter »Impedanzen«!). Finden Sie dann die beste Einstellung, sodass Alpha gut erkennbar ist und die Störungen möglichst verschwinden. Prüfen Sie danach mit »Rohsignal grau unterlegen«, was Sie verändert haben."),
+                    InfoBlock.TryIt("Beheben Sie zuerst, was sich an der Ursache beheben lässt (Kopfschema im Reiter »Ableitung« unter »Impedanzen«!). Finden Sie dann die beste Einstellung, sodass Alpha gut erkennbar ist und die Störungen möglichst verschwinden. Prüfen Sie danach mit »Rohsignal grau unterlegen«, was Sie verändert haben."),
                     InfoBlock.Tip("Goldene Regel: So wenig filtern wie möglich, so viel wie nötig. Zuerst die Ursache beheben (Elektroden, Entspannung, Raum) – und jede Filteränderung dokumentieren.")
                 }})
 
