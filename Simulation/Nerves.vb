@@ -169,8 +169,8 @@ Namespace Simulation
                     .SlowingLimit = 18, .SlowingName = "Sulcus langsamer als Unterarm um",
                     .Points = {
                         P("1", "Handgelenk", 428, 75, "Neben der Sehne des M. flexor carpi ulnaris, etwa 7 cm von der Ableitelektrode."),
-                        P("2", "Unter dem Sulcus", 232, 65, "Knapp distal des Sulcus ulnaris am Ellenbogen. Der Nerv liegt tief: senkrecht drücken, bei Bedarf 0,5 ms Reizdauer."),
-                        P("3", "Über dem Sulcus", 80, 72, "Innenseite des Oberarms, etwas mehr als 10 cm von Reizort 2. Den N. medianus nicht mitreizen."),
+                        P("2", "Unter dem Sulcus", 232, 65, "5 bis 6 cm distal des Sulcus ulnaris am Ellenbogen. Der Nerv liegt tief: senkrecht drücken, bei Bedarf 0,5 ms Reizdauer."),
+                        P("3", "Über dem Sulcus", 80, 72, "Innenseite des Oberarms, 5 bis 6 cm proximal des Sulcus und mehr als 10 cm von Reizort 2. Den N. medianus nicht mitreizen."),
                         P("A", "Aktiv", 526, 53, "M. abductor digiti minimi, 2 bis 3 cm distal des Handgelenks."),
                         P("R", "Referenz", 590, 50, "Kleinfingergrundgelenk."),
                         P("E", "Erde", 474, 74, "Gehört zwischen Reiz- und Ableitelektrode.")}},
