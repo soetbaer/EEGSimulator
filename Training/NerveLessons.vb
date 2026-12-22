@@ -53,7 +53,7 @@ Namespace Training
                 InfoBlock.Para("Die Neurographie prüft, wie gut ein Nerv in Arm oder Bein leitet. Ein kurzer Stromreiz auf der Haut erregt den Nerv, eine Elektrode zeichnet die Antwort auf."),
                 InfoBlock.Bullet("**Motorisch:** Gereizt wird der Nerv, abgeleitet wird vom Muskel. Die Antwort ist einige Millivolt (mV) groß."),
                 InfoBlock.Bullet("**Sensibel:** Gereizt und abgeleitet wird am Nerv selbst. Die Antwort ist rund tausendmal kleiner, nur einige Mikrovolt (µV)."),
-                InfoBlock.Para("Oben sehen Sie den Arm mit dem N. medianus. In der Mitte steht je Reizort eine Kurve, negativ nach oben. Unten stehen die Messwerte."),
+                InfoBlock.Para("Oben sehen Sie den Arm mit dem N. medianus (gelb) und dem Muskel, von dem abgeleitet wird (rot). In der Mitte steht je Reizort eine Kurve, negativ nach oben. Unten stehen die Messwerte."),
                 InfoBlock.Tip("Zwei Fragen beantwortet jede Kurve: **Wie schnell** kommt die Antwort? Das zeigt den Zustand der Markscheide. **Wie groß** ist sie? Das zeigt grob, wie viele Fasern arbeiten."),
                 InfoBlock.TryIt("Klicken Sie im Schema nacheinander auf die Punkte 1, 2, 3, A, R und E. Darunter steht jeweils der genaue Ort.")))
 

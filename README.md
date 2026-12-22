@@ -48,7 +48,7 @@ Weil die EXE nicht signiert ist, zeigt Windows beim ersten Start eventuell den H
 ### Neurographie
 
 - 23 **Lektionen** in sechs Kapiteln: Grundlagen, Reizen und Ableiten, Messen, Nerven am Arm, Nerven am Bein, Befunde erkennen. Im **Simulator** sind Nerv, Technik und Befund frei wählbar.
-- Das **Schema** zeigt Reizorte (1, 2, 3), aktive Ableitelektrode (A, −), Referenz (R, +), Erde (E) und den Reizblock mit Kathode und Anode. Ein Klick auf einen Punkt beschreibt den genauen Ort.
+- Das **Schema** zeigt Arm oder Bein mit dem Verlauf des Nervs und dem abgeleiteten Muskel, dazu Reizorte (1, 2, 3), aktive Ableitelektrode (A, −), Referenz (R, +), Erde (E) und den Reizblock mit Kathode und Anode. Ein Klick auf einen Punkt beschreibt den genauen Ort.
 - Die **Latenzmarker** in den Kurven lassen sich mit der Maus ziehen oder mit `←` / `→` verschieben. Die Messwerte darunter rechnen sofort mit.
 - Rechte Leiste: **Ableitung** (Nerv, motorisch oder sensibel, Temperatur, Elektroden, Strecken), **Gerät** (Reizort, Reizstärke, Reizdauer, Mitteln, Verstärkung) und **Signal** (Befund).
 - **Grenzwerte:** Wo eine Leitlinie mit Beteiligung der DGKN Zahlen nennt (Karpaltunnel, Kubitaltunnel), gelten diese, sonst Beispielwerte aus den Lehrbüchern. Die Herkunft steht an jedem Wert.
@@ -99,7 +99,7 @@ Bei jedem Push baut GitHub Actions (`.github/workflows/ci.yml`) die Anwendung un
 | `Assets/` | Logo (`logo.svg`) und Programm-Icon |
 | `docs/` | Projektseite für GitHub Pages (`index.html`) und die Screenshots |
 | `Tests/` | Automatische Tests (xUnit) |
-| `UI/` | Hauptfenster (`MainForm.vb`) und Startseite, Grundlage aller Bereiche (`AreaPage.vb`), Bereiche EEG (`EegArea.vb`) und Neurographie (`NerveArea.vb`, `NerveSchemaView.vb`, `NerveCurveView.vb`, `ValuesView.vb`), linke und rechte Leiste (`LessonPane.vb`, `ControlPane.vb`), EEG-Ansicht, Frequenz-Ansicht, Kopfschemata für Verschaltung und Impedanzen, Schalter, Info-Karte, Farben (`Theme.vb`) |
+| `UI/` | Hauptfenster (`MainForm.vb`) und Startseite, Grundlage aller Bereiche (`AreaPage.vb`), Bereiche EEG (`EegArea.vb`) und Neurographie (`NerveArea.vb`, `NerveSchemaView.vb`, Zeichnungen in `NerveDrawing.vb`, `NerveCurveView.vb`, `ValuesView.vb`), linke und rechte Leiste (`LessonPane.vb`, `ControlPane.vb`), EEG-Ansicht, Frequenz-Ansicht, Kopfschemata für Verschaltung und Impedanzen, Schalter, Info-Karte, Farben (`Theme.vb`) |
 
 ## Anpassen
 

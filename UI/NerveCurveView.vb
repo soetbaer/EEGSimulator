@@ -117,7 +117,7 @@ Namespace UI
                 For i = 0 To lines.Length - 1
                     TextRenderer.DrawText(g, lines(i), Theme.FontSmall, New Point(CInt(8 * s), CInt(labelY + (20 + 17 * i) * s)), Theme.TextMuted, TextFormatFlags.NoPadding)
                 Next
-            ElseIf row.Height >= 38 * s Then
+            ElseIf row.Height >= 35 * s Then
                 TextRenderer.DrawText(g, String.Join(" · ", lines), Theme.FontSmall, New Rectangle(CInt(8 * s), CInt(labelY + 18 * s), CInt(row.Left - 12 * s), CInt(16 * s)),
                                       Theme.TextMuted, TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
             End If

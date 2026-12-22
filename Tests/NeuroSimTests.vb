@@ -624,6 +624,22 @@ Public Class NeuroSimTests
     End Sub
 
     <Fact>
+    Public Sub Neurographie_Schema_Reizorte_von_distal_nach_proximal_im_Bild()
+        For Each study In NerveCatalog.All.SelectMany(Function(n) {n.Motor, n.Sensory}).Where(Function(x) x IsNot Nothing)
+            Assert.All(study.Points, Sub(p)
+                                         Assert.InRange(p.X, 0.0F, 760.0F)
+                                         Assert.InRange(p.Y, 0.0F, 200.0F)
+                                     End Sub)
+            ' Hand und Fuß liegen rechts: Referenz vor aktiver Elektrode, Erde dazwischen, Reizorte weiter links
+            Dim at = Function(key As String) study.Points.Single(Function(p) p.Key = key).X
+            Assert.True(at("R") > at("A") AndAlso at("A") > at("E") AndAlso at("E") > at("1"), study.Title)
+            For i = 1 To study.Stimuli.Length - 1
+                Assert.True(study.Stimuli(i).X < study.Stimuli(i - 1).X, study.Title)
+            Next
+        Next
+    End Sub
+
+    <Fact>
     Public Sub Neurographie_schwacher_Reiz_macht_Antwort_klein()
         Dim s = NerveSet(NerveId.Median)
         Dim full = NerveSimulator.Compute(s).Traces(0)

@@ -15,19 +15,17 @@ Namespace UI
     Public Class NerveSchemaView
         Inherits Control
 
-        Private Const FieldWidth As Single = 760
-        Private Const FieldHeight As Single = 124
-
-        ' eigene, vereinfachte Umrisse; Hand bzw. Fuß liegt rechts
-        Private Const ArmOutline As String = "M20 34 C150 24 260 32 340 40 C440 44 520 46 590 40 C640 28 700 32 735 46 C745 52 742 62 730 63 L668 66 C700 78 700 92 682 92 C650 92 620 90 588 82 C500 92 420 98 330 96 C220 104 120 106 20 100 Z"
-        Private Const LegOutline As String = "M20 22 C150 18 260 30 330 38 C400 32 450 36 596 52 L640 44 C690 40 736 50 738 66 C738 80 690 88 640 90 C620 102 598 98 588 88 C500 104 420 108 330 96 C230 106 120 112 20 112 Z"
-
         Private Shared ReadOnly Skin As Color = ColorTranslator.FromHtml("#F6E3D6")
         Private Shared ReadOnly SkinEdge As Color = ColorTranslator.FromHtml("#C9A58D")
+        Private Shared ReadOnly SkinLine As Color = ColorTranslator.FromHtml("#D3AE97")
+        Private Shared ReadOnly Pale As Color = ColorTranslator.FromHtml("#FCF3EC")
         Private Shared ReadOnly NerveColor As Color = ColorTranslator.FromHtml("#E8A317")
+        Private Shared ReadOnly MuscleColor As Color = ColorTranslator.FromHtml("#DE9A8C")
+        Private Shared ReadOnly MuscleEdge As Color = ColorTranslator.FromHtml("#B9685A")
 
         Private _nerve As Nerve
         Private _study As NerveStudy
+        Private _drawing As NerveDrawing
         Private _site As Integer
         Private _selected As String = "1"
         Private _swapped As Boolean
@@ -51,6 +49,7 @@ Namespace UI
         End Function
 
         Public Sub SetState(s As NerveSettings, selectedKey As String)
+            If _study IsNot s.Study Then _drawing = NerveDrawing.Create(s.NerveId, s.Study.Sensory)
             _nerve = s.Nerve
             _study = s.Study
             _site = s.ActiveSite
@@ -61,15 +60,16 @@ Namespace UI
         End Sub
 
         Private Function Scaling() As (Factor As Single, Dx As Single, Dy As Single)
-            Dim f = Math.Min(Width / FieldWidth, Height / FieldHeight)
-            Return (f, (Width - FieldWidth * f) / 2, (Height - FieldHeight * f) / 2)
+            Dim f = Math.Min(Width / NerveDrawing.FieldWidth, Height / NerveDrawing.FieldHeight)
+            ' rechtsbündig, damit links oben Platz für den Titel bleibt
+            Return (f, Width - NerveDrawing.FieldWidth * f, (Height - NerveDrawing.FieldHeight * f) / 2)
         End Function
 
         ''' <summary>Ort eines Punktes im Schema. Die falsch gesetzte Erde liegt oberhalb des Reizortes.</summary>
         Private Function Position(p As NervePoint) As PointF
             If p.Key = "E" AndAlso Not _ground Then
                 Dim stim = _study.Stimuli(0)
-                Return New PointF(stim.X - 75, stim.Y + 6)
+                Return New PointF(stim.X - 60, If(stim.Y > 125, stim.Y - 24, stim.Y + 24))
             End If
             Return New PointF(p.X, p.Y)
         End Function
@@ -83,18 +83,10 @@ Namespace UI
             Dim state = g.Save()
             g.TranslateTransform(sc.Dx, sc.Dy)
             g.ScaleTransform(sc.Factor, sc.Factor)
-            Using outline = ParsePath(If(_nerve.IsArm, ArmOutline, LegOutline)), b As New SolidBrush(Skin), p As New Pen(SkinEdge, 1.5F)
-                g.FillPath(b, outline)
-                g.DrawPath(p, outline)
-            End Using
-            Dim way = _study.Points.Where(Function(q) q.IsStimulus OrElse q.Key = "A").OrderBy(Function(q) q.X).Select(Function(q) New PointF(q.X, q.Y)).ToList()
-            ' motorisch kommt der Nerv von weiter oben, das zeigt ein Stück Nerv links vom obersten Reizort
-            way.Insert(0, New PointF(Math.Max(22, way(0).X - 60), way(0).Y))
-            Using p As New Pen(NerveColor, 4) With {.LineJoin = LineJoin.Round, .StartCap = LineCap.Round, .EndCap = LineCap.Round}
-                g.DrawCurve(p, way.ToArray(), 0.3F)
-            End Using
+            DrawLimb(g)
             DrawStimulator(g)
             g.Restore(state)
+            DrawCaptions(g)
 
             Dim radius = 11 * DeviceDpi / 96.0F
             For Each q In _study.Points
@@ -112,23 +104,97 @@ Namespace UI
                     ' Verstärkereingang unter dem Punkt: Ableitung −, Referenz +
                     Dim px = DeviceDpi / 96.0F
                     Dim half = 6 * px, y = c.Y + r + 10 * px
-                    Using pen As New Pen(PointColor(q.Key), 3 * px)
-                        g.DrawLine(pen, c.X - half, y, c.X + half, y)
-                        If q.Sign = "+" Then g.DrawLine(pen, c.X, y - half, c.X, y + half)
-                    End Using
+                    If y + half > Height Then y = c.Y - r - 10 * px
+                    ' weißer Rand, damit das Zeichen auch auf Muskel und Nerv zu lesen ist
+                    For Each halo In {True, False}
+                        Dim rim = If(halo, 2 * px, 0)
+                        Using pen As New Pen(If(halo, Color.White, PointColor(q.Key)), 3 * px + 2 * rim)
+                            g.DrawLine(pen, c.X - half - rim, y, c.X + half + rim, y)
+                            If q.Sign = "+" Then g.DrawLine(pen, c.X, y - half - rim, c.X, y + half + rim)
+                        End Using
+                    Next
                 End If
             Next
         End Sub
 
+        ''' <summary>Arm oder Bein mit Knochenpunkten, Muskel und Nerv.</summary>
+        Private Sub DrawLimb(g As Graphics)
+            FillShape(g, _drawing.Outline, Skin, SkinEdge, 1.6F)
+            Using b As New SolidBrush(Pale), p As New Pen(SkinEdge, 1)
+                For Each bone In _drawing.Bones
+                    g.FillEllipse(b, bone)
+                    g.DrawEllipse(p, bone)
+                Next
+            End Using
+            For Each line In _drawing.Details
+                DrawLine(g, line, SkinLine, 1.3F)
+            Next
+            For Each nail In _drawing.Nails
+                FillShape(g, nail, Pale, SkinEdge, 1)
+            Next
+            If _drawing.Muscle <> "" Then FillShape(g, _drawing.Muscle, MuscleColor, MuscleEdge, 1.2F)
+            For i = 0 To _drawing.Course.Length - 1
+                DrawLine(g, _drawing.Course(i), NerveColor, If(i = 0, 4.0F, 2.4F))
+            Next
+        End Sub
+
+        Private Shared Sub FillShape(g As Graphics, data As String, fill As Color, edge As Color, width As Single)
+            Using path = ParsePath(data), b As New SolidBrush(fill), p As New Pen(edge, width) With {.LineJoin = LineJoin.Round}
+                g.FillPath(b, path)
+                g.DrawPath(p, path)
+            End Using
+        End Sub
+
+        Private Shared Sub DrawLine(g As Graphics, data As String, color As Color, width As Single)
+            Using path = ParsePath(data), p As New Pen(color, width) With {.LineJoin = LineJoin.Round, .StartCap = LineCap.Round, .EndCap = LineCap.Round}
+                g.DrawPath(p, path)
+            End Using
+        End Sub
+
+        ''' <summary>Titel oben links und Legende unten links, dort lässt die Zeichnung Platz.</summary>
+        Private Sub DrawCaptions(g As Graphics)
+            Dim px = DeviceDpi / 96.0F
+            TextRenderer.DrawText(g, _study.Title, Theme.FontHeading, New Point(0, CInt(2 * px)), Theme.TextDark, TextFormatFlags.NoPadding)
+            If Height >= 140 * px Then
+                ' in niedrigen Fenstern reicht die Zeichnung bis an den Titel heran, dann entfällt die Ansicht
+                Dim titleWidth = TextRenderer.MeasureText(g, _study.Title, Theme.FontHeading, Size.Empty, TextFormatFlags.NoPadding).Width
+                TextRenderer.DrawText(g, _nerve.View, Theme.FontSmall, New Point(CInt(titleWidth + 10 * px), CInt(6 * px)), Theme.TextMuted, TextFormatFlags.NoPadding)
+            End If
+
+            Dim y = Height - 9 * px
+            Dim x = 2 * px
+            Using p As New Pen(NerveColor, 4 * px)
+                g.DrawLine(p, x, y, x + 18 * px, y)
+            End Using
+            x = Legend(g, "Nerv", x + 24 * px, y, px)
+            If _drawing.Muscle = "" Then Return
+            Dim box As New RectangleF(x + 12 * px, y - 5 * px, 16 * px, 10 * px)
+            Using b As New SolidBrush(MuscleColor), p As New Pen(MuscleEdge, px)
+                g.FillRectangle(b, box)
+                g.DrawRectangle(p, box.X, box.Y, box.Width, box.Height)
+            End Using
+            Legend(g, _drawing.MuscleName, box.Right + 6 * px, y, px)
+        End Sub
+
+        Private Shared Function Legend(g As Graphics, text As String, x As Single, y As Single, px As Single) As Single
+            Dim size = TextRenderer.MeasureText(g, text, Theme.FontSmall, Drawing.Size.Empty, TextFormatFlags.NoPadding)
+            TextRenderer.DrawText(g, text, Theme.FontSmall, New Point(CInt(x), CInt(y - size.Height / 2.0F)), Theme.TextDark, TextFormatFlags.NoPadding)
+            Return x + size.Width
+        End Function
+
         ''' <summary>Reizblock am gewählten Reizort: Kathode (−) und Anode (+). Richtig zeigt die Kathode zur Ableitung.</summary>
         Private Sub DrawStimulator(g As Graphics)
             Dim p = _study.Stimuli(Math.Min(_site, _study.Stimuli.Length - 1))
-            ' Die Kathode sitzt genau über dem Reizort. Verdreht liegt sie um den Polabstand weiter proximal (links).
-            Dim block As New RectangleF(p.X - 56, p.Y - 36, 68, 19)
+            ' Die Kathode sitzt genau am Reizort. Verdreht liegt sie um den Polabstand weiter proximal (links).
+            ' Am unteren Rand des Beins liegt der Block darunter, sonst verdeckt er den Knöchel.
+            Dim below = p.Y > 125
+            Dim block As New RectangleF(p.X - 56, If(below, p.Y + 19, p.Y - 38), 68, 19)
+            Dim edge = If(below, block.Top, block.Bottom)
+            Dim side = If(below, 1, -1)
             Using path = Theme.RoundRect(block, 5), b As New SolidBrush(Theme.HeaderBack), pen As New Pen(Theme.HeaderBack, 2)
                 g.FillPath(b, path)
-                g.DrawLine(pen, p.X - 44, block.Bottom, p.X - 44, p.Y - 4)
-                g.DrawLine(pen, p.X, block.Bottom, p.X, p.Y - 10)
+                g.DrawLine(pen, p.X - 44, edge, p.X - 44, p.Y + side * 4)
+                g.DrawLine(pen, p.X, edge, p.X, p.Y + side * 10)
             End Using
             Using f As New Font("Segoe UI Semibold", 13.0F, GraphicsUnit.Pixel), white As New SolidBrush(Color.White), sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
                 g.DrawString(If(_swapped, "−", "+"), f, white, New RectangleF(p.X - 56, block.Y, 24, 19), sf)

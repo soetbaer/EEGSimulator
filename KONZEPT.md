@@ -245,4 +245,4 @@ Zuerst der Ort, dann die Technik, dann der Wert, zuletzt der Befund. Jede Lektio
 - Reizschwellen, Streuung der Geschwindigkeiten, Rauschen, Reizartefakt und Ausmaß der Befunde sind Modellannahmen.
 - Alter und Körpergröße sind nicht berücksichtigt; die Werte gelten beispielhaft für Erwachsene.
 - Sensible Messungen sind antidrom dargestellt. Eine überlagerte Muskelantwort, F-Wellen und H-Reflex sind nicht simuliert.
-- Das Schema von Arm und Bein ist nicht maßstäblich.
+- Das Schema von Arm und Bein ist nicht maßstäblich: Hand und Fuß sind größer gezeichnet, Nervenverlauf und Muskeln vereinfacht.

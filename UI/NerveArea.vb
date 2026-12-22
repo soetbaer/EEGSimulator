@@ -29,8 +29,6 @@ Namespace UI
         ' ---------- Steuerelemente ----------
         Private ReadOnly _left As LessonPane
         Private ReadOnly _right As New ControlPane()
-        Private ReadOnly _heading As New Label()
-        Private ReadOnly _view As New Label()
         Private ReadOnly _schema As New NerveSchemaView()
         Private ReadOnly _points As New FlowLayoutPanel()
         Private ReadOnly _pointText As New Label()
@@ -129,18 +127,6 @@ Namespace UI
 
             ' ---- Schema mit den Punkten ----
             Dim schemaInner As New Panel With {.Dock = DockStyle.Fill, .BackColor = Theme.Card, .Padding = New Padding(14, 8, 14, 6)}
-            Dim head As New Panel With {.Dock = DockStyle.Top, .Height = 26, .BackColor = Theme.Card}
-            _heading.Dock = DockStyle.Fill
-            _heading.Font = Theme.FontHeading
-            _heading.ForeColor = Theme.TextDark
-            _heading.AutoEllipsis = True
-            _view.Dock = DockStyle.Right
-            _view.Width = 190
-            _view.Font = Theme.FontSmall
-            _view.ForeColor = Theme.TextMuted
-            _view.TextAlign = ContentAlignment.MiddleRight
-            head.Controls.Add(_heading)
-            head.Controls.Add(_view)
             _schema.Dock = DockStyle.Fill
             _schema.AccessibleName = "Schema mit Reizorten, Ableitelektrode, Referenz und Erde"
             AddHandler _schema.PointClicked, AddressOf SelectPoint
@@ -158,7 +144,6 @@ Namespace UI
             schemaInner.Controls.Add(_schema)
             schemaInner.Controls.Add(_points)
             schemaInner.Controls.Add(_pointText)
-            schemaInner.Controls.Add(head)
             _schema.BringToFront()
             Dim schemaCard = Card(schemaInner, DockStyle.Top)
 
@@ -188,7 +173,7 @@ Namespace UI
             ' Das Schema gibt bei niedrigem Fenster Höhe an die Kurven ab
             AddHandler center.Resize, Sub()
                                           Dim sc = DeviceDpi / 96.0F
-                                          schemaCard.Height = CInt(Math.Max(188 * sc, Math.Min(290 * sc, center.Height * 0.33F)))
+                                          schemaCard.Height = CInt(Math.Max(208 * sc, Math.Min(340 * sc, center.Height * 0.35F)))
                                       End Sub
             Return center
         End Function
@@ -406,8 +391,6 @@ Namespace UI
             Dim nerve = _settings.Nerve
             _suspend = True
             Try
-                _heading.Text = study.Title
-                _view.Text = $"Schema · {nerve.View}"
                 _cmbNerve.SelectedIndex = Array.FindIndex(NerveCatalog.All, Function(n) n.Id = _settings.NerveId)
                 Dim both = nerve.Motor IsNot Nothing AndAlso nerve.Sensory IsNot Nothing
                 _study.Visible = both
