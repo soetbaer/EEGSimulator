@@ -17,8 +17,8 @@ Namespace Training
     End Class
 
     ''' <summary>
-    ''' Lektionen zur Neurographie: erst das Handwerk (reizen, ableiten, messen), dann die sechs Standardnerven,
-    ''' zuletzt die Befunde. Zahlen nach Leitlinien der DGKN oder mit ihrer Beteiligung, sonst nach Lehrbuch (Baum, Milnik).
+    ''' Lektionen zur Neurographie: erst das Handwerk (reizen, ableiten, messen), dann die sechs Standardnerven
+    ''' und die F-Welle, zuletzt die Befunde. Zahlen nach Leitlinien der DGKN oder mit ihrer Beteiligung, sonst nach Lehrbuch (Baum, Milnik).
     ''' </summary>
     Public Module NerveLessons
 
@@ -27,6 +27,7 @@ Namespace Training
         Public Const ChapterMeasure As String = "Messen"
         Public Const ChapterArm As String = "Nerven am Arm"
         Public Const ChapterLeg As String = "Nerven am Bein"
+        Public Const ChapterFWave As String = "F-Welle"
         Public Const ChapterFindings As String = "Befunde erkennen"
 
         ''' <summary>Fehlerfreie Messung an einem Nerv, überall supramaximal gereizt.</summary>
@@ -34,6 +35,10 @@ Namespace Training
             Dim s As New NerveSettings With {.NerveId = id, .Sensory = sensory, .Finding = finding}
             s.SetSupramaximal()
             Return s
+        End Function
+
+        Private Function GoodF(id As NerveId, Optional finding As NerveFinding = NerveFinding.Healthy) As NerveSettings
+            Return Change(Good(id, finding:=finding), Sub(s) s.FWave = True)
         End Function
 
         Private Function Change(s As NerveSettings, edit As Action(Of NerveSettings)) As NerveSettings
@@ -196,7 +201,49 @@ Namespace Training
                 InfoBlock.Tip("Mit dem Alter werden die Werte kleiner. Die Grenzwerte hier gelten unter 40 Jahren. Über 60 Jahren nennt Baum 38,1 m/s und 3,5 µV. Fehlt die Antwort bei geschwollenen oder sehr kräftigen Beinen, ist das allein kein Befund."),
                 InfoBlock.TryIt("Kühlen Sie den Fuß rechts auf 28 °C. Bei welchem Wert wird die Leitgeschwindigkeit auffällig?")))
 
-            ' ---------- 6. Befunde ----------
+            ' ---------- 6. F-Welle ----------
+            L.Add(Make(ChapterFWave, "Was ist die F-Welle?", Lesson.TabLead, "1", GoodF(NerveId.Median),
+                InfoBlock.Para("Ein Reiz am Handgelenk läuft in beide Richtungen. Nach unten zum Muskel: Das gibt die **M-Antwort**. Und nach oben zum Rückenmark. Dort antworten einige wenige Nervenzellen und schicken die Erregung zurück. Kurz darauf zuckt der Muskel ein zweites Mal, ganz schwach. Das ist die **F-Welle**."),
+                InfoBlock.Bullet("Sie ist klein: höchstens 5 bis 10 % der M-Antwort (DGKN)."),
+                InfoBlock.Bullet("Sie kommt spät: am Arm nach rund 25 bis 30 ms, am Bein nach rund 45 bis 55 ms."),
+                InfoBlock.Bullet("Sie wechselt: Bei jedem Reiz antworten andere Zellen. Latenz und Form ändern sich, manchmal bleibt sie aus."),
+                InfoBlock.Tip("Die F-Welle ist kein Reflex, sie braucht nur motorische Fasern. Sie prüft den **ganzen Weg** bis zum Rückenmark, auch den Teil nahe der Wurzel, den man mit den üblichen Reizorten nicht erreicht."),
+                InfoBlock.Para("In der Mitte stehen alle zehn Reize untereinander. Links der Trennlinie sehen Sie die M-Antworten, rechts zehnmal größer die F-Wellen."),
+                InfoBlock.TryIt("Vergleichen Sie die zehn Zeilen: Die M-Antwort ist immer gleich, die F-Welle nicht. In welchen Zeilen fehlt sie?")))
+
+            L.Add(Make(ChapterFWave, "F-Wellen richtig ableiten", Lesson.TabLead, "1", Change(GoodF(NerveId.Ulnar), Sub(s) s.Swapped = True),
+                InfoBlock.Para("Die Elektroden kleben wie bei der motorischen Messung. Gereizt wird ganz distal, also an Reizort 1. Anders ist der Reizblock: Die **Kathode (−) zeigt jetzt zum Rückenmark**."),
+                InfoBlock.Bullet("**Supramaximal** reizen, mindestens 10-mal, einer alle 2 Sekunden."),
+                InfoBlock.Bullet("**Zeitachse** 10 ms je Skalenteil, für die F-Welle ein Zehntel der Verstärkung der M-Antwort (DGKN)."),
+                InfoBlock.Bullet("**Filter** 100 Hz bis 10 kHz (DGKN)."),
+                InfoBlock.Para("Hier liegt der Block noch wie bei der motorischen Messung. Der Weg zum Rückenmark wird dadurch um den Abstand der Pole länger."),
+                InfoBlock.Warning("Ist die M-Antwort kleiner als 2 mV, sind keine F-Wellen zu erwarten (Baum). Ein zu schwacher Reiz lässt sie ebenfalls verschwinden."),
+                InfoBlock.TryIt("Schalten Sie rechts »Kathode und Anode vertauscht« aus. Beobachten Sie im Schema die Zeichen + und − und in der Tabelle die kürzeste F-Latenz. Senken Sie dann im Reiter »Gerät« die Reizstärke.")))
+
+            L.Add(Make(ChapterFWave, "Latenz, Streuung und Häufigkeit", Lesson.TabDevice, "1",
+                Change(GoodF(NerveId.Tibial), Sub(s) s.Markers = {Nothing, 41.5, Nothing}),
+                InfoBlock.Para("Eine einzelne F-Welle sagt wenig. Ausgewertet wird die ganze Serie:"),
+                InfoBlock.Bullet("**Kürzeste F-Latenz:** die schnellsten Fasern. Der wichtigste Wert."),
+                InfoBlock.Bullet("**F minus M:** ohne den Weg vom Reizort zum Muskel. So stört eine Engstelle am Handgelenk oder Knöchel nicht."),
+                InfoBlock.Bullet("**Chronodispersion:** längste minus kürzeste F-Latenz. Unauffällig sind am Arm bis 4 ms, am Bein bis 6 ms (Milnik)."),
+                InfoBlock.Bullet("**Persistenz:** Wie viele Reize lösen eine F-Welle aus? Üblich sind über 50 % (Milnik). Am N. peronaeus ist sie oft niedriger, dort ist auch eine fehlende F-Welle kein sicherer Befund (Baum)."),
+                InfoBlock.Tip("Je länger der Weg, desto später die F-Welle. Am Bein gelten die Grenzwerte deshalb je **Körpergröße**. Immer auch die Gegenseite messen."),
+                InfoBlock.TryIt("Der Marker für die kürzeste F-Latenz sitzt zu früh, neben jeder Welle. Ziehen Sie ihn an den Beginn der ersten F-Welle. Ändern Sie dann im Reiter »Ableitung« die Körpergröße.")))
+
+            L.Add(Make(ChapterFWave, "Störer: Anspannung und A-Welle", Lesson.TabLead, "A",
+                Change(GoodF(NerveId.Median), Sub(s)
+                                                  s.Relaxed = False
+                                                  s.AWave = True
+                                              End Sub),
+                InfoBlock.Para("Hier ist die Hand angespannt. Die Muskelaktivität ist so groß wie die F-Wellen, nichts lässt sich sicher ablesen."),
+                InfoBlock.Bullet("Die Hand bequem ablegen und um Entspannung bitten."),
+                InfoBlock.Bullet("Langsam reizen und den Reiz ankündigen."),
+                InfoBlock.Para("Ist der Muskel entspannt, bleibt noch etwas übrig: eine kleine Welle, die bei jedem Reiz an **genau derselben Stelle** steht. Das ist eine **A-Welle** (Axonreflex). Sie liegt meist zwischen M-Antwort und F-Welle."),
+                InfoBlock.Tip("F-Welle: wechselt von Reiz zu Reiz. A-Welle: immer gleich. Setzen Sie den Marker der kürzesten F-Latenz nie auf eine A-Welle."),
+                InfoBlock.Warning("A-Wellen sind ein empfindlicher, aber unspezifischer Hinweis auf eine entzündliche Polyneuropathie (DGKN). Sie gehören in den Bericht."),
+                InfoBlock.TryIt("Schalten Sie rechts »Muskel entspannt« ein und suchen Sie die A-Welle. Im Reiter »Signal« lässt sie sich ausschalten.")))
+
+            ' ---------- 7. Befunde ----------
             L.Add(Make(ChapterFindings, "Karpaltunnelsyndrom", Lesson.TabSignal, "1", Good(NerveId.Median, finding:=NerveFinding.Entrapment),
                 InfoBlock.Para("Im Karpaltunnel am Handgelenk wird der N. medianus eingeengt. Die Markscheide leidet zuerst, die Leitung wird dort langsam."),
                 InfoBlock.Bullet("**Motorisch:** Die DML ist verlängert. Am Unterarm leitet der Nerv normal."),
@@ -239,6 +286,14 @@ Namespace Training
                 InfoBlock.Tip("Engstelle: ein Abschnitt langsam. Demyelinisierung: alle Abschnitte langsam."),
                 InfoBlock.Warning("Auch Dispersion senkt die Amplitude. Bevor man von einem Leitungsblock spricht, muss man die Breite der Antwort ansehen."),
                 InfoBlock.TryIt("Vergleichen Sie die Breite der drei Kurven. Stellen Sie dann »Gesund« ein: Die drei Antworten sehen fast gleich aus.")))
+
+            L.Add(Make(ChapterFindings, "Schädigung nahe der Wurzel", Lesson.TabSignal, "1", GoodF(NerveId.Median, NerveFinding.Proximal),
+                InfoBlock.Para("Beim **Guillain-Barré-Syndrom (GBS)** entzünden sich die Nerven oft zuerst nahe der Wurzel. Dort liegt kein Reizort. Die übliche Messung an Arm und Bein kann in den ersten Tagen normal sein."),
+                InfoBlock.Bullet("M-Antwort und DML sind normal."),
+                InfoBlock.Bullet("Die F-Wellen kommen **zu spät** (Leitung verlangsamt) oder **zu selten** (Leitungsblock)."),
+                InfoBlock.Tip("Bei Verdacht auf ein GBS gehören F-Welle und A-Welle deshalb zur Untersuchung dazu (DGKN)."),
+                InfoBlock.Warning("Beim Bandscheibenvorfall mit Druck auf eine einzelne Wurzel hilft die F-Welle nicht weiter (DGKN). Der Muskel wird aus mehreren Wurzeln versorgt, die gesunden liefern weiter normale F-Wellen."),
+                InfoBlock.TryIt("Wechseln Sie im Reiter »Ableitung« auf »Motorisch«: Alle Werte sind normal. Vergleichen Sie danach die F-Wellen mit »Geschädigte Markscheiden«.")))
 
             L.Add(Make(ChapterFindings, "Übungsfall: Erst die Technik, dann der Befund", Lesson.TabDevice, "1",
                 Change(Good(NerveId.Median, finding:=NerveFinding.Entrapment), Sub(s)

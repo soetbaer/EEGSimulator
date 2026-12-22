@@ -621,6 +621,11 @@ Public Class NeuroSimTests
             For Each f In NerveReport.FindingsFor(n).Where(Function(x) x <> NerveFinding.Healthy)
                 Dim s = NerveSet(n.Id, n.Motor Is Nothing, f)
                 s.Averages = 100
+                If f = NerveFinding.Proximal Then
+                    Assert.Empty(Abnormal(s))
+                    s.FWave = True
+                    Assert.Empty(NerveReport.TechnicalProblems(s, NerveSimulator.Compute(s)))
+                End If
                 Assert.True(Abnormal(s).Length > 0, $"{n.Name}: {f}")
             Next
         Next
@@ -709,6 +714,98 @@ Public Class NeuroSimTests
         r = NerveSimulator.Compute(s)
         Assert.True(r.Velocity(s, 1) < 49)
         Assert.Contains(NerveReport.TechnicalProblems(s, r), Function(p) p.Contains("Strecke"))
+    End Sub
+
+    ' ---------- F-Welle ----------
+
+    Private Shared ReadOnly FNerves As NerveId() = {NerveId.Median, NerveId.Ulnar, NerveId.Peroneal, NerveId.Tibial}
+
+    Private Shared Function FSet(id As NerveId, Optional finding As NerveFinding = NerveFinding.Healthy) As NerveSettings
+        Dim s = NerveSet(id, finding:=finding)
+        s.FWave = True
+        Return s
+    End Function
+
+    <Fact>
+    Public Sub FWelle_gesund_liegt_im_Grenzbereich()
+        Assert.True(NerveCatalog.All.Where(Function(n) n.F IsNot Nothing).Select(Function(n) n.Id).ToHashSet().SetEquals(FNerves))
+        For Each id In FNerves
+            For size = 0 To FWaveNorm.BodySizes.Length - 1
+                For Each stimuli In {10, 20}
+                    For Each temperature In {32, 34}
+                        Dim s = FSet(id)
+                        s.BodySize = size
+                        s.Stimuli = stimuli
+                        s.Temperature = temperature
+                        Dim r = NerveSimulator.Compute(s)
+                        Assert.Equal(stimuli, r.F.Sweeps.Length)
+                        Assert.Empty(NerveReport.TechnicalProblems(s, r))
+                        Assert.Empty(Abnormal(s))
+                        Dim norm = s.Study.F
+                        If temperature = 34 Then Assert.InRange(r.F.Shortest, norm.Latency(norm.Index(size)) - 0.5, norm.Latency(norm.Index(size)) + 1.5)
+                    Next
+                Next
+            Next
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub FWelle_ist_klein_und_wechselt_die_M_Antwort_nicht()
+        Dim s = FSet(NerveId.Median)
+        Dim r = NerveSimulator.Compute(s)
+        Dim stepMs = r.WindowMs / NerveSimulator.SampleCount
+        Dim late = r.F.Sweeps.Select(Function(x) x.Skip(CInt(NerveSimulator.FSplitMs / stepMs)).ToArray()).ToList()
+        Assert.True(late.Max(Function(x) x.Max() - x.Min()) <= 0.1 * r.Traces(0).Amplitude)
+        Assert.True(r.F.Latencies.Where(Function(x) Not Double.IsNaN(x)).Distinct().Count() > 3)
+        Dim early = r.F.Sweeps.Select(Function(x) x.Take(CInt(NerveSimulator.FSplitMs / stepMs)).Max()).ToList()
+        Assert.InRange(early.Max() - early.Min(), 0, 0.05 * r.Traces(0).Amplitude)
+    End Sub
+
+    <Fact>
+    Public Sub FWelle_verdrehter_Reizblock_verlaengert_F_und_verkuerzt_M()
+        Dim s = FSet(NerveId.Ulnar)
+        Dim good = NerveSimulator.Compute(s)
+        s.Swapped = True
+        Dim bad = NerveSimulator.Compute(s)
+        Assert.True(bad.Traces(0).Onset < good.Traces(0).Onset)
+        Assert.True(bad.F.Shortest > good.F.Shortest)
+        Assert.NotEmpty(NerveReport.TechnicalProblems(s, bad))
+    End Sub
+
+    <Fact>
+    Public Sub FWelle_Engstelle_am_Handgelenk_laesst_F_minus_M_normal()
+        Dim healthy = NerveSimulator.Compute(FSet(NerveId.Median))
+        Dim tunnel = NerveSimulator.Compute(FSet(NerveId.Median, NerveFinding.Entrapment))
+        Assert.True(tunnel.Traces(0).Onset > healthy.Traces(0).Onset + 0.5)
+        Assert.InRange((tunnel.F.Shortest - tunnel.Traces(0).Onset) - (healthy.F.Shortest - healthy.Traces(0).Onset), -0.5, 0.5)
+    End Sub
+
+    <Fact>
+    Public Sub FWelle_Proximal_und_Markscheide_verspaetet_oder_selten()
+        For Each id In FNerves
+            Assert.Contains("Kürzeste F-Latenz", Abnormal(FSet(id, NerveFinding.Demyelination)))
+            Dim s = FSet(id, NerveFinding.Proximal)
+            Assert.DoesNotContain(Abnormal(s), Function(n) n.Contains("M-Antwort"))
+            Assert.NotEmpty(Abnormal(s))
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub FWelle_Technikfehler_werden_erkannt()
+        Dim check = Sub(edit As Action(Of NerveSettings), word As String)
+                        Dim s = FSet(NerveId.Tibial)
+                        edit(s)
+                        Assert.Contains(NerveReport.TechnicalProblems(s, NerveSimulator.Compute(s)), Function(p) p.Contains(word))
+                    End Sub
+        check(Sub(s) s.Relaxed = False, "angespannt")
+        check(Sub(s) s.FSweep = 5, "Zeitachse")
+        check(Sub(s) s.Markers(1) = 41.5, "kürzesten")
+        check(Sub(s) s.Markers(2) = 70, "längsten")
+        check(Sub(s) s.Currents(0) *= 0.6, "submaximal")
+        Dim none = FSet(NerveId.Tibial)
+        none.Currents(0) = 0
+        Assert.Equal(0, NerveSimulator.Compute(none).F.Count)
+        Assert.NotEmpty(NerveReport.Rows(none, NerveSimulator.Compute(none)))
     End Sub
 
     <Fact>

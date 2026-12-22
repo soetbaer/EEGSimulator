@@ -230,6 +230,7 @@ Zuerst der Ort, dann die Technik, dann der Wert, zuletzt der Befund. Jede Lektio
 - **Temperatur:** 2 m/s je Grad unter 34 °C, die distale Latenz wird je Grad rund 0,2 ms länger. Als technischer Fehler gilt erst eine Haut unter 32 °C.
 - **Mitteln:** Das Rauschen sinkt mit der Wurzel aus der Zahl der Durchgänge.
 - **Amplitude:** von Spitze zu Spitze.
+- **F-Welle:** Der Weg vom Reizort zum Rückenmark ist so lang gewählt, dass bei Gesunden die mittlere F-Latenz des Lehrbuchs herauskommt; die Umkehr im Rückenmark dauert 1 ms. Befunde, Kälte und verdrehter Reizblock wirken auf denselben Weg wie bei der motorischen Messung. Latenz, Größe und Form wechseln von Reiz zu Reiz (1,8 bis 4,8 % der M-Antwort). Bei einer M-Antwort unter 2 mV bleibt die F-Welle aus.
 
 ### Quellen der Werte
 
@@ -241,6 +242,9 @@ Zuerst der Ort, dann die Technik, dann der Wert, zuletzt der Befund. Jede Lektio
 | N. peronaeus: mindestens 10 cm zwischen den Reizorten am Fibulaköpfchen, mehr als 10 m/s Verlangsamung auffällig; N. medianus gegen N. ulnaris: DML 1,0 ms, sensibel 8 m/s; Ellenbogen 100 bis 130° gebeugt | wie oben, Kapitel B-2.3 |
 | Distale Latenz des N. radialis (1,9 bis 3,1 ms) | Milnik, Elektrophysiologie in der Praxis, 2. Auflage 2012. Baum nennt 2,0 ms bei 7 cm; das passt nicht zu einem Reizort in der Ellenbeuge und einer Ableitung kurz über dem Handgelenk |
 | N. ulnaris: Reizorte 5 bis 6 cm unter und über dem Sulcus; Reiz- und Ableitkabel nicht kreuzen; Sperrfilter aus | NeuroNavi, Nihon Kohden (Hilfe zum EP/EMG-Messsystem) |
+| F-Welle: Kathode zum Rückenmark, 10 ms je Skalenteil, ein Zehntel der Verstärkung der M-Antwort, Filter 100 Hz bis 10 kHz, höchstens 5 bis 10 % der M-Antwort; A-Wellen; Untersuchung bei Verdacht auf GBS; keine Aussage bei Druck auf eine einzelne Wurzel | Bischoff, Straube (Hrsg.), 2014, Kapitel A-4 |
+| F-Latenzen: Mittelwerte und Grenzwerte, am Bein nach Körpergröße; M-Antwort mindestens 2 mV; am N. peronaeus fehlende F-Wellen kein sicherer Befund | Baum, 2. Auflage 2013 |
+| F-Welle: Chronodispersion höchstens 4 ms (Arm) und 6 ms (Bein), Persistenz über 50 % | Milnik, 2. Auflage 2012 |
 | Übrige Orte, Mittelwerte und Grenzwerte | Baum, Neurophysiologie in der Praxis, 2. Auflage 2013 |
 
 Wo sich Quellen widersprechen, gilt die neuere Leitlinie: Das DGKN-Buch von 2014 nennt am N. medianus 7 cm und am Ellenbogen 16 m/s, die späteren S3-Leitlinien 6,5 cm und 18 m/s.
@@ -248,6 +252,7 @@ Wo sich Quellen widersprechen, gilt die neuere Leitlinie: Das DGKN-Buch von 2014
 ### Bewusste Vereinfachungen
 
 - Reizschwellen, Streuung der Geschwindigkeiten, Rauschen, Reizartefakt und Ausmaß der Befunde sind Modellannahmen.
-- Alter und Körpergröße sind nicht berücksichtigt; die Werte gelten beispielhaft für Erwachsene.
-- Sensible Messungen sind antidrom dargestellt. Eine überlagerte Muskelantwort, F-Wellen und H-Reflex sind nicht simuliert.
+- Das Alter ist nicht berücksichtigt, die Körpergröße nur bei der F-Welle am Bein; die Werte gelten beispielhaft für Erwachsene.
+- Sensible Messungen sind antidrom dargestellt. Eine überlagerte Muskelantwort und der H-Reflex sind nicht simuliert.
+- Häufigkeit und Streuung der F-Wellen, die A-Welle und die Verspätung bei Schädigung nahe der Wurzel sind Modellannahmen.
 - Das Schema von Arm und Bein ist nicht maßstäblich: Hand und Fuß sind größer gezeichnet, Nervenverlauf und Muskeln vereinfacht.
