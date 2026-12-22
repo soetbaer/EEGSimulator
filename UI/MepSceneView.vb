@@ -30,8 +30,8 @@ Namespace UI
             Dim hand = s.Muscle = MepMuscle.Hand
             Return {
                 New ScenePoint With {.Key = "K", .Name = "Spule am Kopf", .Tint = Theme.StimTick, .Text = If(hand,
-                    $"Zielgebiet {If(s.Side = 0, "C3'", "C4'")}, seitlich von Cz und gegenüber dem Muskel. {If(s.Coil = MepCoil.Butterfly, "Darüber liegt die Mitte der Schmetterlingsspule.", "Darüber liegt die Windung der Rundspule, ihre Mitte etwa bei Cz.")} Von dort aus die Stelle mit der größten Antwort suchen.",
-                    $"Beinfeld dicht neben der Mittellinie, 1 bis 2 cm hinter Cz, gegenüber dem Muskel. {If(s.Coil = MepCoil.Butterfly, "Darüber liegt die Mitte der Schmetterlingsspule.", "Darüber liegt die Windung der Rundspule, ihre Mitte weiter vorn, etwa über Fz.")}")},
+                    $"{If(s.Coil = MepCoil.Butterfly, "Mitte", "Windung")} der Spule über {If(s.Side = 0, "C3'", "C4'")}, seitlich von Cz und gegenüber dem Muskel. Von dort die größte Antwort suchen.",
+                    $"{If(s.Coil = MepCoil.Butterfly, "Mitte", "Windung")} der Spule dicht neben der Mittellinie, 1 bis 2 cm hinter Cz, gegenüber dem Muskel.")},
                 New ScenePoint With {.Key = "W", .Name = "Spule an der Wurzel", .Tint = Theme.StimTick, .Text = If(hand,
                     "Über HWK7. Gerade über der Schwelle reizen, Muskel entspannt. Gemessen wird nur, wie lange der Weg von der Wurzel zum Muskel dauert.",
                     "Über LWK4 bis LWK5. Gerade über der Schwelle reizen, Muskel entspannt. Gemessen wird nur, wie lange der Weg von der Wurzel zum Muskel dauert.")},
@@ -226,7 +226,7 @@ Namespace UI
         Protected Overrides Sub DrawTexts(g As Graphics)
             Dim hand = _settings.Muscle = MepMuscle.Hand
             Write(g, "Spule von oben", Theme.FontSmallBold, EvokedArt.TopX, 6, Theme.TextDark, centred:=True)
-            Write(g, If(_settings.Coil = MepCoil.Butterfly, "Pfeil: Strom im Gehirn", "Pfeil: Strom in der Spule"), Theme.FontSmall, EvokedArt.TopX, 23, Theme.TextMuted, centred:=True)
+            If HasRoomForText() Then Write(g, If(_settings.Coil = MepCoil.Butterfly, "Pfeil: Strom im Gehirn", "Pfeil: Strom in der Spule"), Theme.FontSmall, EvokedArt.TopX, 23, Theme.TextMuted, centred:=True)
             Write(g, "links", Theme.FontSmall, EvokedArt.TopX - 84, 222, Theme.TextMuted, centred:=True)
             Write(g, "rechts", Theme.FontSmall, EvokedArt.TopX + 82, 222, Theme.TextMuted, centred:=True)
             Dim onRight = _settings.Side = 1

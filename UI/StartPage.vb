@@ -1,5 +1,6 @@
 Option Strict On
 
+Imports System.Diagnostics
 Imports System.Drawing
 Imports System.Windows.Forms
 Imports NeuroSim.Services
@@ -202,6 +203,7 @@ Namespace UI
     ''' <summary>
     ''' Karte eines Lernbereichs auf der Startseite: Beispielkurve, Name, Inhalt, Umfang und die beiden Wege hinein.
     ''' Die Schaltflächen stehen am unteren Rand, damit sie auf allen Karten auf einer Höhe liegen.
+    ''' Fährt die Maus auf die Karte, bewegt sich die Kurve einmal: Das EEG läuft durch, eine Reizantwort wird neu ausgelöst.
     ''' </summary>
     Friend Class StartCard
         Inherits Panel
@@ -211,9 +213,18 @@ Namespace UI
 
         Private Const Inset As Integer = 18
         Private Const ButtonHeight As Integer = 38
+        ''' <summary>Laufendes Signal: ms je Kartenbreite (Echtzeit, eine Karte zeigt eine Sekunde).</summary>
+        Private Const ScrollMs As Integer = 1000
+        ''' <summary>Reizantwort: Dauer des Aufbaus in ms, stark verlangsamt.</summary>
+        Private Const ResponseMs As Integer = 1500
+        Private Const StimulusMs As Integer = 450
 
         Private ReadOnly _area As AreaPage
+        Private Const CurvePoints As Integer = 220
         Private ReadOnly _curve As Single()
+        Private ReadOnly _timer As New System.Windows.Forms.Timer() With {.Interval = 15}
+        Private ReadOnly _clock As New Stopwatch()
+        Private _hovered As Boolean
         Private ReadOnly _name As New Label()
         Private ReadOnly _summary As New Label()
         Private ReadOnly _extent As New Label()
@@ -225,7 +236,7 @@ Namespace UI
 
         Public Sub New(area As AreaPage)
             _area = area
-            _curve = area.PreviewCurve(220)
+            _curve = area.PreviewCurve(CurvePoints)
             DoubleBuffered = True
             ResizeRedraw = True
             ' Die Ecken außerhalb der Rundung füllt OnPaintBackground mit der Farbe der Seite
@@ -246,6 +257,45 @@ Namespace UI
             _btnFree.AccessibleDescription = $"{area.Title}: alle Regler frei, mit laufender Erklärung"
             AddHandler _btnFree.Click, Sub() RaiseEvent Chosen(False)
             Controls.AddRange({_name, _summary, _extent, _btnLessons, _btnFree})
+
+            ' Beschriftungen und Schaltflächen gehören zur Karte: Der Wechsel dorthin zählt nicht als Verlassen
+            For Each c In Controls.Cast(Of Control)().Append(Me)
+                AddHandler c.MouseEnter, Sub() UpdateHover()
+                AddHandler c.MouseLeave, Sub() UpdateHover()
+            Next
+            AddHandler _timer.Tick, Sub() ShowProgress()
+        End Sub
+
+        Private Sub UpdateHover()
+            Dim inside = ClientRectangle.Contains(PointToClient(MousePosition))
+            If inside AndAlso Not _hovered AndAlso Not _clock.IsRunning Then
+                _clock.Restart()
+                _timer.Start()
+            End If
+            _hovered = inside
+        End Sub
+
+        Private Sub ShowProgress()
+            If _clock.ElapsedMilliseconds >= If(_area.PreviewWidths > 1, ScrollMs * _area.PreviewWidths, ResponseMs) Then StopRun()
+            Invalidate(New Rectangle(0, 0, Width, Px(Inset) + CurveHeight + Px(8)))
+        End Sub
+
+        Private Sub StopRun()
+            _timer.Stop()
+            _clock.Reset()
+        End Sub
+
+        ''' <summary>Beim Verlassen der Startseite anhalten, damit die Kurve danach wieder in Ruhe steht.</summary>
+        Protected Overrides Sub OnVisibleChanged(e As EventArgs)
+            MyBase.OnVisibleChanged(e)
+            If Visible Then Return
+            StopRun()
+            _hovered = False
+        End Sub
+
+        Protected Overrides Sub Dispose(disposing As Boolean)
+            If disposing Then _timer.Dispose()
+            MyBase.Dispose(disposing)
         End Sub
 
         Public Sub FocusLessons()
@@ -289,10 +339,47 @@ Namespace UI
                 g.DrawPath(p, path)
             End Using
 
-            Dim mid = Px(Inset) + CurveHeight / 2.0F, amp = CurveHeight * 0.45F
-            Dim stepX = (Width - 2.0F * Px(Inset)) / (_curve.Length - 1)
+            g.SetClip(New RectangleF(Px(Inset) - sc, 0, Width - 2 * Px(Inset) + 2 * sc, Height))
             Using p As New Pen(Theme.Accent, 2 * sc) With {.LineJoin = Drawing2D.LineJoin.Round}
-                g.DrawLines(p, _curve.Select(Function(v, i) New PointF(Px(Inset) + i * stepX, mid - v * amp)).ToArray())
+                If Not _clock.IsRunning Then
+                    g.DrawLines(p, CurveFrom(0))
+                ElseIf _area.PreviewWidths > 1 Then
+                    g.DrawLines(p, CurveFrom(_clock.ElapsedMilliseconds / CSng(ScrollMs) * CurvePoints))
+                Else
+                    DrawResponse(g, p, sc)
+                End If
+            End Using
+            g.ResetClip()
+        End Sub
+
+        ''' <summary>Sichtbarer Ausschnitt der Kurve ab diesem Punkt (auch zwischen zwei Punkten), am Ende geht es vorn weiter.</summary>
+        Private Function CurveFrom(start As Single) As PointF()
+            Dim first = CInt(Math.Floor(start)), part = start - first
+            Dim mid = Px(Inset) + CurveHeight / 2.0F, amp = CurveHeight * 0.45F
+            Dim stepX = (Width - 2.0F * Px(Inset)) / (CurvePoints - 1)
+            Return Enumerable.Range(0, CurvePoints + If(part > 0, 1, 0)).
+                Select(Function(i) New PointF(Px(Inset) + (i - part) * stepX, mid - _curve((first + i) Mod _curve.Length) * amp)).ToArray()
+        End Function
+
+        ''' <summary>Reiz am linken Rand, danach baut sich die Antwort von links nach rechts auf. Die alte Kurve bleibt blass stehen.</summary>
+        Private Sub DrawResponse(g As Graphics, p As Pen, sc As Single)
+            Dim points = CurveFrom(0)
+            Using pale As New Pen(Theme.GridMajor, 1.5F * sc) With {.LineJoin = Drawing2D.LineJoin.Round}
+                g.DrawLines(pale, points)
+            End Using
+            Dim shown = Math.Min(points.Length, CInt(_clock.ElapsedMilliseconds * points.Length \ ResponseMs) + 2)
+            g.DrawLines(p, points.Take(shown).ToArray())
+            Dim head = points(shown - 1)
+            Using b As New SolidBrush(Theme.Accent)
+                g.FillEllipse(b, head.X - 4 * sc, head.Y - 4 * sc, 8 * sc, 8 * sc)
+            End Using
+
+            Dim fade = 1 - _clock.ElapsedMilliseconds / CSng(StimulusMs)
+            If fade <= 0 Then Return
+            Dim x = Px(Inset) + 10 * sc, y = Px(Inset) * 0.4F
+            Dim bolt = {(4, 0), (-5, 13), (0, 13), (-3, 24), (7, 9), (1, 9)}.Select(Function(q) New PointF(x + q.Item1 * sc, y + q.Item2 * sc)).ToArray()
+            Using b As New SolidBrush(Color.FromArgb(CInt(255 * Math.Min(1, fade * 2)), Theme.TipAccent))
+                g.FillPolygon(b, bolt)
             End Using
         End Sub
 
