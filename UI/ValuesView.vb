@@ -10,9 +10,21 @@ Namespace UI
     Public Class ValuesView
         Inherits Control
 
-        Public Const RowPixels As Integer = 24
+        Private _compact As Boolean
 
-        Private _rows As New List(Of NerveValue)
+        ''' <summary>Für niedrige Fenster: engere Zeilen, keine Fußnote.</summary>
+        Public Property Compact As Boolean
+            Get
+                Return _compact
+            End Get
+            Set(value As Boolean)
+                If value = _compact Then Return
+                _compact = value
+                Invalidate()
+            End Set
+        End Property
+
+        Private _rows As New List(Of MeasuredValue)
 
         Public Sub New()
             SetStyle(ControlStyles.AllPaintingInWmPaint Or ControlStyles.OptimizedDoubleBuffer Or ControlStyles.UserPaint Or ControlStyles.ResizeRedraw, True)
@@ -20,12 +32,16 @@ Namespace UI
             TabStop = False
         End Sub
 
-        ''' <summary>Höhe (bei 96 dpi) für Kopfzeile, die Werte und die Fußnote.</summary>
-        Public Shared Function HeightFor(rowCount As Integer) As Integer
-            Return 8 + RowPixels * (rowCount + 2)
+        Private Function RowPixels() As Integer
+            Return If(_compact, 19, 24)
         End Function
 
-        Public Sub SetRows(rows As List(Of NerveValue))
+        ''' <summary>Höhe (bei 96 dpi) für Kopfzeile, die Werte und die Fußnote.</summary>
+        Public Function HeightFor(rowCount As Integer) As Integer
+            Return 8 + RowPixels() * (rowCount + If(_compact, 1, 2))
+        End Function
+
+        Public Sub SetRows(rows As List(Of MeasuredValue))
             _rows = rows
             AccessibleDescription = String.Join("; ", rows.Select(Function(r) $"{r.Name}: {r.Value}{If(r.State = ValueState.Abnormal, " (auffällig)", "")}, Grenzwert {r.Limit}"))
             Invalidate()
@@ -35,7 +51,7 @@ Namespace UI
             Dim g = e.Graphics
             g.Clear(BackColor)
             Dim s = DeviceDpi / 96.0F
-            Dim h = RowPixels * s
+            Dim h = RowPixels() * s
             Dim left = 14 * s, total = Width - 2 * left
             Dim cols = {left, left + total * 0.4F, left + total * 0.66F, left + total}
             Dim y = 6 * s
@@ -56,6 +72,7 @@ Namespace UI
                 TextRenderer.DrawText(g, r.Limit, Theme.FontSmall, cell(2), Theme.TextMuted, Flags)
                 y += h
             Next
+            If _compact Then Return
             TextRenderer.DrawText(g, "Leitlinie: DGKN oder AWMF mit DGKN. Im Alltag gelten die Grenzwerte des eigenen Labors.", Theme.FontSmall,
                                   New Rectangle(CInt(left), CInt(y), CInt(total), CInt(h)), Theme.TextMuted, Flags)
         End Sub

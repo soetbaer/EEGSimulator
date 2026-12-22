@@ -3,7 +3,7 @@
 Zielgruppe: Medizinische Technologinnen und Technologen für Funktionsdiagnostik (MTF, früher MTA-F), MFA und weiteres Fachpersonal in der Neurophysiologie, keine Techniker.
 Grundsatz: **Erst sehen, dann verstehen.** Keine Formeln im Vordergrund, sondern Bilder, Vergleiche und sofortiges Ausprobieren.
 
-Die Abschnitte 1 bis 4 beschreiben den Bereich EEG, Abschnitt 5 die Neurographie.
+Die Abschnitte 1 bis 4 beschreiben den Bereich EEG, Abschnitt 5 die Neurographie, Abschnitt 6 die evozierten Potentiale.
 
 ## 1. Didaktischer Aufbau
 
@@ -256,3 +256,38 @@ Wo sich Quellen widersprechen, gilt die neuere Leitlinie: Das DGKN-Buch von 2014
 - Sensible Messungen sind antidrom dargestellt. Eine überlagerte Muskelantwort und der H-Reflex sind nicht simuliert.
 - Häufigkeit und Streuung der F-Wellen, die A-Welle und die Verspätung bei Schädigung nahe der Wurzel sind Modellannahmen.
 - Das Schema von Arm und Bein ist nicht maßstäblich: Hand und Fuß sind größer gezeichnet, Nervenverlauf und Muskeln vereinfacht.
+
+## 6. Evozierte Potentiale: VEP
+
+### Didaktischer Aufbau
+
+Erst das Mitteln, dann Elektroden und Kurve, danach alles, was die Kurve verfälscht: Raum, Monitor, Auge und Mitarbeit. Daraus folgt, warum jedes Labor eigene Normwerte braucht. Zuletzt kommen die Befunde. Fast jede Lektion beginnt mit einem Fehler, den die Lernenden selbst beheben. Die Live-Erklärung nennt Fehler der Untersuchung immer vor auffälligen Werten, und ein Fehler der Untersuchung wird nie als Befund angezeigt.
+
+### Simulationsmodell
+
+- **Antwort:** N75, P100 und N145 als Summe glockenförmiger Wellen, dazu EEG-Rauschen, Netzbrummen und Muskelaktivität. Das Rauschen sinkt mit der Wurzel aus der Zahl der Mittelungen. Angezeigt werden je Auge zwei unabhängige Durchgänge; gemessen wird an ihrem Mittelwert.
+- **Sehwinkel:** aus Kantenlänge und Abstand berechnet. Je halbem Sehwinkel kommt die P100 rund 5 ms später.
+- **Bedingungen:** Kontrast, Raumlicht, Monitorverzug, Brille, Pupille und Blick verschieben die P100 und ändern ihre Größe.
+- **Reizfrequenz:** Bei 2,0 je Sekunde fällt jeder Reiz auf dieselbe Stelle der Netzspannung, das Brummen bleibt. Bei 8,3 je Sekunde überlagern sich die Antworten.
+- **Ohne Augenklappe** addieren sich die Antworten beider Augen. Ein einseitiger Schaden wird dadurch unsichtbar.
+- **W-Form:** entsteht an der Referenz Fz und verschwindet mit den Ohren als Referenz.
+- **Eigene Normwerte:** eine Zufallsgruppe gesunder Personen um die P100, die unter den eingestellten Bedingungen herauskommt. Grenze = Mittelwert + 2,5 Standardabweichungen. Die Bedingungen werden mitgespeichert.
+
+### Quellen der Werte
+
+| Wert | Quelle |
+|---|---|
+| Augen einzeln, 100 cm Abstand, Karos 15 × 15 mm, Reizfeld 15 × 12°, 1 bis 2 Reize je Sekunde (ungerade, z. B. 1,7), Oz gegen Fz oder Ohren, Erde Cz, unter 5 kΩ, Filter höchstens 0,5 bis mindestens 100 Hz, 250 oder 500 ms, 50 bis 100 Mittelungen, mindestens einmal wiederholt mit höchstens 3 ms und 20 % Abweichung, negativ nach oben | Bischoff, Straube (Hrsg.), Leitlinien Klinische Neurophysiologie, 2014 (im Auftrag der DGKN), Kapitel A-5 |
+| Raum leicht abgedunkelt und gleichbleibend, Sehschärfe mindestens 0,3, Normwerte an mindestens 10 gesunden Personen prüfen, Amplitudenunterschied über 50 % auffällig | Weise et al., Evozierte Potenziale: Reminder und Update, Klinische Neurophysiologie 2021; 52: 195–211 (von der DGKN 2023 als Richtlinie veröffentlicht) |
+| Grenze der P100 114 ms, Seitenunterschied höchstens 8 ms, W-Form (3 bis 5 %, Gipfel höchstens 10 ms auseinander), Wirkung von Abstand, Kontrast, Pupille und Blick, Tabelle der Abstände | Milnik, Elektrophysiologie in der Praxis, 2. Auflage 2012 |
+| Streuung gesunder Personen (4,8 ms), P100 bei kleinen Karos (103,7 ± 6,6 ms), Verzug von Flachbildschirmen (8 bis 10 ms) | Skript Evozierte Potentiale, FND-Kurs 2022 (Werte nach Lowitzsch 1990); Grenze bei kleinen Karos daraus gerundet: 120 ms |
+| Kontrast mindestens 80 %, mittlere Leuchtdichte 50 cd/m² | ISCEV-Standard VEP, 2025 |
+
+Wo sich Quellen widersprechen, gilt die DGKN: Der ISCEV-Standard zeigt positiv nach oben, NeuroSim negativ nach oben. Das DGKN-Buch von 2014 nennt bei der Wiederholung im Text 3 ms, in einer Tabelle 1 ms; NeuroSim verwendet 3 ms. Bei der Sehschärfe gilt der neuere Wert 0,3 statt 0,5.
+
+### Bewusste Vereinfachungen
+
+- Form der Antwort, Rauschen und Ausmaß der Verschiebungen sind Modellannahmen, die sich an den Angaben der Quellen orientieren.
+- Ein Kanal (Oz). O1 und O2, Halbfeldreizung und Blitz-VEP sind nicht enthalten.
+- Alter, Geschlecht und Kopfgröße sind nicht berücksichtigt.
+- Die Zeichnung ist nicht maßstäblich, der Abstand zum Monitor gerafft.

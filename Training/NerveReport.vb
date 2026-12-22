@@ -13,7 +13,7 @@ Namespace Training
     End Enum
 
     ''' <summary>Eine Zeile der Messwert-Tabelle.</summary>
-    Public NotInheritable Class NerveValue
+    Public NotInheritable Class MeasuredValue
         Public Property Name As String = ""
         Public Property Value As String = ""
         Public Property Limit As String = ""
@@ -29,8 +29,8 @@ Namespace Training
             Return value.ToString("F" & digits, De)
         End Function
 
-        Private Function Row(name As String, value As Double, unit As String, digits As Integer, limit As Double, isMinimum As Boolean, source As String) As NerveValue
-            Dim r As New NerveValue With {.Name = name}
+        Private Function Row(name As String, value As Double, unit As String, digits As Integer, limit As Double, isMinimum As Boolean, source As String) As MeasuredValue
+            Dim r As New MeasuredValue With {.Name = name}
             If limit > 0 Then
                 r.Limit = $"{If(isMinimum, "mindestens", "höchstens")} {Num(limit, If(limit = Math.Floor(limit) AndAlso digits = 0, 0, 1))} {unit} ({source})"
             Else
@@ -49,9 +49,9 @@ Namespace Training
             Return r
         End Function
 
-        Public Function Rows(s As NerveSettings, result As NerveResult) As List(Of NerveValue)
+        Public Function Rows(s As NerveSettings, result As NerveResult) As List(Of MeasuredValue)
             Dim study = s.Study
-            Dim list As New List(Of NerveValue)
+            Dim list As New List(Of MeasuredValue)
             Dim first = result.Traces(0)
             Dim amplitude = If(first.Measurable, first.Amplitude, Double.NaN)
             If result.F IsNot Nothing Then Return FRows(s, result, amplitude)
@@ -76,11 +76,11 @@ Namespace Training
             Return list
         End Function
 
-        Private Function FRows(s As NerveSettings, result As NerveResult, amplitude As Double) As List(Of NerveValue)
+        Private Function FRows(s As NerveSettings, result As NerveResult, amplitude As Double) As List(Of MeasuredValue)
             Dim study = s.Study, f = result.F
             Dim ofLeg = If(study.F.DependsOnSize, $", {FWaveNorm.BodySizes(s.BodySize).Substring(4)}", "")
             Dim shortest = f.Latency(s, 1), m = If(result.Traces(0).Measurable, result.Latency(s, 0), Double.NaN)
-            Dim list As New List(Of NerveValue) From {
+            Dim list As New List(Of MeasuredValue) From {
                 Row("DML der M-Antwort", m, "ms", 1, study.LatencyLimit, False, study.MainSource),
                 Row("Amplitude der M-Antwort", amplitude, "mV", 1, study.AmplitudeLimit, True, NerveCatalog.SourceBook),
                 Row("Kürzeste F-Latenz", shortest, "ms", 1, study.F.LatencyLimit(study.F.Index(s.BodySize)), False, NerveCatalog.SourceBook & ofLeg),
@@ -89,7 +89,7 @@ Namespace Training
             list(3).Limit = "ohne festen Grenzwert"
             If f.Readable AndAlso f.Count = 0 Then list(2).Value = "keine F-Welle"
 
-            Dim persistence As New NerveValue With {.Name = "Persistenz", .Limit = $"über 50 % ({NerveCatalog.SourceMilnik})", .Value = NotMeasurable}
+            Dim persistence As New MeasuredValue With {.Name = "Persistenz", .Limit = $"über 50 % ({NerveCatalog.SourceMilnik})", .Value = NotMeasurable}
             If f.Readable Then
                 persistence.Value = $"{f.Count} von {f.Latencies.Length}, {Num(f.Persistence, 0)} %"
                 persistence.State = If(f.Persistence > 50, ValueState.Normal, ValueState.Abnormal)
@@ -116,12 +116,12 @@ Namespace Training
             Return If(s.NerveId = NerveId.Ulnar, 1, 0)
         End Function
 
-        Private Function AmplitudeDrop(s As NerveSettings, result As NerveResult) As NerveValue
+        Private Function AmplitudeDrop(s As NerveSettings, result As NerveResult) As MeasuredValue
             Dim drop = DropPercent(s, result)
             Dim ulnar = (s.NerveId = NerveId.Ulnar)
             ' Leitlinien: am Ellenbogen auffällig ab 20 %, sonst spricht erst ein Abfall über 50 % für einen Leitungsblock
             Dim limit = If(ulnar, 20, 50)
-            Dim r As New NerveValue With {.Name = $"Amplitudenabfall {DropReference(s) + 1} bis {s.Study.Stimuli.Length}", .Limit = $"{If(ulnar, "unter", "höchstens")} {limit} % ({NerveCatalog.SourceGuideline})"}
+            Dim r As New MeasuredValue With {.Name = $"Amplitudenabfall {DropReference(s) + 1} bis {s.Study.Stimuli.Length}", .Limit = $"{If(ulnar, "unter", "höchstens")} {limit} % ({NerveCatalog.SourceGuideline})"}
             If Double.IsNaN(drop) Then
                 r.Value = NotMeasurable
             Else

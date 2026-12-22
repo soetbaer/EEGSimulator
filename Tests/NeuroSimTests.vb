@@ -823,4 +823,145 @@ Public Class NeuroSimTests
         Next
     End Sub
 
+    ' ---------- VEP ----------
+
+    Private Shared Function Vep(Optional edit As Action(Of VepSettings) = Nothing) As (S As VepSettings, R As VepResult)
+        Dim s As New VepSettings()
+        If edit IsNot Nothing Then edit(s)
+        Return (s, VepSimulator.Compute(s))
+    End Function
+
+    <Fact>
+    Public Sub Sehwinkel_und_Abstand_passen_zusammen()
+        ' Milnik: 1,5 cm Kantenlänge und 50 Bogenminuten ergeben 103 cm
+        For Each pair In {(Mm:=15.0, Cm:=103), (Mm:=13.0, Cm:=89), (Mm:=10.0, Cm:=69)}
+            Assert.Equal(pair.Cm, CInt(New VepSettings With {.CheckMm = pair.Mm}.IdealDistanceCm))
+        Next
+        Assert.InRange(New VepSettings().CheckMinutes, 50, 53)
+        Assert.InRange(New VepSettings With {.CheckMm = 4.4}.CheckMinutes, 14, 16)
+    End Sub
+
+    <Fact>
+    Public Sub VEP_Standarduntersuchung_ist_unauffaellig()
+        Dim v = Vep()
+        Assert.Empty(VepReport.TechnicalProblems(v.S, v.R))
+        Assert.Equal(VepReport.RowCount, VepReport.Rows(v.S, v.R).Count)
+        Assert.DoesNotContain(VepReport.Rows(v.S, v.R), Function(x) x.State = ValueState.Abnormal)
+        For eye = 0 To 1
+            Assert.InRange(v.R.Latency(v.S, eye, 1), 97, 105)
+            Assert.InRange(v.R.Latency(v.S, eye, 0), 68, 80)
+            ' P100 ist positiv
+            Assert.True(v.R.Eyes(eye).Mean(CInt(v.R.Latency(v.S, eye, 1) / VepSimulator.StepMs)) > 3)
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub VEP_Bedingungen_verschieben_die_P100_in_die_richtige_Richtung()
+        Dim normal = Vep()
+        Dim shift = Function(edit As Action(Of VepSettings)) As Double
+                        Dim v = Vep(edit)
+                        Assert.NotEmpty(VepReport.TechnicalProblems(v.S, v.R))
+                        Return v.R.Latency(v.S, 0, 1) - normal.R.Latency(normal.S, 0, 1)
+                    End Function
+        Assert.InRange(shift(Sub(s) s.DistanceCm = 65), -6, -1)
+        Assert.InRange(shift(Sub(s) s.DistanceCm = 140), 1, 6)
+        Assert.InRange(shift(Sub(s) s.Contrast = 40), 4, 10)
+        Assert.InRange(shift(Sub(s) s.Room = VepRoom.Bright), 2, 9)
+        Assert.InRange(shift(Sub(s) s.LagCorrected = False), 7, 12)
+        Assert.InRange(shift(Sub(s) s.Glasses = False), 6, 15)
+        Assert.InRange(shift(Sub(s) s.Pupil = VepPupil.Narrow), 6, 13)
+        Assert.InRange(shift(Sub(s) s.Pupil = VepPupil.Wide), -11, -5)
+        Assert.InRange(shift(Sub(s) s.Gaze = VepGaze.Wandering), 5, 20)
+        Assert.InRange(shift(Sub(s) s.HighCut = 30), 2, 6)
+    End Sub
+
+    <Fact>
+    Public Sub VEP_ohne_Antwort_bei_falschem_Blick_schnellem_Reiz_oder_fehlendem_Mitteln()
+        For Each edit In New Action(Of VepSettings)() {Sub(s) s.Gaze = VepGaze.Away, Sub(s) s.Gaze = VepGaze.Low, Sub(s) s.Rate = 8.3, Sub(s) s.Averages = 1}
+            Dim v = Vep(edit)
+            Assert.False(v.R.AllMeasurable)
+            Assert.NotEmpty(VepReport.TechnicalProblems(v.S, v.R))
+            ' ein Fehler der Untersuchung ist kein Befund
+            Assert.DoesNotContain(VepReport.Rows(v.S, v.R), Function(x) x.State = ValueState.Abnormal)
+        Next
+        ' zu tiefer Blick kehrt die Kurve um
+        Dim normal = Vep().R.Eyes(0).Mean, low = Vep(Sub(s) s.Gaze = VepGaze.Low).R.Eyes(0).Mean
+        Assert.True(normal(202) > 3 AndAlso low(202) < -3)
+    End Sub
+
+    <Fact>
+    Public Sub Mitteln_macht_die_Durchgaenge_gleicher()
+        Dim spread = Function(n As Integer) As Double
+                         Dim e = Vep(Sub(s) s.Averages = n).R.Eyes(0)
+                         Return Math.Sqrt(e.Runs(0).Select(Function(v, i) (v - e.Runs(1)(i)) ^ 2).Average())
+                     End Function
+        Assert.InRange(spread(25) / spread(100), 1.6, 2.4)
+        Dim few = Vep(Sub(s) s.Averages = 25), many = Vep()
+        Assert.True(VepReport.RunDifference(few.R) > VepReport.RunLimit)
+        Assert.True(VepReport.RunDifference(many.R) <= VepReport.RunLimit)
+    End Sub
+
+    <Fact>
+    Public Sub Netzbrummen_bleibt_nur_bei_geradem_Reiztakt()
+        Assert.True(VepSimulator.LocksToMains(2))
+        Assert.False(VepSimulator.LocksToMains(1.7))
+    End Sub
+
+    <Fact>
+    Public Sub VEP_Befunde_zeigen_das_richtige_Muster()
+        Dim abnormal = Function(finding As VepFinding) As String
+                           Dim v = Vep(Sub(s) s.Finding = finding)
+                           Assert.Empty(VepReport.TechnicalProblems(v.S, v.R))
+                           Return String.Join("; ", VepReport.Rows(v.S, v.R).Where(Function(x) x.State = ValueState.Abnormal).Select(Function(x) x.Name))
+                       End Function
+        Assert.Equal("P100 rechtes Auge; Seitenunterschied der P100", abnormal(VepFinding.Demyelination))
+        Assert.Equal("P100 rechtes Auge", abnormal(VepFinding.Loss))
+        Assert.Equal("Seitenunterschied der Amplitude", abnormal(VepFinding.AxonLoss))
+        Assert.Equal("", abnormal(VepFinding.WShape))
+        ' ohne Augenklappe verdeckt das gesunde Auge den Schaden
+        Dim open = Vep(Sub(s)
+                           s.Finding = VepFinding.Demyelination
+                           s.Patched = False
+                       End Sub)
+        Assert.True(open.R.Latency(open.S, 0, 1) < VepReport.LimitLarge)
+        Assert.Contains(VepReport.TechnicalProblems(open.S, open.R), Function(t) t.Contains("nicht abgedeckt"))
+    End Sub
+
+    <Fact>
+    Public Sub Eigene_Normwerte_gelten_nur_unter_ihren_Bedingungen()
+        Dim s As New VepSettings With {.LagCorrected = False}
+        s.Norm = VepSimulator.CollectNorm(s, 40)
+        Assert.InRange(s.Norm.Mean, 107, 113)
+        Assert.InRange(s.Norm.Sd, 3.5, 6)
+        Assert.Equal(s.Norm.Mean + 2.5 * s.Norm.Sd, s.Norm.Limit, 6)
+        Assert.Empty(VepReport.TechnicalProblems(s, VepSimulator.Compute(s)))
+        ' die untersuchte Person ändert daran nichts, der Raum schon
+        s.Finding = VepFinding.Demyelination
+        Assert.Empty(VepReport.TechnicalProblems(s, VepSimulator.Compute(s)))
+        s.DistanceCm = 90
+        Assert.Contains(VepReport.TechnicalProblems(s, VepSimulator.Compute(s)), Function(t) t.Contains("eigenen Normwerte"))
+    End Sub
+
+    <Fact>
+    Public Sub VEP_Marker_von_Hand_werden_geprueft()
+        Dim v = Vep(Sub(s) s.Markers(0)(1) = 122)
+        Assert.Contains(VepReport.TechnicalProblems(v.S, v.R), Function(t) t.Contains("P100") AndAlso t.Contains("zu spät"))
+        Dim copy = v.S.Clone()
+        copy.Markers(0)(1) = 100
+        Assert.Equal(122.0, v.S.Markers(0)(1).Value)
+    End Sub
+
+    <Fact>
+    Public Sub VEP_Lektionen_sind_vollstaendig()
+        Dim lessons = VepLessons.Create()
+        Dim changes = Enumerable.Range(1, lessons.Count - 1).Count(Function(i) lessons(i).Chapter <> lessons(i - 1).Chapter)
+        Assert.Equal(lessons.Select(Function(l) l.Chapter).Distinct().Count(), changes + 1)
+        For Each l In lessons
+            Assert.InRange(l.RightTab, 0, 2)
+            Assert.Contains(l.PointKey, "ARE123")
+            Assert.NotEmpty(l.Blocks)
+            Assert.NotEmpty(VepReport.Describe(l.Preset, VepSimulator.Compute(l.Preset)))
+        Next
+    End Sub
+
 End Class

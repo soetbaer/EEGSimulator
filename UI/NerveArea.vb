@@ -602,7 +602,7 @@ Namespace UI
             If _result.F Is Nothing Then _curves.SetData(_settings, _result) Else _fwaves.SetData(_settings, _result)
             Dim rows = NerveReport.Rows(_settings, _result)
             _values.SetRows(rows)
-            Dim h = CInt(ValuesView.HeightFor(rows.Count) * DeviceDpi / 96.0F)
+            Dim h = CInt(_values.HeightFor(rows.Count) * DeviceDpi / 96.0F)
             If _valueCard.Height <> h Then _valueCard.Height = h
             UpdateInfo(resetScroll:=False)
         End Sub

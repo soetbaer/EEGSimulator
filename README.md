@@ -2,10 +2,11 @@
 
 # NeuroSim
 
-**EEG und Neurographie am Simulator verstehen.**
+**EEG, Neurographie und evozierte Potentiale am Simulator verstehen.**
 
 NeuroSim ist eine interaktive Schulungsanwendung (VB.NET, WinForms, .NET 8) für Medizinische Technologinnen und Technologen für Funktionsdiagnostik (MTF) und weiteres Fachpersonal in der Neurophysiologie.
 Im Bereich **Neurographie** reizt man sechs Standardnerven (Medianus, Ulnaris, Radialis, Peronaeus, Tibialis, Suralis), misst F-Wellen, setzt Latenzmarker und vergleicht die Messwerte mit Grenzwerten.
+Im Bereich **Evozierte Potentiale** leitet man das VEP ab: Untersuchungsraum, Monitor und Abstand einrichten, jedes Auge einzeln messen, mitteln, ausmessen und eigene Normwerte ermitteln.
 Im Bereich **EEG** zeigt sie an simulierten Kurven, wie die Aufnahmekette arbeitet und wie sich diese Einstellungen auswirken:
 - **Verstärker (Headbox)**: Differenzverstärker, Gleichtaktunterdrückung, die beiden Eingänge eines Kanals einzeln sichtbar
 - **Verschaltungen (Montagen)**: Längsreihe, Querreihe, Ohrreferenz, Vertexreferenz (Cz), Durchschnittsreferenz (AV), Quellenableitung
@@ -30,7 +31,7 @@ Weil die EXE nicht signiert ist, zeigt Windows beim ersten Start eventuell den H
 
 ## Bedienung
 
-- Beim Start zeigt NeuroSim eine **Startseite** mit einer Karte je Bereich (EEG und Neurographie). Dort wählt man zwischen den Lektionen und „Freier Simulator“. Über **Startseite** in der Kopfzeile kommt man jederzeit zurück; solange das Programm läuft, geht es mit „Weiter mit Lektion …“ an derselben Stelle weiter. Ist der Schalter „Startseite beim Start anzeigen“ aus, öffnet NeuroSim künftig direkt Lektion 1. Wieder einschalten lässt sich die Startseite im Info-Dialog (`F1`).
+- Beim Start zeigt NeuroSim eine **Startseite** mit einer Karte je Bereich (EEG, Neurographie, Evozierte Potentiale). Dort wählt man zwischen den Lektionen und „Freier Simulator“. Über **Startseite** in der Kopfzeile kommt man jederzeit zurück; solange das Programm läuft, geht es mit „Weiter mit Lektion …“ an derselben Stelle weiter. Ist der Schalter „Startseite beim Start anzeigen“ aus, öffnet NeuroSim künftig direkt Lektion 1. Wieder einschalten lässt sich die Startseite im Info-Dialog (`F1`).
 - **Lektionen** (im Bereich EEG 36 Lektionen in sechs Kapiteln: Grundlagen, Verstärker und Impedanz, Verschaltungen, Filter, Provokation: Augen, HV und FS, Darstellung und Praxis): links lesen, rechts ausprobieren. Mit „Weiter“ geht es zur nächsten Lektion. „Lektion zurücksetzen“ stellt den Ausgangszustand wieder her. Ein Klick auf den Kapitelnamen über dem Text öffnet die **Übersicht** aller Kapitel und Lektionen.
 - **Simulator** (Umschalter oben links): Verschaltung, alle Regler und Signal-Bausteine sind frei wählbar.
 - Ein Klick auf einen **Kanalnamen** wählt den Kanal für die Frequenz-Ansicht und markiert seine Eingänge im Kopfschema der Verschaltung.
@@ -53,6 +54,13 @@ Weil die EXE nicht signiert ist, zeigt Windows beim ersten Start eventuell den H
 - Rechte Leiste: **Ableitung** (Nerv, motorisch, sensibel oder F-Welle, Temperatur, Elektroden, Strecken), **Gerät** (Reizort, Reizstärke, Reizdauer, Mitteln, Verstärkung) und **Signal** (Befund).
 - **F-Welle** (N. medianus, ulnaris, peronaeus und tibialis): 10 oder 20 Einzelreize untereinander, links die M-Antwort, rechts zehnfach vergrößert die F-Wellen. Drei Marker messen M-Antwort, kürzeste und längste F-Latenz; `↑` / `↓` wechselt den Marker.
 - **Grenzwerte:** Wo eine Leitlinie der DGKN oder mit ihrer Beteiligung Zahlen nennt, gelten diese, sonst Beispielwerte aus den Lehrbüchern. Die Herkunft steht an jedem Wert.
+
+### Evozierte Potentiale
+
+- Bisher das **VEP** (Schachbrett-Musterumkehr) mit 20 **Lektionen** in sechs Kapiteln: Aus Rauschen wird Antwort, VEP ableiten, Raum und Monitor, Auge und Mitarbeit, Eigene Normwerte, Befunde erkennen. SEP und AEP sind noch nicht enthalten.
+- Das **Bild** zeigt die Person vor dem Monitor mit Oz (A, −), Fz (R, +) und Erde (Cz), daneben ihre Augen und das, was sie sieht. Raumlicht, Abstand, Augenklappe, Brille, Pupillen und Blick ändern sich mit den Einstellungen.
+- Die **Kurven** beider Augen stehen untereinander, negativ nach oben, je zwei Durchgänge übereinander. Die Marker N75 und P100 lassen sich ziehen oder mit den Pfeiltasten verschieben.
+- **Eigene Normwerte:** Im Reiter **Signal** misst man 10, 20 oder 40 gesunde Personen unter den eingestellten Bedingungen. Die Grenze ist der Mittelwert plus 2,5 Standardabweichungen. Ändern sich die Bedingungen, meldet das Programm, dass die Normwerte nicht mehr gelten.
 
 ## Info, Lizenz und Updates
 
@@ -94,13 +102,13 @@ Bei jedem Push baut GitHub Actions (`.github/workflows/ci.yml`) die Anwendung un
 | Ordner | Inhalt |
 |---|---|
 | `Dsp/` | Filter (Hochpass/Tiefpass/Notch), FFT, EKG-Template-Subtraktion |
-| `Simulation/` | Generator des simulierten EEG an den 21 Elektroden (`EegSimulator.vb`), Elektroden und ihre Lage (`Head.vb`), Verschaltungen (`Montage.vb`); Nerven mit Orten und Grenzwerten (`Nerves.vb`), Reizantworten (`NerveSimulator.vb`) |
-| `Training/` | Einstellungen, Lektionstexte (`LessonCatalog.vb`), Live-Erklärungen (`Explainer.vb`); Neurographie: `NerveLessons.vb`, Messwerte und Erklärungen `NerveReport.vb` |
+| `Simulation/` | Generator des simulierten EEG an den 21 Elektroden (`EegSimulator.vb`), Elektroden und ihre Lage (`Head.vb`), Verschaltungen (`Montage.vb`); Nerven mit Orten und Grenzwerten (`Nerves.vb`), Reizantworten (`NerveSimulator.vb`); VEP und Normwerte (`VepSimulator.vb`) |
+| `Training/` | Einstellungen, Lektionstexte (`LessonCatalog.vb`), Live-Erklärungen (`Explainer.vb`); Neurographie: `NerveLessons.vb`, Messwerte und Erklärungen `NerveReport.vb`; VEP: `VepLessons.vb`, `VepReport.vb` |
 | `Services/` | Update-Funktion, Programminformationen, Texte für Quellen und Haftungsausschluss |
 | `Assets/` | Logo (`logo.svg`) und Programm-Icon |
 | `docs/` | Projektseite für GitHub Pages (`index.html`) und die Screenshots |
 | `Tests/` | Automatische Tests (xUnit) |
-| `UI/` | Hauptfenster (`MainForm.vb`) und Startseite, Grundlage aller Bereiche (`AreaPage.vb`), Bereiche EEG (`EegArea.vb`) und Neurographie (`NerveArea.vb`, `NerveSchemaView.vb`, Zeichnungen in `NerveDrawing.vb`, `NerveCurveView.vb`, `ValuesView.vb`), linke und rechte Leiste (`LessonPane.vb`, `ControlPane.vb`), EEG-Ansicht, Frequenz-Ansicht, Kopfschemata für Verschaltung und Impedanzen, Schalter, Info-Karte, Farben (`Theme.vb`) |
+| `UI/` | Hauptfenster (`MainForm.vb`) und Startseite, Grundlage aller Bereiche (`AreaPage.vb`), Bereiche EEG (`EegArea.vb`), Neurographie (`NerveArea.vb`, `NerveSchemaView.vb`, Zeichnungen in `NerveDrawing.vb`, `NerveCurveView.vb`, `FWaveView.vb`) und Evozierte Potentiale (`EvokedArea.vb`, `VepSceneView.vb`, `VepCurveView.vb`), Messwerttabelle (`ValuesView.vb`), gemeinsame Zeichenhelfer (`SchemaArt.vb`), linke und rechte Leiste (`LessonPane.vb`, `ControlPane.vb`), EEG-Ansicht, Frequenz-Ansicht, Kopfschemata für Verschaltung und Impedanzen, Schalter, Info-Karte, Farben (`Theme.vb`) |
 
 ## Anpassen
 
@@ -109,6 +117,7 @@ Bei jedem Push baut GitHub Actions (`.github/workflows/ci.yml`) die Anwendung un
 - **Verschaltungen** (Kanalfolgen, weitere Programme): `Simulation/Montage.vb` → `Montages.All`
 - **Laborstandards** (z. B. andere Standardwerte): Preset der letzten Lektion („Alles zusammen“) bzw. `SimSettings`-Vorgaben
 - **Neurographie** (Reiz- und Ableitorte, Strecken, Grenzwerte): `Simulation/Nerves.vb` → `NerveCatalog`; Lektionen: `Training/NerveLessons.vb`
+- **VEP**: Grenzwerte in `Training/VepReport.vb`, Lektionen in `Training/VepLessons.vb`
 - **Farben/Schriften**: `UI/Theme.vb`
 
 ## Ein Release veröffentlichen

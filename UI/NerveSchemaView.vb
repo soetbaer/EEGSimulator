@@ -2,7 +2,6 @@ Option Strict On
 
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
-Imports System.Globalization
 Imports System.Windows.Forms
 Imports NeuroSim.Simulation
 
@@ -15,9 +14,6 @@ Namespace UI
     Public Class NerveSchemaView
         Inherits Control
 
-        Private Shared ReadOnly Skin As Color = ColorTranslator.FromHtml("#F6E3D6")
-        Private Shared ReadOnly SkinEdge As Color = ColorTranslator.FromHtml("#C9A58D")
-        Private Shared ReadOnly SkinLine As Color = ColorTranslator.FromHtml("#D3AE97")
         Private Shared ReadOnly Pale As Color = ColorTranslator.FromHtml("#FCF3EC")
         Private Shared ReadOnly NerveColor As Color = ColorTranslator.FromHtml("#E8A317")
         Private Shared ReadOnly MuscleColor As Color = ColorTranslator.FromHtml("#DE9A8C")
@@ -119,36 +115,23 @@ Namespace UI
 
         ''' <summary>Arm oder Bein mit Knochenpunkten, Muskel und Nerv.</summary>
         Private Sub DrawLimb(g As Graphics)
-            FillShape(g, _drawing.Outline, Skin, SkinEdge, 1.6F)
-            Using b As New SolidBrush(Pale), p As New Pen(SkinEdge, 1)
+            SchemaArt.FillShape(g, _drawing.Outline, SchemaArt.Skin, SchemaArt.SkinEdge, 1.6F)
+            Using b As New SolidBrush(Pale), p As New Pen(SchemaArt.SkinEdge, 1)
                 For Each bone In _drawing.Bones
                     g.FillEllipse(b, bone)
                     g.DrawEllipse(p, bone)
                 Next
             End Using
             For Each line In _drawing.Details
-                DrawLine(g, line, SkinLine, 1.3F)
+                SchemaArt.DrawLine(g, line, SchemaArt.SkinLine, 1.3F)
             Next
             For Each nail In _drawing.Nails
-                FillShape(g, nail, Pale, SkinEdge, 1)
+                SchemaArt.FillShape(g, nail, Pale, SchemaArt.SkinEdge, 1)
             Next
-            If _drawing.Muscle <> "" Then FillShape(g, _drawing.Muscle, MuscleColor, MuscleEdge, 1.2F)
+            If _drawing.Muscle <> "" Then SchemaArt.FillShape(g, _drawing.Muscle, MuscleColor, MuscleEdge, 1.2F)
             For i = 0 To _drawing.Course.Length - 1
-                DrawLine(g, _drawing.Course(i), NerveColor, If(i = 0, 4.0F, 2.4F))
+                SchemaArt.DrawLine(g, _drawing.Course(i), NerveColor, If(i = 0, 4.0F, 2.4F))
             Next
-        End Sub
-
-        Private Shared Sub FillShape(g As Graphics, data As String, fill As Color, edge As Color, width As Single)
-            Using path = ParsePath(data), b As New SolidBrush(fill), p As New Pen(edge, width) With {.LineJoin = LineJoin.Round}
-                g.FillPath(b, path)
-                g.DrawPath(p, path)
-            End Using
-        End Sub
-
-        Private Shared Sub DrawLine(g As Graphics, data As String, color As Color, width As Single)
-            Using path = ParsePath(data), p As New Pen(color, width) With {.LineJoin = LineJoin.Round, .StartCap = LineCap.Round, .EndCap = LineCap.Round}
-                g.DrawPath(p, path)
-            End Using
         End Sub
 
         ''' <summary>Titel oben links und Legende unten links, dort lässt die Zeichnung Platz.</summary>
@@ -230,28 +213,6 @@ Namespace UI
                 End If
             Next
             Return best
-        End Function
-
-        ''' <summary>Liest einen Umriss aus den Befehlen M, L, C und Z.</summary>
-        Private Shared Function ParsePath(data As String) As GraphicsPath
-            Dim path As New GraphicsPath()
-            Dim here As PointF
-            For Each part In data.Replace("M", "|M").Replace("L", "|L").Replace("C", "|C").Replace("Z", "|Z").Split("|"c, StringSplitOptions.RemoveEmptyEntries)
-                Dim v = part.Substring(1).Split(" "c, StringSplitOptions.RemoveEmptyEntries).Select(Function(t) Single.Parse(t, CultureInfo.InvariantCulture)).ToArray()
-                Select Case part(0)
-                    Case "M"c
-                        here = New PointF(v(0), v(1))
-                    Case "L"c
-                        path.AddLine(here, New PointF(v(0), v(1)))
-                        here = New PointF(v(0), v(1))
-                    Case "C"c
-                        path.AddBezier(here, New PointF(v(0), v(1)), New PointF(v(2), v(3)), New PointF(v(4), v(5)))
-                        here = New PointF(v(4), v(5))
-                    Case Else
-                        path.CloseFigure()
-                End Select
-            Next
-            Return path
         End Function
 
     End Class
