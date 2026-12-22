@@ -211,20 +211,20 @@ Namespace Simulation
                     .Latency = 3.9, .Velocity = 46.5, .Amplitude = 9.3, .LatencyLimit = 5.0, .VelocityLimit = 41.2, .AmplitudeLimit = 2.1,
                     .SlowingLimit = 10, .SlowingName = "Fibulaköpfchen langsamer um",
                     .Points = {
-                        P("1", "Sprunggelenk", 484, 88, "Lateral der Sehne des M. tibialis anterior, etwa 8 cm von der Ableitelektrode."),
+                        P("1", "Sprunggelenk", 476, 92, "Lateral der Sehne des M. tibialis anterior, etwa 8 cm von der Ableitelektrode."),
                         P("2", "Unter Fibulaköpfchen", 206, 106, "Distal des Fibulaköpfchens. Die Elektrode gegen den Knochen drücken."),
                         P("3", "Kniekehle außen", 100, 134, "Proximal des Fibulaköpfchens, mindestens 10 cm von Reizort 2. Oft ist mehr Reizstärke nötig."),
-                        P("A", "Aktiv", 578, 91, "M. extensor digitorum brevis auf dem Fußrücken."),
-                        P("R", "Referenz", 664, 91, "Kleinzehengrundgelenk."),
-                        P("E", "Erde", 528, 87, "Gehört zwischen Reiz- und Ableitelektrode.")}},
+                        P("A", "Aktiv", 540, 101, "M. extensor digitorum brevis auf dem Fußrücken."),
+                        P("R", "Referenz", 606, 82, "Kleinzehengrundgelenk."),
+                        P("E", "Erde", 511, 97, "Gehört zwischen Reiz- und Ableitelektrode.")}},
                 .Sensory = New NerveStudy With {
                     .Title = "N. peronaeus superficialis, sensibel (antidrom)", .Sensory = True, .DistalMm = 130, .HalfCurrent = {10},
                     .Velocity = 50.5, .Amplitude = 12, .VelocityLimit = 37.5, .AmplitudeLimit = 0,
                     .Points = {
                         P("1", "Unterschenkel", 390, 104, "10 bis 15 cm über dem Außenknöchel, vor dem M. peronaeus longus."),
-                        P("A", "Aktiv", 536, 78, "Fußrücken, Übergang vom äußeren zum mittleren Drittel zwischen den Knöcheln."),
-                        P("R", "Referenz", 586, 62, "2 bis 3 cm weiter distal."),
-                        P("E", "Erde", 462, 95, "Gehört zwischen Reiz- und Ableitelektrode.")}}},
+                        P("A", "Aktiv", 523, 86, "Fußrücken, Übergang vom äußeren zum mittleren Drittel zwischen den Knöcheln."),
+                        P("R", "Referenz", 555, 76, "2 bis 3 cm weiter distal."),
+                        P("E", "Erde", 468, 98, "Gehört zwischen Reiz- und Ableitelektrode.")}}},
             New Nerve With {
                 .Id = NerveId.Tibial, .Name = "N. tibialis", .View = "Bein, Innenseite",
                 .LesionName = "Tarsaltunnelsyndrom", .Lesion = LesionSite.Distal,
@@ -232,11 +232,11 @@ Namespace Simulation
                     .Title = "N. tibialis, motorisch", .DistalMm = 80, .SegmentMm = {400}, .HalfCurrent = {18, 32},
                     .Latency = 4.3, .Velocity = 47.5, .Amplitude = 15.1, .LatencyLimit = 5.1, .VelocityLimit = 40, .AmplitudeLimit = 2.9,
                     .Points = {
-                        P("1", "Innenknöchel", 496, 136, "Hinter dem Malleolus medialis, etwa 8 cm von der Ableitelektrode."),
+                        P("1", "Innenknöchel", 481, 137, "Hinter dem Malleolus medialis, etwa 8 cm von der Ableitelektrode."),
                         P("2", "Kniekehle", 120, 139, "Etwa mittig, bis 1 cm lateral. Der Nerv liegt tief: mehr Reizstärke, bei Bedarf 0,5 ms Reizdauer."),
-                        P("A", "Aktiv", 595, 133, "M. abductor hallucis im Fußgewölbe. Bei positiver Vorwelle die Elektrode versetzen oder vom M. flexor hallucis brevis ableiten."),
-                        P("R", "Referenz", 660, 74, "Großzehengrundgelenk."),
-                        P("E", "Erde", 540, 148, "Gehört zwischen Reiz- und Ableitelektrode.")}}},
+                        P("A", "Aktiv", 556, 113, "M. abductor hallucis im Fußgewölbe. Bei positiver Vorwelle die Elektrode versetzen oder vom M. flexor hallucis brevis ableiten."),
+                        P("R", "Referenz", 608, 65, "Großzehengrundgelenk."),
+                        P("E", "Erde", 518, 139, "Gehört zwischen Reiz- und Ableitelektrode.")}}},
             New Nerve With {
                 .Id = NerveId.Sural, .Name = "N. suralis", .View = "Bein, Außenseite",
                 .Sensory = New NerveStudy With {
@@ -244,9 +244,9 @@ Namespace Simulation
                     .Velocity = 51, .Amplitude = 20.9, .VelocityLimit = 40, .AmplitudeLimit = 4.5,
                     .Points = {
                         P("1", "Wade", 364, 143, "Unteres Drittel des Unterschenkels, 1 bis 2 cm lateral der Mittellinie, etwa 15 cm über der Ableitelektrode."),
-                        P("A", "Aktiv", 510, 147, "Zwischen Außenknöchel und Achillessehne."),
-                        P("R", "Referenz", 572, 136, "3 bis 4 cm weiter distal."),
-                        P("E", "Erde", 440, 134, "Gehört zwischen Reiz- und Ableitelektrode.")}}}}
+                        P("A", "Aktiv", 492, 153, "Zwischen Außenknöchel und Achillessehne."),
+                        P("R", "Referenz", 530, 151, "3 bis 4 cm weiter distal."),
+                        P("E", "Erde", 436, 129, "Gehört zwischen Reiz- und Ableitelektrode.")}}}}
 
         Private Function P(key As String, name As String, x As Single, y As Single, text As String) As NervePoint
             Return New NervePoint(key, name, x, y, text)
