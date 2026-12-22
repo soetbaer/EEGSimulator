@@ -1,0 +1,65 @@
+Option Strict On
+
+Imports System.Drawing
+Imports System.Windows.Forms
+Imports NeuroSim.Training
+
+Namespace UI
+
+    ''' <summary>Tabelle der Messwerte mit Grenzwert. Auffälliges ist rot und zusätzlich beschriftet.</summary>
+    Public Class ValuesView
+        Inherits Control
+
+        Public Const RowPixels As Integer = 24
+
+        Private _rows As New List(Of NerveValue)
+
+        Public Sub New()
+            SetStyle(ControlStyles.AllPaintingInWmPaint Or ControlStyles.OptimizedDoubleBuffer Or ControlStyles.UserPaint Or ControlStyles.ResizeRedraw, True)
+            BackColor = Theme.Card
+            TabStop = False
+        End Sub
+
+        ''' <summary>Höhe (bei 96 dpi) für Kopfzeile, die Werte und die Fußnote.</summary>
+        Public Shared Function HeightFor(rowCount As Integer) As Integer
+            Return 8 + RowPixels * (rowCount + 2)
+        End Function
+
+        Public Sub SetRows(rows As List(Of NerveValue))
+            _rows = rows
+            AccessibleDescription = String.Join("; ", rows.Select(Function(r) $"{r.Name}: {r.Value}{If(r.State = ValueState.Abnormal, " (auffällig)", "")}, Grenzwert {r.Limit}"))
+            Invalidate()
+        End Sub
+
+        Protected Overrides Sub OnPaint(e As PaintEventArgs)
+            Dim g = e.Graphics
+            g.Clear(BackColor)
+            Dim s = DeviceDpi / 96.0F
+            Dim h = RowPixels * s
+            Dim left = 14 * s, total = Width - 2 * left
+            Dim cols = {left, left + total * 0.4F, left + total * 0.66F, left + total}
+            Dim y = 6 * s
+            Const Flags As TextFormatFlags = TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding
+            Dim cell = Function(col As Integer) New Rectangle(CInt(cols(col)), CInt(y), CInt(cols(col + 1) - cols(col) - 6 * s), CInt(h))
+
+            TextRenderer.DrawText(g, "Messwert", Theme.FontSmallBold, cell(0), Theme.TextMuted, Flags)
+            TextRenderer.DrawText(g, "Gemessen", Theme.FontSmallBold, cell(1), Theme.TextMuted, Flags)
+            TextRenderer.DrawText(g, "Grenzwert (Beispiel)", Theme.FontSmallBold, cell(2), Theme.TextMuted, Flags)
+            y += h
+            For Each r In _rows
+                Using p As New Pen(Theme.Border)
+                    g.DrawLine(p, left, y, left + total, y)
+                End Using
+                Dim bad = (r.State = ValueState.Abnormal)
+                TextRenderer.DrawText(g, r.Name, Theme.FontSmall, cell(0), Theme.TextDark, Flags)
+                TextRenderer.DrawText(g, r.Value & If(bad, "  auffällig", ""), Theme.FontSmallBold, cell(1), If(bad, Theme.WarnText, Theme.TextDark), Flags)
+                TextRenderer.DrawText(g, r.Limit, Theme.FontSmall, cell(2), Theme.TextMuted, Flags)
+                y += h
+            Next
+            TextRenderer.DrawText(g, "Leitlinie: AWMF mit Beteiligung der DGKN. Im Alltag gelten die Grenzwerte des eigenen Labors.", Theme.FontSmall,
+                                  New Rectangle(CInt(left), CInt(y), CInt(total), CInt(h)), Theme.TextMuted, Flags)
+        End Sub
+
+    End Class
+
+End Namespace

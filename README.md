@@ -2,10 +2,11 @@
 
 # NeuroSim
 
-**Der EEG-Simulator: Filter, Impedanzen und Artefakte verstehen.**
+**EEG und Neurographie am Simulator verstehen.**
 
 NeuroSim ist eine interaktive Schulungsanwendung (VB.NET, WinForms, .NET 8) für Medizinische Technologinnen und Technologen für Funktionsdiagnostik (MTF) und weiteres Fachpersonal in der Neurophysiologie.
-Sie zeigt an simulierten EEG-Kurven, wie die Aufnahmekette arbeitet und wie sich diese Einstellungen auswirken:
+Im Bereich **Neurographie** reizt man sechs Standardnerven (Medianus, Ulnaris, Radialis, Peronaeus, Tibialis, Suralis), setzt Latenzmarker und vergleicht die Messwerte mit Grenzwerten.
+Im Bereich **EEG** zeigt sie an simulierten Kurven, wie die Aufnahmekette arbeitet und wie sich diese Einstellungen auswirken:
 - **Verstärker (Headbox)**: Differenzverstärker, Gleichtaktunterdrückung, die beiden Eingänge eines Kanals einzeln sichtbar
 - **Verschaltungen (Montagen)**: Längsreihe, Querreihe, Ohrreferenz, Vertexreferenz (Cz), Durchschnittsreferenz (AV), Quellenableitung
 - **LowCut (FU, mit Zeitkonstante)**
@@ -29,8 +30,8 @@ Weil die EXE nicht signiert ist, zeigt Windows beim ersten Start eventuell den H
 
 ## Bedienung
 
-- Beim Start zeigt NeuroSim eine **Startseite** mit einer Karte je Bereich (derzeit EEG). Dort wählt man zwischen den Lektionen und „Freier Simulator“. Über **Startseite** in der Kopfzeile kommt man jederzeit zurück; solange das Programm läuft, geht es mit „Weiter mit Lektion …“ an derselben Stelle weiter. Ist der Schalter „Startseite beim Start anzeigen“ aus, öffnet NeuroSim künftig direkt Lektion 1. Wieder einschalten lässt sich die Startseite im Info-Dialog (`F1`).
-- **Lektionen** (36 Lektionen in sechs Kapiteln: Grundlagen, Verstärker und Impedanz, Verschaltungen, Filter, Provokation: Augen, HV und FS, Darstellung und Praxis): links lesen, rechts ausprobieren. Mit „Weiter“ geht es zur nächsten Lektion. „Lektion zurücksetzen“ stellt den Ausgangszustand wieder her. Ein Klick auf den Kapitelnamen über dem Text öffnet die **Übersicht** aller Kapitel und Lektionen.
+- Beim Start zeigt NeuroSim eine **Startseite** mit einer Karte je Bereich (EEG und Neurographie). Dort wählt man zwischen den Lektionen und „Freier Simulator“. Über **Startseite** in der Kopfzeile kommt man jederzeit zurück; solange das Programm läuft, geht es mit „Weiter mit Lektion …“ an derselben Stelle weiter. Ist der Schalter „Startseite beim Start anzeigen“ aus, öffnet NeuroSim künftig direkt Lektion 1. Wieder einschalten lässt sich die Startseite im Info-Dialog (`F1`).
+- **Lektionen** (im Bereich EEG 36 Lektionen in sechs Kapiteln: Grundlagen, Verstärker und Impedanz, Verschaltungen, Filter, Provokation: Augen, HV und FS, Darstellung und Praxis): links lesen, rechts ausprobieren. Mit „Weiter“ geht es zur nächsten Lektion. „Lektion zurücksetzen“ stellt den Ausgangszustand wieder her. Ein Klick auf den Kapitelnamen über dem Text öffnet die **Übersicht** aller Kapitel und Lektionen.
 - **Simulator** (Umschalter oben links): Verschaltung, alle Regler und Signal-Bausteine sind frei wählbar.
 - Ein Klick auf einen **Kanalnamen** wählt den Kanal für die Frequenz-Ansicht und markiert seine Eingänge im Kopfschema der Verschaltung.
 - Die rechte Leiste hat drei Reiter: **Ableitung** (Wo leite ich ab? Verschaltung und Impedanzen), **Gerät** (Wie stelle ich das Gerät ein? Filter, Amplitude, Anzeige) und **Signal** (Was steckt im Signal?). Die Lektionen öffnen jeweils den passenden Reiter.
@@ -43,6 +44,14 @@ Weil die EXE nicht signiert ist, zeigt Windows beim ersten Start eventuell den H
   - `P` startet und stoppt die Wiedergabe.
   - `+` / `−` machen die Kurven größer bzw. kleiner (Amplitude).
   - `←` / `→` blättern um 10 s zurück bzw. vor. Die Seiten liegen auf vollen 10 s; die letzte Seite (60–66 s) ist nur teilweise gefüllt.
+
+### Neurographie
+
+- 23 **Lektionen** in sechs Kapiteln: Grundlagen, Reizen und Ableiten, Messen, Nerven am Arm, Nerven am Bein, Befunde erkennen. Im **Simulator** sind Nerv, Technik und Befund frei wählbar.
+- Das **Schema** zeigt Reizorte (1, 2, 3), Ableitung (A), Referenz (R), Erde (E) und den Reizblock mit Kathode und Anode. Ein Klick auf einen Punkt beschreibt den genauen Ort.
+- Die **Latenzmarker** in den Kurven lassen sich mit der Maus ziehen oder mit `←` / `→` verschieben. Die Messwerte darunter rechnen sofort mit.
+- Rechte Leiste: **Ableitung** (Nerv, motorisch oder sensibel, Temperatur, Elektroden, Strecken), **Gerät** (Reizort, Reizstärke, Reizdauer, Mitteln, Verstärkung) und **Signal** (Befund).
+- **Grenzwerte:** Wo eine Leitlinie mit Beteiligung der DGKN Zahlen nennt (Karpaltunnel, Kubitaltunnel), gelten diese, sonst Beispielwerte aus den Lehrbüchern. Die Herkunft steht an jedem Wert.
 
 ## Info, Lizenz und Updates
 
@@ -84,13 +93,13 @@ Bei jedem Push baut GitHub Actions (`.github/workflows/ci.yml`) die Anwendung un
 | Ordner | Inhalt |
 |---|---|
 | `Dsp/` | Filter (Hochpass/Tiefpass/Notch), FFT, EKG-Template-Subtraktion |
-| `Simulation/` | Generator des simulierten EEG an den 21 Elektroden (`EegSimulator.vb`), Elektroden und ihre Lage (`Head.vb`), Verschaltungen (`Montage.vb`) |
-| `Training/` | Einstellungen, Lektionstexte (`LessonCatalog.vb`), Live-Erklärungen (`Explainer.vb`) |
+| `Simulation/` | Generator des simulierten EEG an den 21 Elektroden (`EegSimulator.vb`), Elektroden und ihre Lage (`Head.vb`), Verschaltungen (`Montage.vb`); Nerven mit Orten und Grenzwerten (`Nerves.vb`), Reizantworten (`NerveSimulator.vb`) |
+| `Training/` | Einstellungen, Lektionstexte (`LessonCatalog.vb`), Live-Erklärungen (`Explainer.vb`); Neurographie: `NerveLessons.vb`, Messwerte und Erklärungen `NerveReport.vb` |
 | `Services/` | Update-Funktion, Programminformationen, Texte für Quellen und Haftungsausschluss |
 | `Assets/` | Logo (`logo.svg`) und Programm-Icon |
 | `docs/` | Projektseite für GitHub Pages (`index.html`) und die Screenshots |
 | `Tests/` | Automatische Tests (xUnit) |
-| `UI/` | Hauptfenster (`MainForm.vb`) und Startseite, Grundlage aller Bereiche (`AreaPage.vb`), Bereich EEG (`EegArea.vb`), linke und rechte Leiste (`LessonPane.vb`, `ControlPane.vb`), EEG-Ansicht, Frequenz-Ansicht, Kopfschemata für Verschaltung und Impedanzen, Schalter, Info-Karte, Farben (`Theme.vb`) |
+| `UI/` | Hauptfenster (`MainForm.vb`) und Startseite, Grundlage aller Bereiche (`AreaPage.vb`), Bereiche EEG (`EegArea.vb`) und Neurographie (`NerveArea.vb`, `NerveSchemaView.vb`, `NerveCurveView.vb`, `ValuesView.vb`), linke und rechte Leiste (`LessonPane.vb`, `ControlPane.vb`), EEG-Ansicht, Frequenz-Ansicht, Kopfschemata für Verschaltung und Impedanzen, Schalter, Info-Karte, Farben (`Theme.vb`) |
 
 ## Anpassen
 
@@ -98,6 +107,7 @@ Bei jedem Push baut GitHub Actions (`.github/workflows/ci.yml`) die Anwendung un
 - **Auswahllisten** (Zeitkonstanten, HiCut-Werte, µV/mm): `Training/SimSettings.vb` → `FilterText`
 - **Verschaltungen** (Kanalfolgen, weitere Programme): `Simulation/Montage.vb` → `Montages.All`
 - **Laborstandards** (z. B. andere Standardwerte): Preset der letzten Lektion („Alles zusammen“) bzw. `SimSettings`-Vorgaben
+- **Neurographie** (Reiz- und Ableitorte, Strecken, Grenzwerte): `Simulation/Nerves.vb` → `NerveCatalog`; Lektionen: `Training/NerveLessons.vb`
 - **Farben/Schriften**: `UI/Theme.vb`
 
 ## Ein Release veröffentlichen

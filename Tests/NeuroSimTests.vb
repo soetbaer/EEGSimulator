@@ -546,4 +546,123 @@ Public Class NeuroSimTests
         Assert.Empty(Updater.BuildNoteLines("", New Version(1, 0, 0), New Version(1, 0, 3)))
     End Sub
 
+    ' ---------- Neurographie ----------
+
+    Private Shared Function NerveSet(id As NerveId, Optional sensory As Boolean = False, Optional finding As NerveFinding = NerveFinding.Healthy) As NerveSettings
+        Dim s As New NerveSettings With {.NerveId = id, .Sensory = sensory, .Finding = finding}
+        s.SetSupramaximal()
+        Return s
+    End Function
+
+    Private Shared Function Abnormal(s As NerveSettings) As String()
+        Return NerveReport.Rows(s, NerveSimulator.Compute(s)).Where(Function(r) r.State = ValueState.Abnormal).Select(Function(r) r.Name).ToArray()
+    End Function
+
+    <Fact>
+    Public Sub Neurographie_gesunde_Nerven_liegen_im_Grenzbereich()
+        For Each n In NerveCatalog.All
+            For Each sensory In {False, True}
+                If If(sensory, n.Sensory, n.Motor) Is Nothing Then Continue For
+                Dim s = NerveSet(n.Id, sensory)
+                Dim r = NerveSimulator.Compute(s)
+                Assert.True(r.AllMeasurable, n.Name)
+                Assert.Empty(Abnormal(s))
+                Assert.Empty(NerveReport.TechnicalProblems(s, r))
+            Next
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub Neurographie_Werte_der_Leitlinien()
+        Dim median = NerveCatalog.ById(NerveId.Median)
+        Assert.Equal(65.0, median.Motor.DistalMm)
+        Assert.Equal(4.2, median.Motor.LatencyLimit)
+        Assert.Equal(46.9, median.Sensory.VelocityLimit)
+        Assert.True(NerveCatalog.ById(NerveId.Ulnar).Motor.SegmentMm(1) > 100)
+        Assert.Equal(18.0, NerveCatalog.UlnarSlowingLimit)
+    End Sub
+
+    <Fact>
+    Public Sub Neurographie_Beispielrechnung_im_Lektionstext()
+        Dim s = NerveSet(NerveId.Median)
+        Dim r = NerveSimulator.Compute(s)
+        Assert.Equal("3,5", NerveReport.Num(r.Latency(s, 0), 1))
+        Assert.Equal("7,7", NerveReport.Num(r.Latency(s, 1), 1))
+        Assert.InRange(r.Velocity(s, 0), 54.5, 55.5)
+    End Sub
+
+    <Fact>
+    Public Sub Neurographie_jeder_Befund_ist_auffaellig_ohne_technischen_Fehler()
+        For Each n In NerveCatalog.All
+            For Each f In NerveReport.FindingsFor(n).Where(Function(x) x <> NerveFinding.Healthy)
+                Dim s = NerveSet(n.Id, n.Motor Is Nothing, f)
+                s.Averages = 100
+                Assert.True(Abnormal(s).Length > 0, $"{n.Name}: {f}")
+            Next
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub Neurographie_schwacher_Reiz_macht_Antwort_klein()
+        Dim s = NerveSet(NerveId.Median)
+        Dim full = NerveSimulator.Compute(s).Traces(0)
+        Assert.Equal(1.0, full.Recruited, 6)
+        s.Currents(0) *= 0.6
+        Dim weak = NerveSimulator.Compute(s)
+        Assert.True(weak.Traces(0).Amplitude < full.Amplitude * 0.8)
+        Assert.NotEmpty(NerveReport.TechnicalProblems(s, weak))
+    End Sub
+
+    <Fact>
+    Public Sub Neurographie_vertauschte_Pole_verlaengern_nur_die_Latenz()
+        Dim s = NerveSet(NerveId.Median)
+        Dim good = NerveSimulator.Compute(s)
+        Dim dml = good.Latency(s, 0), speed = good.Velocity(s, 0)
+        s.Swapped = True
+        Dim bad = NerveSimulator.Compute(s)
+        Assert.InRange(bad.Latency(s, 0) - dml, 0.3, 0.7)
+        Assert.InRange(bad.Velocity(s, 0) - speed, -0.5, 0.5)
+    End Sub
+
+    <Fact>
+    Public Sub Neurographie_Kaelte_senkt_Tempo_um_zwei_Meter_je_Sekunde_und_Grad()
+        Dim s = NerveSet(NerveId.Median)
+        Dim warm = NerveSimulator.Compute(s)
+        Dim speed = warm.Velocity(s, 0), dml = warm.Latency(s, 0), size = warm.Traces(0).Amplitude
+        s.Temperature = 28
+        Dim cold = NerveSimulator.Compute(s)
+        Assert.InRange(speed - cold.Velocity(s, 0), 11.5, 12.5)
+        Assert.InRange(cold.Latency(s, 0) - dml, 1.0, 1.4)
+        Assert.True(cold.Traces(0).Amplitude >= size)
+    End Sub
+
+    <Fact>
+    Public Sub Neurographie_falscher_Marker_und_falsche_Strecke_werden_erkannt()
+        Dim s = NerveSet(NerveId.Median)
+        s.Markers(0) = 4.6
+        Dim r = NerveSimulator.Compute(s)
+        Assert.Equal(4.6, r.Latency(s, 0))
+        Assert.Contains(NerveReport.TechnicalProblems(s, r), Function(p) p.Contains("Marker"))
+        s.ClearMeasurement()
+        s.MeasuredMm(1) = 95
+        r = NerveSimulator.Compute(s)
+        Assert.True(r.Velocity(s, 1) < 49)
+        Assert.Contains(NerveReport.TechnicalProblems(s, r), Function(p) p.Contains("Strecke"))
+    End Sub
+
+    <Fact>
+    Public Sub Neurographie_Lektionen_sind_vollstaendig()
+        Dim lessons = NerveLessons.Create()
+        ' Kapitel stehen am Stück, sonst zählt die Übersicht sie doppelt
+        Dim changes = Enumerable.Range(1, lessons.Count - 1).Count(Function(i) lessons(i).Chapter <> lessons(i - 1).Chapter)
+        Assert.Equal(lessons.Select(Function(l) l.Chapter).Distinct().Count(), changes + 1)
+        For Each l In lessons
+            Assert.InRange(l.RightTab, 0, 2)
+            Assert.NotEmpty(l.Blocks)
+            Assert.True(l.Preset.Study.Points.Any(Function(p) p.Key = l.PointKey), l.Title)
+            Assert.True(NerveReport.FindingsFor(l.Preset.Nerve).Contains(l.Preset.Finding), l.Title)
+            Assert.NotEmpty(NerveReport.Describe(l.Preset, NerveSimulator.Compute(l.Preset)))
+        Next
+    End Sub
+
 End Class
