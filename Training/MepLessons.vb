@@ -64,13 +64,21 @@ Namespace Training
                 InfoBlock.Bullet("Filter etwa 1 Hz bis 2 kHz, kein Netzfilter"),
                 InfoBlock.Bullet("Verstärkung 1 bis 2 mV je Skalenteil, für die Schwelle 50 bis 100 µV"),
                 InfoBlock.TryIt("Wechseln Sie rechts zwischen Hand und Unterschenkel. Wie viel später kommt die Antwort am Bein?")})
-            add(C2, "Die Spule richtig auflegen", Lesson.TabLead, "K", Preset(Sub(s) s.WindingOnTarget = False), {
-                InfoBlock.Para("Eine **Rundspule** reizt unter ihrer **Windung** am stärksten, nicht in der Mitte. Darum liegt die Mitte für die Hand etwa auf dem Scheitel."),
-                InfoBlock.Bullet("**Hand:** Zielgebiet 4 bis 5 cm seitlich und 1 cm vor dem Scheitel, gegenüber dem Muskel. Der Spulenstrom läuft dort von vorn nach hinten."),
-                InfoBlock.Bullet("**Bein:** Zielgebiet in der Mitte, 1 bis 2 cm hinter dem Scheitel. Der Strom läuft quer."),
-                InfoBlock.Bullet("Welche **Seite der Spule** oben liegt, bestimmt die Stromrichtung. Von oben gesehen gegen den Uhrzeigersinn reizt die linke, im Uhrzeigersinn die rechte Hirnhälfte."),
-                InfoBlock.Tip("Die Seiten der Spule sind meist mit A und B beschriftet. Die Bedeutung steht in der Anleitung des Geräts."),
-                InfoBlock.TryIt("Hier liegt die Spulenmitte über dem Handfeld. Korrigieren Sie die Lage und drehen Sie die Spule danach probeweise um.")})
+            add(C2, "Die Spule richtig auflegen", Lesson.TabLead, "K", Preset(Sub(s) s.OnTarget = False), {
+                InfoBlock.Para("Gereizt wird immer die Hirnhälfte **gegenüber** dem Muskel. Das Handfeld liegt seitlich von Cz:"),
+                InfoBlock.Bullet("**Rechte Hand:** Spulenmitte über **C3'**, links von Cz"),
+                InfoBlock.Bullet("**Linke Hand:** Spulenmitte über **C4'**, rechts von Cz"),
+                InfoBlock.Bullet("**Bein:** dicht neben der Mittellinie, 1 bis 2 cm hinter Cz, ebenfalls gegenüber"),
+                InfoBlock.Para("Das ist der Startpunkt. Von dort verschiebt man die Spule in kleinen Schritten, bis die Antwort am größten ist, und markiert die Stelle."),
+                InfoBlock.Bullet("Der **Griff** zeigt für die Hand etwa 45° schräg nach hinten außen. So fließt der Strom im Gehirn nach vorn."),
+                InfoBlock.TryIt("Hier liegt die Spule mitten auf dem Kopf. Schieben Sie sie über das Zielgebiet. Wechseln Sie dann die Seite: Wohin wandert die Spule?")})
+            add(C2, "Schmetterling oder Rundspule?", Lesson.TabLead, "K", Preset(Sub(s) s.Coil = MepCoil.Round), {
+                InfoBlock.Para("Das Zielgebiet bleibt bei beiden gleich. Verschieden ist, **welcher Teil der Spule** darüber liegt."),
+                InfoBlock.Bullet("**Schmetterlingsspule:** reizt genau unter ihrer **Mitte**, dort wo sich beide Ringe treffen. Sie trifft eine kleine Stelle."),
+                InfoBlock.Bullet("**Rundspule:** reizt unter ihrer **Windung**, in der Mitte am schwächsten (DGKN). Liegt die Windung über C3', dann liegt die Mitte etwa bei Cz. Sie trifft ein größeres Gebiet und verzeiht kleine Fehler."),
+                InfoBlock.Bullet("Die Rundspule hat zwei Seiten. Von oben gesehen reizt Strom gegen den Uhrzeigersinn die linke, im Uhrzeigersinn die rechte Hirnhälfte."),
+                InfoBlock.Tip("Bei Geräten mit biphasischem Reiz spielt die Seite kaum eine Rolle (Milnik). Die Anleitung des Geräts sagt, was gilt."),
+                InfoBlock.TryIt("Wechseln Sie rechts die Spule und achten Sie auf den roten Fleck: Er bleibt an derselben Stelle.")})
             add(C2, "Die Ruheschwelle suchen", Lesson.TabDevice, "K", Preset(Sub(s)
                                                                                   s.Contracted = False
                                                                                   s.Intensity = 36

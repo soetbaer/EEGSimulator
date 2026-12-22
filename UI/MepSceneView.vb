@@ -16,6 +16,8 @@ Namespace UI
         Private Const PartWidth As Single = 505
 
         Private _settings As MepSettings
+        ''' <summary>Mittlerer Radius der Rundspule von oben.</summary>
+        Private Const RoundRadius As Single = 26
 
         Public Sub SetState(s As MepSettings, selected As String)
             _settings = s
@@ -28,8 +30,8 @@ Namespace UI
             Dim hand = s.Muscle = MepMuscle.Hand
             Return {
                 New ScenePoint With {.Key = "K", .Name = "Spule am Kopf", .Tint = Theme.StimTick, .Text = If(hand,
-                    "Handfeld 4 bis 5 cm seitlich und 1 cm vor dem Scheitel, gegenüber dem Muskel. Die Windung liegt darüber, die Mitte der Rundspule also etwa auf dem Scheitel.",
-                    "Beinfeld in der Mitte, 1 bis 2 cm hinter dem Scheitel. Die Windung liegt darüber, die Mitte der Rundspule also weiter vorn, etwa über Fz.")},
+                    $"Zielgebiet {If(s.Side = 0, "C3'", "C4'")}, seitlich von Cz und gegenüber dem Muskel. {If(s.Coil = MepCoil.Butterfly, "Darüber liegt die Mitte der Schmetterlingsspule.", "Darüber liegt die Windung der Rundspule, ihre Mitte etwa bei Cz.")} Von dort aus die Stelle mit der größten Antwort suchen.",
+                    $"Beinfeld dicht neben der Mittellinie, 1 bis 2 cm hinter Cz, gegenüber dem Muskel. {If(s.Coil = MepCoil.Butterfly, "Darüber liegt die Mitte der Schmetterlingsspule.", "Darüber liegt die Windung der Rundspule, ihre Mitte weiter vorn, etwa über Fz.")}")},
                 New ScenePoint With {.Key = "W", .Name = "Spule an der Wurzel", .Tint = Theme.StimTick, .Text = If(hand,
                     "Über HWK7. Gerade über der Schwelle reizen, Muskel entspannt. Gemessen wird nur, wie lange der Weg von der Wurzel zum Muskel dauert.",
                     "Über LWK4 bis LWK5. Gerade über der Schwelle reizen, Muskel entspannt. Gemessen wird nur, wie lange der Weg von der Wurzel zum Muskel dauert.")},
@@ -61,25 +63,35 @@ Namespace UI
             Return New PointF(LegLeft + x * LegScale, LegTop + y * LegScale)
         End Function
 
-        Private Function TopCoil() As PointF
-            Dim opposite = If(_settings.Side = 0, -1, 1)
-            If _settings.Muscle = MepMuscle.Hand Then Return EvokedArt.OnHead(If(_settings.WindingOnTarget, 0, 16 * opposite), -3)
-            Return EvokedArt.OnHead(0, If(_settings.WindingOnTarget, -11, 4))
+        ''' <summary>Gereizte Hirnhälfte in der Ansicht von oben: -1 links, 1 rechts.</summary>
+        Private Function Opposite() As Integer
+            Return If(_settings.Side = 0, -1, 1)
+        End Function
+
+        ''' <summary>Zielgebiet in der Ansicht von oben: C3' oder C4' für die Hand, dicht neben der Mittellinie für das Bein.</summary>
+        Private Function TargetSpot() As PointF
+            Return If(_settings.Muscle = MepMuscle.Hand, EvokedArt.OnHead(20 * Opposite(), 10), EvokedArt.OnHead(5 * Opposite(), 6))
+        End Function
+
+        ''' <summary>Mitte der Spule in der Ansicht von oben.</summary>
+        Private Function CoilCentre() As PointF
+            Dim hand = _settings.Muscle = MepMuscle.Hand, target = TargetSpot()
+            If _settings.Coil = MepCoil.Butterfly Then
+                Return If(_settings.OnTarget, target, EvokedArt.OnHead(0, If(hand, 0, -20)))
+            End If
+            If Not _settings.OnTarget Then Return target
+            Return If(hand, New PointF(target.X - Opposite() * RoundRadius, target.Y), New PointF(target.X, target.Y - RoundRadius))
         End Function
 
         Protected Overrides Function Spots(key As String) As (Disc As PointF, Target As PointF)()
             Dim hand = _settings.Muscle = MepMuscle.Hand
             Select Case key
-                Case "K" : Return {(Flip(At(158, 22)), Flip(At(If(hand, 126, 142), 20))), (EvokedArt.OnHead(If(_settings.Side = 0, 46, -46), -42), Along(TopCoil(), If(_settings.Side = 0, 1, -1)))}
+                Case "K" : Return {(Flip(At(18, 24)), Flip(At(If(hand, 50, 56), 22))), (EvokedArt.OnHead(Opposite() * 44, -44), If(_settings.Coil = MepCoil.Butterfly, CoilCentre(), TargetSpot()))}
                 Case "W" : Return {(Flip(At(13, 142)), Flip(At(If(hand, 27, 13), If(hand, 172, 225))))}
                 Case "A" : Return {If(hand, (Flip(At(412, 176)), Flip(At(414, 213))), (Flip(At(305, 100)), Flip(OnLeg(258, 70))))}
                 Case "R" : Return {If(hand, (Flip(At(448, 174)), Flip(At(440, 211))), (Flip(At(430, 112)), Flip(OnLeg(520, 84))))}
                 Case Else : Return {If(hand, (Flip(At(300, 180)), Flip(At(300, 208))), (Flip(At(250, 100)), Flip(OnLeg(110, 52))))}
             End Select
-        End Function
-
-        Private Shared Function Along(centre As PointF, side As Integer) As PointF
-            Return New PointF(centre.X + side * 16, centre.Y - 18)
         End Function
 
         ' ---------- Zeichnung ----------
@@ -96,24 +108,25 @@ Namespace UI
 
             Dim body = g.Save()
             If _settings.Side = 1 Then g.MultiplyTransform(New Matrix(-1, 0, 0, 1, PartWidth, 0))
+            ' Die Spule liegt auf der abgewandten Kopfseite, der Kopf verdeckt ihren unteren Rand
+            Dim shift = If(_settings.OnTarget, 0, If(hand, 14, 30))
+            EvokedArt.DrawSideCoil(g, At(If(hand, 66, 72) + shift, If(hand, 27, 22)), If(hand, -12, -6))
             EvokedArt.DrawHeadSide(g)
             If hand Then
                 EvokedArt.DrawForwardArm(g, palmUp:=False)
                 SchemaArt.FillShape(g, "M392 212 C402 208 418 208 432 211 C430 216 416 220 404 219 C396 218 391 216 392 212 Z", Color.FromArgb(120, 200, 90, 80), Color.FromArgb(150, 160, 60, 50), 1)
-                SchemaArt.DrawLine(g, "M88 44 C86 56 82 66 78 76 C74 90 70 104 65 120 C60 140 58 160 54 178", EvokedArt.PathColor, 2.4F)
+                SchemaArt.DrawLine(g, "M66 44 C70 56 76 66 77 76 C74 90 70 104 65 120 C60 140 58 160 54 178", EvokedArt.PathColor, 2.4F)
                 SchemaArt.DrawLine(g, "M54 178 C66 186 76 196 88 206 C96 218 104 225 116 228 C144 233 178 234 214 228 C250 222 280 218 312 216 C340 215 372 218 404 214", Theme.Teal, 2.4F)
                 For Each p In Lesions(At(58, 148), At(56, 166), At(102, 222))
                     EvokedArt.DrawLesion(g, p)
                 Next
-                DrawSideCoil(g, At(76, 20), 50, 0)
-                DrawSideCoil(g, At(28, 180), 22, 78)
+                DrawRootCoil(g, At(28, 180), 22, 78)
             Else
                 SchemaArt.DrawLine(g, "M83 42 C81 56 79 66 77 76 C74 90 70 104 65 120 C60 140 58 160 54 178 C48 200 42 216 34 236", EvokedArt.PathColor, 2.4F)
                 For Each p In Lesions(At(58, 148), At(56, 166), OnLeg(190, 108))
                     EvokedArt.DrawLesion(g, p)
                 Next
-                DrawSideCoil(g, At(92, 20), 50, 4)
-                DrawSideCoil(g, At(10, 232), 18, 84)
+                DrawRootCoil(g, At(10, 232), 18, 84)
                 DrawLeg(g)
             End If
             g.Restore(body)
@@ -140,8 +153,8 @@ Namespace UI
             g.Restore(state)
         End Sub
 
-        ''' <summary>Rundspule von der Seite: flacher Ring mit Griff.</summary>
-        Private Shared Sub DrawSideCoil(g As Graphics, centre As PointF, radius As Single, angle As Single)
+        ''' <summary>Spule über der Wurzel, von der Kante gesehen.</summary>
+        Private Shared Sub DrawRootCoil(g As Graphics, centre As PointF, radius As Single, angle As Single)
             Dim state = g.Save()
             g.TranslateTransform(centre.X, centre.Y)
             g.RotateTransform(angle)
@@ -157,28 +170,45 @@ Namespace UI
             g.Restore(state)
         End Sub
 
-        ''' <summary>Zielgebiet, Windung und Richtung des Spulenstroms, von oben gesehen.</summary>
+        ''' <summary>Zielgebiet, Spule und Stromrichtung, von oben gesehen.</summary>
         Private Sub DrawTopCoil(g As Graphics)
-            Dim hand = _settings.Muscle = MepMuscle.Hand
-            Dim opposite = If(_settings.Side = 0, -1, 1)
-            Dim target = If(hand, EvokedArt.OnHead(15 * opposite, -3), EvokedArt.OnHead(0, 4))
-            Using b As New SolidBrush(Color.FromArgb(150, 200, 90, 80))
-                g.FillEllipse(b, target.X - 10, target.Y - 8, 20, 16)
+            Dim target = TargetSpot(), c = CoilCentre()
+            Using b As New SolidBrush(Color.FromArgb(170, 200, 90, 80))
+                g.FillEllipse(b, target.X - 11, target.Y - 10, 22, 20)
             End Using
-            Dim c = TopCoil()
-            Const r As Single = 24
-            Using ring As New Pen(Color.FromArgb(175, ColorTranslator.FromHtml("#3F5670")), 9), copper As New Pen(ColorTranslator.FromHtml("#F0B35F"), 1.6F)
+            Using arrow As New Pen(If(_settings.CurrentCorrect, Theme.Accent, Theme.WarnAccent), 3) With {.CustomEndCap = New AdjustableArrowCap(3.4F, 3.6F)}
+                If _settings.Coil = MepCoil.Butterfly Then
+                    Dim along = CurrentDirection(), turn = If(_settings.CurrentCorrect, 1, -1)
+                    EvokedArt.DrawButterfly(g, c, along, 15)
+                    g.DrawLine(arrow, c.X - turn * along.X * 16, c.Y - turn * along.Y * 16, c.X + turn * along.X * 24, c.Y + turn * along.Y * 24)
+                Else
+                    DrawRound(g, c, arrow)
+                End If
+            End Using
+            Using dot As New SolidBrush(Theme.TextDark)
+                For Each p In {EvokedArt.OnHead(0, 0), EvokedArt.OnHead(-20, 10), EvokedArt.OnHead(20, 10)}
+                    g.FillEllipse(dot, p.X - 2.6F, p.Y - 2.6F, 5.2F, 5.2F)
+                Next
+            End Using
+        End Sub
+
+        ''' <summary>Richtung des Stroms im Gehirn: Hand schräg nach vorn zur Mitte, Bein quer nach außen. Der Griff zeigt entgegengesetzt.</summary>
+        Private Function CurrentDirection() As PointF
+            Return If(_settings.Muscle = MepMuscle.Hand, New PointF(-Opposite() * 0.7071F, -0.7071F), New PointF(Opposite(), 0))
+        End Function
+
+        Private Sub DrawRound(g As Graphics, c As PointF, arrow As Pen)
+            Const r As Single = RoundRadius
+            Using ring As New Pen(Color.FromArgb(175, EvokedArt.CoilColor), 9), wire As New Pen(EvokedArt.Copper, 1.6F)
                 g.DrawEllipse(ring, c.X - r, c.Y - r, 2 * r, 2 * r)
-                g.DrawEllipse(copper, c.X - r, c.Y - r, 2 * r, 2 * r)
-                g.DrawLine(ring, c.X - opposite * (r + 5), c.Y, c.X - opposite * (r + 34), c.Y)
+                g.DrawEllipse(wire, c.X - r, c.Y - r, 2 * r, 2 * r)
+                g.DrawLine(ring, c.X - Opposite() * (r + 5), c.Y, c.X - Opposite() * (r + 28), c.Y)
             End Using
             ' rechter Muskel, linke Hirnhälfte: von oben gesehen gegen den Uhrzeigersinn, am Zielgebiet von vorn nach hinten
             Dim counterClockwise = (_settings.Side = 0) = _settings.CurrentCorrect
-            Using arrow As New Pen(If(_settings.CurrentCorrect, Theme.Accent, Theme.WarnAccent), 3) With {.CustomEndCap = New AdjustableArrowCap(3.4F, 3.6F)}
-                Dim outer As New RectangleF(c.X - r - 11, c.Y - r - 11, 2 * r + 22, 2 * r + 22)
-                Dim middle = If(hand, If(opposite < 0, 180, 0), 90)
-                g.DrawArc(arrow, outer, If(counterClockwise, middle + 36, middle - 36), If(counterClockwise, -72, 72))
-            End Using
+            Dim outer As New RectangleF(c.X - r - 11, c.Y - r - 11, 2 * r + 22, 2 * r + 22)
+            Dim middle = If(_settings.Muscle = MepMuscle.Hand, If(Opposite() < 0, 180, 0), 90)
+            g.DrawArc(arrow, outer, If(counterClockwise, middle + 36, middle - 36), If(counterClockwise, -72, 72))
         End Sub
 
         Private Function Lesions(tract As PointF, neck As PointF, nerve As PointF) As PointF()
@@ -196,11 +226,19 @@ Namespace UI
         Protected Overrides Sub DrawTexts(g As Graphics)
             Dim hand = _settings.Muscle = MepMuscle.Hand
             Write(g, "Spule von oben", Theme.FontSmallBold, EvokedArt.TopX, 6, Theme.TextDark, centred:=True)
+            Write(g, If(_settings.Coil = MepCoil.Butterfly, "Pfeil: Strom im Gehirn", "Pfeil: Strom in der Spule"), Theme.FontSmall, EvokedArt.TopX, 23, Theme.TextMuted, centred:=True)
             Write(g, "links", Theme.FontSmall, EvokedArt.TopX - 84, 222, Theme.TextMuted, centred:=True)
             Write(g, "rechts", Theme.FontSmall, EvokedArt.TopX + 82, 222, Theme.TextMuted, centred:=True)
+            Dim onRight = _settings.Side = 1
+            Write(g, "Cz", Theme.FontSmallBold, EvokedArt.TopX + If(hand, 5, 24), EvokedArt.TopY - If(hand, 18, 24), Theme.TextDark)
+            If hand Then
+                ' neben der Spule, auf der freien Seite unter dem Punkt
+                Write(g, "C3'", Theme.FontSmallBold, EvokedArt.TopX - If(onRight, 36, 70), EvokedArt.TopY + If(onRight, 22, -24), Theme.TextDark)
+                Write(g, "C4'", Theme.FontSmallBold, EvokedArt.TopX + If(onRight, 54, 24), EvokedArt.TopY + If(onRight, -24, 22), Theme.TextDark)
+            End If
             If Not HasRoomForText() Then Return
             Dim x = If(_settings.Side = 0, 180.0F, 88.0F)
-            Write(g, $"{If(_settings.Side = 0, "Rechter", "Linker")} {If(hand, "Handmuskel", "Schienbeinmuskel")}", Theme.FontSmallBold, x, 10, Theme.TextDark)
+            Write(g, $"{If(_settings.Side = 0, "Rechter", "Linker")} {If(hand, "Handmuskel", "Schienbeinmuskel")}: Reiz {If(_settings.Side = 0, "links", "rechts")}{If(hand, If(_settings.Side = 0, " bei C3'", " bei C4'"), "")}", Theme.FontSmallBold, x, 10, Theme.TextDark)
             DrawKey(g, x, 32, EvokedArt.PathColor)
             Write(g, "Pyramidenbahn: zentrale Zeit (ZML)", Theme.FontSmall, x + 13, 32, Theme.TextDark)
             DrawKey(g, x, 51, Theme.Teal)

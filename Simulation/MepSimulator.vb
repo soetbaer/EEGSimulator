@@ -9,6 +9,13 @@ Namespace Simulation
         Shin
     End Enum
 
+    Public Enum MepCoil
+        ''' <summary>Schmetterlingsspule: reizt unter ihrer Mitte.</summary>
+        Butterfly
+        ''' <summary>Rundspule: reizt unter ihrer Windung.</summary>
+        Round
+    End Enum
+
     Public Enum MepFinding
         Healthy
         ''' <summary>Pyramidenbahn rechts verlangsamt, z. B. Multiple Sklerose.</summary>
@@ -27,9 +34,13 @@ Namespace Simulation
         Public Property Side As Integer
         ''' <summary>Leistung in Prozent der größten Leistung des Reizgeräts.</summary>
         Public Property Intensity As Integer = 55
-        ''' <summary>Windung der Rundspule über dem Zielgebiet; sonst liegt fälschlich ihre Mitte darüber.</summary>
-        Public Property WindingOnTarget As Boolean = True
-        ''' <summary>Richtige Spulenseite oben, der Strom fließt in die wirksame Richtung.</summary>
+        Public Property Coil As MepCoil = MepCoil.Butterfly
+        ''' <summary>
+        ''' Der wirksame Teil der Spule liegt über dem Zielgebiet. Sonst sitzt die Schmetterlingsspule in der Mitte des Kopfes,
+        ''' die Rundspule mit ihrer Mitte über dem Zielgebiet.
+        ''' </summary>
+        Public Property OnTarget As Boolean = True
+        ''' <summary>Spule richtig herum, der Strom fließt in die wirksame Richtung.</summary>
         Public Property CurrentCorrect As Boolean = True
         ''' <summary>Muskel mit 10 bis 20 % der Kraft leicht angespannt.</summary>
         Public Property Contracted As Boolean = True
@@ -119,7 +130,7 @@ Namespace Simulation
 
         ''' <summary>Leistung im Verhältnis zur Ruheschwelle, wie sie am Zielgebiet ankommt.</summary>
         Public Function RelativeIntensity(s As MepSettings, side As Integer) As Double
-            Return s.Intensity / RestingThreshold(s, side) * If(s.WindingOnTarget, 1, 0.68) * If(s.CurrentCorrect, 1, 0.78)
+            Return s.Intensity / RestingThreshold(s, side) * If(s.OnTarget, 1, 0.68) * If(s.CurrentCorrect, 1, 0.78)
         End Function
 
         Private Function Lesion(s As MepSettings, side As Integer) As (Central As Double, Peripheral As Double, Size As Double, Nerve As Double, Threshold As Double, Wide As Double)

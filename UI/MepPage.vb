@@ -20,7 +20,8 @@ Namespace UI
 
         Private ReadOnly _side As New SegmentBar({"Rechts", "Links"}, AccessibleRole.RadioButton, subtle:=True)
         Private ReadOnly _muscle As New SegmentBar({"Hand", "Unterschenkel"}, AccessibleRole.RadioButton, subtle:=True)
-        Private ReadOnly _cmbCoil As New ComboBox()
+        Private ReadOnly _coil As New SegmentBar({"Schmetterling", "Rundspule"}, AccessibleRole.RadioButton, subtle:=True)
+        Private ReadOnly _tglTarget As New ToggleSwitch()
         Private ReadOnly _tglCurrent As New ToggleSwitch()
         Private ReadOnly _tglContracted As New ToggleSwitch()
         Private ReadOnly _height As New SliderRow("Körpergröße", "cm", 150, 200)
@@ -60,9 +61,12 @@ Namespace UI
             AddSegments(flow, _side, Sub(i) SelectSide(i))
             AddToggle(flow, _tglContracted, "Leicht angespannt (10 bis 20 %)", Sub(v) Settings.Contracted = v)
             ControlPane.AddSection(flow, "Spule am Kopf")
-            ControlPane.AddSubLabel(flow, "Über dem Zielgebiet liegt")
-            AddCombo(flow, _cmbCoil, "Lage der Spule", {"die Windung (richtig)", "die Mitte der Spule"}, Sub(i) Settings.WindingOnTarget = (i = 0))
-            AddToggle(flow, _tglCurrent, "Richtige Spulenseite oben", Sub(v) Settings.CurrentCorrect = v)
+            AddSegments(flow, _coil, Sub(i)
+                                         _coil.SelectedIndex = i
+                                         Change(Sub() Settings.Coil = CType(i, MepCoil))
+                                     End Sub)
+            AddToggle(flow, _tglTarget, "Über dem Zielgebiet", Sub(v) Settings.OnTarget = v)
+            AddToggle(flow, _tglCurrent, "Richtig herum aufgelegt", Sub(v) Settings.CurrentCorrect = v)
             ControlPane.AddSection(flow, "Person")
             AddSlider(flow, _height, Sub(v) Settings.HeightCm = v)
         End Sub
@@ -118,7 +122,8 @@ Namespace UI
             _side.SelectedIndex = Settings.Side
             _muscle.SelectedIndex = CInt(Settings.Muscle)
             _tglContracted.Checked = Settings.Contracted
-            _cmbCoil.SelectedIndex = If(Settings.WindingOnTarget, 0, 1)
+            _coil.SelectedIndex = CInt(Settings.Coil)
+            _tglTarget.Checked = Settings.OnTarget
             _tglCurrent.Checked = Settings.CurrentCorrect
             _height.Value = Settings.HeightCm
             _intensity.Value = Settings.Intensity

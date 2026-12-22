@@ -47,7 +47,7 @@ Namespace UI
                 Case EvokedKind.Visual.ToString() : Return {(At(262, 92), At(238, 92))}
                 Case EvokedKind.Auditory.ToString() : Return {(At(146, 128), At(88, 98))}
                 Case EvokedKind.Somatosensory.ToString() : Return {(At(416, 176), At(393, 187))}
-                Case Else : Return {(At(158, 20), At(126, 20))}
+                Case Else : Return {(At(18, 24), At(50, 22))}
             End Select
         End Function
 
@@ -59,6 +59,7 @@ Namespace UI
                 path.AddPath(other, False)
                 g.SetClip(path, CombineMode.Intersect)
             End Using
+            EvokedArt.DrawSideCoil(g, At(66, 27), -12)
             EvokedArt.DrawHeadSide(g)
             EvokedArt.DrawForwardArm(g, palmUp:=True)
 
@@ -66,9 +67,6 @@ Namespace UI
             DrawMonitor(g)
             DrawHeadphone(g)
             EvokedArt.DrawStimulator(g, At(378, 206), At(398, 205), True, below:=False)
-            Using path = Theme.RoundRect(New RectangleF(26, 14, 100, 11), 5), b As New SolidBrush(ColorTranslator.FromHtml("#3F5670"))
-                g.FillPath(b, path)
-            End Using
 
             Dim color = KindColor(_kind)
             For Each line In PathOf(_kind)
@@ -92,7 +90,7 @@ Namespace UI
                 Case EvokedKind.Somatosensory
                     Return {"M372 209 C350 214 330 214 312 215 C280 218 250 223 214 229 C176 235 140 233 112 227 C100 222 94 212 86 203 C76 194 66 186 52 180 C56 160 59 142 63 124 C66 112 70 104 73 96 C76 88 76 80 73 72 C70 62 66 54 62 45"}
                 Case Else
-                    Return {"M88 44 C86 56 82 66 78 76 C74 90 70 104 65 120 C60 140 58 160 54 178 C66 186 76 196 88 206 C96 218 104 225 116 228 C144 233 178 234 214 228 C250 222 280 218 312 216 C340 215 372 218 412 213"}
+                    Return {"M66 44 C70 56 76 66 77 76 C74 90 70 104 65 120 C60 140 58 160 54 178 C66 186 76 196 88 206 C96 218 104 225 116 228 C144 233 178 234 214 228 C250 222 280 218 312 216 C340 215 372 218 412 213"}
             End Select
         End Function
 

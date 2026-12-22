@@ -1087,7 +1087,12 @@ Public Class NeuroSimTests
             Dim normal = Mep(muscle), relaxed = Mep(muscle, Sub(s) s.Contracted = False)
             Assert.InRange(relaxed.R.Total(relaxed.S, 0) - normal.R.Total(normal.S, 0), 1, 3)
             Assert.True(relaxed.R.Sides(0).Amplitude < normal.R.Sides(0).Amplitude)
-            For Each edit In New Action(Of MepSettings)() {Sub(s) s.WindingOnTarget = False, Sub(s) s.CurrentCorrect = False, Sub(s) s.Intensity = 35}
+            For Each edit In New Action(Of MepSettings)() {Sub(s) s.OnTarget = False,
+                Sub(s)
+                    s.Coil = MepCoil.Round
+                    s.OnTarget = False
+                End Sub,
+                Sub(s) s.CurrentCorrect = False, Sub(s) s.Intensity = 35}
                 Dim v = Mep(muscle, edit)
                 Assert.NotEmpty(MepReport.TechnicalProblems(v.S, v.R))
                 Assert.True(Not v.R.Sides(0).Measurable OrElse v.R.Sides(0).Amplitude < normal.R.Sides(0).Amplitude)

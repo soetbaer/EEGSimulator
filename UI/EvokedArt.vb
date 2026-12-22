@@ -21,6 +21,8 @@ Namespace UI
         Private ReadOnly BrainEdge As Color = ColorTranslator.FromHtml("#B97A74")
         Private ReadOnly Marrow As Color = Color.FromArgb(225, 251, 233, 168)
         Private ReadOnly MarrowEdge As Color = ColorTranslator.FromHtml("#C2A24A")
+        Public ReadOnly CoilColor As Color = ColorTranslator.FromHtml("#3F5670")
+        Public ReadOnly Copper As Color = ColorTranslator.FromHtml("#F0B35F")
         Public ReadOnly PathColor As Color = ColorTranslator.FromHtml("#1A6FC0")
         Public ReadOnly PanelBack As Color = ColorTranslator.FromHtml("#F4F7FA")
 
@@ -145,6 +147,33 @@ Namespace UI
                     If contact.Plus Then g.DrawLine(pen, contact.X, y - 4, contact.X, y + 4)
                 Next
             End Using
+        End Sub
+
+        ''' <summary>Schmetterlingsspule von oben. <paramref name="along"/> zeigt vom Griff weg, die Ringe liegen quer dazu.</summary>
+        Public Sub DrawButterfly(g As Graphics, centre As PointF, along As PointF, radius As Single)
+            Dim wing As New PointF(-along.Y, along.X)
+            Using ring As New Pen(Color.FromArgb(185, CoilColor), 7), wire As New Pen(Copper, 1.5F), grip As New Pen(CoilColor, 8) With {.StartCap = LineCap.Round, .EndCap = LineCap.Round}
+                g.DrawLine(grip, centre.X - along.X * 10, centre.Y - along.Y * 10, centre.X - along.X * (radius + 32), centre.Y - along.Y * (radius + 32))
+                For Each side As Integer In {-1, 1}
+                    Dim box As New RectangleF(centre.X + side * wing.X * radius - radius, centre.Y + side * wing.Y * radius - radius, 2 * radius, 2 * radius)
+                    g.DrawEllipse(ring, box)
+                    g.DrawEllipse(wire, box)
+                Next
+            End Using
+        End Sub
+
+        ''' <summary>Spule am Kopf von der Seite: flache Platte mit Griff nach hinten.</summary>
+        Public Sub DrawSideCoil(g As Graphics, centre As PointF, angle As Single)
+            Dim state = g.Save()
+            g.TranslateTransform(centre.X, centre.Y)
+            g.RotateTransform(angle)
+            Using plate = Theme.RoundRect(New RectangleF(-26, -15, 52, 26), 10), b As New SolidBrush(CoilColor), edge As New Pen(Theme.HeaderBack, 1), wire As New Pen(Copper, 1.5F), grip As New Pen(CoilColor, 8) With {.StartCap = LineCap.Round, .EndCap = LineCap.Round}
+                g.DrawLine(grip, -22, -6, -46, 2)
+                g.FillPath(b, plate)
+                g.DrawPath(edge, plate)
+                g.DrawArc(wire, -20, -11, 40, 26, 180, 180)
+            End Using
+            g.Restore(state)
         End Sub
 
         ''' <summary>Roter Blitz an der gestörten Stelle.</summary>

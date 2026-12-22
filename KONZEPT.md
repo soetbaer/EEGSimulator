@@ -327,6 +327,7 @@ Die DGKN empfiehlt am Arm vier Kanäle und mindestens zwei, am Bein zwei. Ein ei
 | P40 je Meter Körpergröße höchstens 25 | Jörg, zitiert im FND-Skript 2022 |
 | Vertauschter Reizkopf: 0,8 ms später | Milnik, Elektrophysiologie in der Praxis, 2012 |
 | MEP: Schwelle 50 µV bei der Hälfte der Reize, Messung mit 130 % der Schwelle, Anspannung 10 bis 20 %, mindestens 5 Antworten, Seitenunterschied Arm unter 2 ms und Bein unter 3,5 ms, Amplitude mindestens 20 % der Muskelantwort, Kontraindikationen | Leitlinien Klinische Neurophysiologie, 2014, Kapitel A-7 |
+| MEP: Zielgebiet der Hand seitlich von Cz bei C3'/C4', gegenüber dem Muskel. Startpunkt aus der Praxis; NeuroNavi nennt 5 cm seitlich von Cz, Baum C3/C4 (4 bis 5 cm seitlich, 1 cm vor Cz). Schmetterlingsspule mit der Mitte, Rundspule mit der Windung darüber | Leitlinien 2014, Kapitel A-7 (Windung); Baum 2013; Milnik 2012; NeuroNavi |
 | MEP: Grenzwerte für 30 bis 59 Jahre (M. interosseus dorsalis I und M. tibialis anterior) | Kloten, zitiert in Milnik 2012 |
 | AEP: 10 bis 15 Klicks je Sekunde, um 2000 Mittelungen, 10 ms, positiv nach oben | Leitlinien Klinische Neurophysiologie, 2014 |
 

@@ -64,8 +64,16 @@ Namespace Training
         ''' <summary>Fehler bei Spule, Reizstärke und Mitarbeit, die man vor jeder Deutung beheben muss.</summary>
         Public Function TechnicalProblems(s As MepSettings, r As MepResult) As List(Of String)
             Dim list As New List(Of String)
-            If Not s.WindingOnTarget Then list.Add("Die **Mitte der Spule** liegt über dem Zielgebiet. Dort reizt eine Rundspule am schwächsten. Die **Windung** gehört über das Zielgebiet.")
-            If Not s.CurrentCorrect Then list.Add("Die **falsche Spulenseite** liegt oben. Der Strom fließt in die ungünstige Richtung und reizt eher die andere Hirnhälfte. Spule umdrehen.")
+            If Not s.OnTarget Then
+                If s.Coil = MepCoil.Round Then
+                    list.Add("Die **Mitte der Rundspule** liegt über dem Zielgebiet. Dort reizt sie am schwächsten. Die **Windung** gehört über das Zielgebiet.")
+                ElseIf s.Muscle = MepMuscle.Hand Then
+                    list.Add($"Die Spule liegt **mitten auf dem Kopf (Cz)**. Das Handfeld liegt seitlich davon. Für die {If(s.Side = 0, "rechte", "linke")} Hand gehört die Spulenmitte über **{If(s.Side = 0, "C3'", "C4'")}**.")
+                Else
+                    list.Add("Die Spule liegt **zu weit vorn**. Das Beinfeld liegt dicht neben der Mittellinie, 1 bis 2 cm hinter Cz.")
+                End If
+            End If
+            If Not s.CurrentCorrect Then list.Add("Die Spule liegt **verkehrt herum**. Der Strom fließt in die ungünstige Richtung, die Antwort wird klein. Spule umdrehen.")
             If list.Count = 0 Then
                 Dim relative = s.Intensity / MepSimulator.RestingThreshold(s, 1)
                 If relative < 1.15 Then
