@@ -55,7 +55,7 @@ Namespace Training
                 InfoBlock.Para("Vor der Messung klären, was das Ohr überhaupt hört:"),
                 InfoBlock.Bullet("**Hineinschauen:** Ohrenschmalz verschließt oft den Gehörgang."),
                 InfoBlock.Bullet("**Fragen:** Schwerhörig? Seit wann, auf welcher Seite? Gibt es einen Hörtest?"),
-                InfoBlock.Bullet("**Kein AEP** bei Trägern von Hörgerät oder Cochlea-Implantat (DGKN). Im Zweifel ärztlich klären."),
+                InfoBlock.Bullet("**Nie reizen, solange ein Hörgerät oder Cochlea-Implantat getragen wird** (DGKN). Vorher ablegen lassen, beim Implantat erst ärztlich klären."),
                 InfoBlock.Bullet("Brille, Ohrringe und Haarspangen ablegen."),
                 InfoBlock.Para("Hier steckt Ohrenschmalz im rechten Gehörgang. Der Klick kommt leiser an. Alle Wellen verspäten sich gleich stark und werden kleiner, die **Abstände** bleiben gleich."),
                 InfoBlock.TryIt("Machen Sie rechts den Gehörgang frei und vergleichen Sie Welle I und Welle V.")})
@@ -117,7 +117,7 @@ Namespace Training
                                                                                  s.Intensity = 90
                                                                                  s.MaskingBelow = 0
                                                                              End Sub), {
-                InfoBlock.Para("Der Schädelknochen leitet den Klick zum anderen Ohr, je nach Kopfhörer um 40 bis 60 dB abgeschwächt. Ist das gereizte Ohr taub, antwortet das andere."),
+                InfoBlock.Para("Der Schädelknochen leitet den Klick zum anderen Ohr, je nach Kopfhörer verschieden stark abgeschwächt. Ist das gereizte Ohr taub, antwortet das andere."),
                 InfoBlock.Bullet("Man sieht eine **späte, kleine Welle V** und hält das taube Ohr für schwerhörig."),
                 InfoBlock.Bullet("**Rauschen** auf dem Gegenohr verdeckt den Klick. Man nennt das vertäuben."),
                 InfoBlock.Bullet("Das Rauschen ist **leiser als der Klick**: mindestens 20 dB (DGKN), in vielen Laboren 30 bis 40 dB."),
@@ -173,7 +173,7 @@ Namespace Training
                 InfoBlock.Para("Man reizt ein Ohr und leitet an **beiden** Mastoiden gleichzeitig ab. Das kostet keine Zeit."),
                 InfoBlock.Bullet("**Welle I** gibt es nur auf der Reizseite. So findet man sie sicher."),
                 InfoBlock.Bullet("**IV und V** liegen auf der Gegenseite weiter auseinander."),
-                InfoBlock.Bullet("**Welle III** ist auf der Gegenseite kleiner und kommt etwas früher."),
+                InfoBlock.Bullet("**Welle III** ist auf der Gegenseite meist kleiner."),
                 InfoBlock.Tip("Gemessen und mit Grenzwerten verglichen wird immer die **Reizseite**."),
                 InfoBlock.TryIt("Vergleichen Sie beide Kurven bei 1,7 ms. Wo ist Welle I?")})
 
@@ -206,8 +206,8 @@ Namespace Training
                 InfoBlock.TryIt("Wechseln Sie zwischen »Hirnstamm« und »Hörnerv«. Welche Zeile der Tabelle unterscheidet die beiden?")})
             add(C5, "Kälte bremst", Lesson.TabSignal, "V", Preset(Sub(s) s.Temperature = 32), {
                 InfoBlock.Para("Kein anderer Einfluss verändert die AEP so stark wie die **Körpertemperatur** (DGKN)."),
-                InfoBlock.Bullet("Unter **34 °C** werden die Abstände deutlich länger, auf beiden Seiten gleich."),
-                InfoBlock.Bullet("Bei sehr tiefer Temperatur können Wellen ganz fehlen."),
+                InfoBlock.Bullet("Je kälter der Körper, desto länger werden Latenzen und Abstände, auf beiden Seiten gleich."),
+                InfoBlock.Bullet("Ganz erlöschen die Wellen erst bei schwerer Unterkühlung unter 20 °C (DGKN)."),
                 InfoBlock.Bullet("Das betrifft gekühlte Menschen auf der Intensivstation und im Operationssaal."),
                 InfoBlock.Tip("Die Temperatur gehört auf jedes AEP aus der Intensivstation. Müdigkeit und Schlaf ändern dagegen kaum etwas."),
                 InfoBlock.TryIt("Erwärmen Sie die Person auf 37 °C. Ab wann liegt I–V wieder in der Grenze?")})
@@ -224,7 +224,7 @@ Namespace Training
                                                                                 End Sub), {
                 InfoBlock.Para("Welle V bleibt bis nahe an die Hörschwelle sichtbar. So kann man das Gehör prüfen, ohne dass jemand antworten muss."),
                 InfoBlock.Bullet("Von laut nach leise messen und Welle V verfolgen."),
-                InfoBlock.Bullet("Der leiseste Klick mit Welle V liegt etwa **10 bis 20 dB über der Hörschwelle**."),
+                InfoBlock.Bullet("Der leiseste Klick, bei dem Welle V noch da ist, zeigt die **objektive Hörschwelle** (Milnik)."),
                 InfoBlock.Bullet("Nahe der Schwelle jede Messung **wiederholen**, sonst hält man Rauschen für Welle V."),
                 InfoBlock.Bullet("Der Klick prüft vor allem hohe Töne. Tiefe Töne braucht man gesondert."),
                 InfoBlock.Tip("Geprüft wird nur der Weg bis zum Mittelhirn. Ist die **Hörrinde** geschädigt, kann jemand trotz normaler Kurve nichts hören. Für Säuglinge gelten eigene Werte."),

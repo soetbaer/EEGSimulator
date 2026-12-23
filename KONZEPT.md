@@ -174,9 +174,10 @@ Die Texte und die Simulation wurden gegen öffentlich zugängliche Leitlinien un
 | Augenöffnen und -schließen obligat zur Prüfung der Reaktivität; HV 3 Minuten, danach mindestens 2 Minuten Ruheableitung, Qualität der HV dokumentieren; FS 2 Minuten, auf- und absteigend, typischerweise 1–20 Hz; Kontraindikationen beachten | DGKN, Empfehlungen für die Durchführung von EEG-Ableitungen bei Erwachsenen (Fassung Oktober 2024) |
 | HV mindestens 3 Minuten mit 15–30 tiefen Atemzügen pro Minute, 2 Minuten Nachableitung, Mitarbeit beurteilen, Windrad bei Kindern; Kribbeln kein Abbruchgrund; Kontraindikationen (Sichelzellkrankheit/-anlage, Moyamoya, Gefäßfehlbildungen, zerebrovaskuläres Ereignis in den letzten 3 Monaten, erhöhter Hirndruck, Herzinfarkt, Rhythmusstörungen, schwere Herz- und Lungenerkrankungen, Schwangerschaft), Checkliste; FS vor der HV oder frühestens 3 Minuten danach; FS sofort stoppen bei generalisierten Entladungen, fotomyogene Reaktion nicht verwechseln; Schwangerschaft als Kontraindikation der FS; standardisierte Testung bei Anfällen (Name, Arme heben, Merkwörter, danach nachfragen) | Peltola et al., Routine and sleep EEG: Minimum recording standards of the IFCN and the ILAE, Clin Neurophysiol 2023; 147: 108–120 |
 | HV 3–5 Minuten, 20–30 Atemzüge pro Minute, mindestens 3 Minuten Nachableitung; absolute Kontraindikationen u. a. Schlaganfall oder Herzinfarkt in den letzten 12 Monaten, COPD mit Atemnot in Ruhe; Abbruch auf Wunsch, bei Brustschmerz, ST-Veränderungen oder Rhythmusstörungen; leichte Tachykardie kein Abbruchgrund | ANS/BSCN Guidelines for Hyperventilation during EEG Recordings (2013) |
-| Mechanismus der HV (Hypokapnie, Vasokonstriktion, Alkalose, nicht abschließend geklärt); Einfluss von Alter, Mitarbeit, Körperlage und Blutzucker; Kinder okzipital, Erwachsene frontal betont; hohe rhythmische Verlangsamung mit veränderter Aufmerksamkeit bei etwa 34 % der 5- bis 15-Jährigen (davon 77 %) | Acharya & Acharya, Clin Neurophysiol Pract 2021; 6: 189–190 (zu Nasreddine et al. 2020) |
+| Verlangsamung unter HV durch direkte Wirkung der Hypokapnie auf Hirnstamm und Thalamus, Durchblutung als alleinige Ursache widerlegt; Rückbildung bei Kindern meist in 30 bis 40 s, sonst innerhalb weniger Minuten; epilepsietypische Potentiale bei 80 % der Kinder mit unbehandelter Absence-Epilepsie; FS-Serien 4 bis 10 s, Pause über 7 s | Bischoff, Straube (Hrsg.), Leitlinien Klinische Neurophysiologie, 2014, Kapitel A-1 und B-1 |
+| Einfluss von Alter, Mitarbeit, Körperlage und Blutzucker; Kinder okzipital, Erwachsene frontal betont; hohe rhythmische Verlangsamung mit veränderter Aufmerksamkeit bei etwa 34 % der 5- bis 15-Jährigen (davon 77 %) | Acharya & Acharya, Clin Neurophysiol Pract 2021; 6: 189–190 (zu Nasreddine et al. 2020) |
 | Lampe 30 cm vor dem Nasion, Raum gedämpft; Frequenzen 1, 2, 8, 10, 15, 18, 20, 25, 40, 50, 60 Hz, Serien 5 s, 5 s Pause; Augenschluss am stärksten provozierend, offen am schwächsten; sofort stoppen bei generalisierten Entladungen, danach von 60 Hz absteigend; Risikofaktoren (unbehandelt, Schlafmangel, frühere Anfälle durch Licht, Alter 10–20), Notfallmedikament bereithalten; 30 cm verringert fotomyoklonische Reaktionen | Kasteleijn-Nolst Trenité et al., Methodology of photic stimulation revisited, Epilepsia 2012; 53: 16–24 |
-| Seitendifferenz des Photic Driving über 50 % allein wenig aussagekräftig | Coull & Pedley, Electroencephalogr Clin Neurophysiol 1978; 44: 353–363 (nur Zusammenfassung geprüft) |
+| Seitendifferenz des Photic Driving allein selten bedeutsam | Coull & Pedley, Electroencephalogr Clin Neurophysiol 1978; 44: 353–363 (nur Zusammenfassung geprüft) |
 | Status epilepticus ab 5 Minuten (tonisch-klonisch) | Trinka et al., A definition and classification of status epilepticus, Epilepsia 2015 (ILAE) |
 | Erste Hilfe bei Anfällen: bei der Person bleiben, Verletzungen verhindern, nicht festhalten, nichts in den Mund, Dauer messen, Seitenlage, nichts zu essen oder trinken bis wach; Notruf bei > 5 Minuten, Serie, Atemproblemen oder fehlendem Erwachen, Verletzung, erstem Anfall, Schwangerschaft | CDC, First Aid for Seizures (cdc.gov/epilepsy/first-aid-for-seizures); Epilepsie-Liga (epi.ch), Erste-Hilfe-Poster |
 | Berger-Effekt (Alpha-Blockade beim Augenöffnen), paradoxe Alpha-Reaktion bei Müdigkeit, Bell-Phänomen, horizontaler Hornhaut-Netzhaut-Dipol (F7/F8 gegensinnig), Kau-, Puls- und Kabelartefakte, Photic Driving nahe der Alpha-Frequenz und Fehlen ohne Krankheitswert, fotomyogene Reaktion frontal und an die Blitze gekoppelt | Lehrbuchstandard |
@@ -225,7 +226,7 @@ Zuerst der Ort, dann die Technik, dann der Wert, zuletzt der Befund. Jede Lektio
 ### Simulationsmodell
 
 - Der Nerv besteht aus 40 Fasergruppen mit eigener Reizschwelle und eigener Geschwindigkeit. Jede erregte Gruppe trägt eine kleine Welle bei, die Kurve ist ihre Summe. Submaximale Antworten, zeitliche Dispersion und Leitungsblock entstehen dadurch von selbst.
-- **Reizstärke:** supramaximal heißt 20 % über der Stärke, ab der alle Fasern antworten. Längere Reize brauchen weniger Strom. Zu starker Strom erregt den Nerv schon ein Stück weiter distal und verkürzt die Latenz.
+- **Reizstärke:** supramaximal heißt 20 % über der Stärke, ab der alle Fasern antworten. Längere Reize brauchen weniger Strom (Gesetz von Weiss, Zeitkonstante motorisch 0,44 ms, sensibel 0,53 ms). Zu starker Strom erregt den Nerv schon ein Stück weiter distal und verkürzt die Latenz.
 - **Verdrehte Reizelektrode:** Die Kathode liegt 25 mm weiter weg. Die distale Latenz wird länger, die Leitgeschwindigkeit bleibt, weil alle Reizorte gleich betroffen sind.
 - **Temperatur:** 2 m/s je Grad unter 34 °C, die distale Latenz wird je Grad rund 0,2 ms länger. Als technischer Fehler gilt erst eine Haut unter 32 °C.
 - **Mitteln:** Das Rauschen sinkt mit der Wurzel aus der Zahl der Durchgänge.
@@ -245,13 +246,19 @@ Zuerst der Ort, dann die Technik, dann der Wert, zuletzt der Befund. Jede Lektio
 | F-Welle: Kathode zum Rückenmark, 10 ms je Skalenteil, ein Zehntel der Verstärkung der M-Antwort, Filter 100 Hz bis 10 kHz, höchstens 5 bis 10 % der M-Antwort; A-Wellen; Untersuchung bei Verdacht auf GBS; keine Aussage bei Druck auf eine einzelne Wurzel | Bischoff, Straube (Hrsg.), 2014, Kapitel A-4 |
 | F-Latenzen: Mittelwerte und Grenzwerte, am Bein nach Körpergröße; M-Antwort mindestens 2 mV; am N. peronaeus fehlende F-Wellen kein sicherer Befund | Baum, 2. Auflage 2013 |
 | F-Welle: Chronodispersion höchstens 4 ms (Arm) und 6 ms (Bein), Persistenz über 50 % | Milnik, 2. Auflage 2012 |
+| Supramaximale Reizstärke am Handgelenk: N. medianus 25, N. ulnaris 19 mA (Pulsdauer nicht berichtet, als 0,2 ms gerechnet) | Parker et al. 2016, doi:10.1155/2016/6796270 (gesunde Kontrollen) |
+| Supramaximale Reizstärke am Bein: N. tibialis 56 mA (Knöchel) und 69 mA (Kniekehle) bei 0,2 ms; N. peronaeus 61 und 63 mA, N. suralis 32 mA, N. peronaeus superficialis 33 mA bei 0,1 ms | Kim JY et al., Ann Rehabil Med 2022; 46: 9–23, Tabelle S4 (gesunde Erwachsene in Korea) |
+| N. radialis motorisch 50 bis 70 mA bei 0,1 bis 0,5 ms; für alle drei Reizorte gleich angesetzt | Ann Rehabil Med 2017; 41: 290 ff. |
+| Zeitkonstante der Reizdauer: motorisch 0,44 ms, sensibel 0,53 ms | Kiernan, Lin, Burke, J Physiol 2004; 558: 341–349 |
+| Größenordnung Karpaltunnelsyndrom: DML 5,4 statt 2,9 ms, sensibel 34 (leicht) und 25 m/s (mittel bis schwer) statt 48 m/s. Das Modell verlängert die DML um 2,4 ms und senkt das sensible Tempo um 18 m/s | Kim et al., J Electrodiagn Neuromuscul Dis 2020; 22: 15–22 |
 | Übrige Orte, Mittelwerte und Grenzwerte | Baum, Neurophysiologie in der Praxis, 2. Auflage 2013 |
 
 Wo sich Quellen widersprechen, gilt die neuere Leitlinie: Das DGKN-Buch von 2014 nennt am N. medianus 7 cm und am Ellenbogen 16 m/s, die späteren S3-Leitlinien 6,5 cm und 18 m/s.
 
 ### Bewusste Vereinfachungen
 
-- Reizschwellen, Streuung der Geschwindigkeiten, Rauschen, Reizartefakt und Ausmaß der Befunde sind Modellannahmen.
+- Ohne Zahlenbeleg sind die Reizstärken in Ellenbeuge, Oberarm und am Ellenbogen sowie bei den sensiblen Armnerven. Belegt ist dort nur, dass tief liegende Orte mehr Strom brauchen (Baum).
+- Streuung der Geschwindigkeiten, Rauschen, Reizartefakt und Ausmaß der Befunde sind Modellannahmen. Bei jedem Befund steht in der App, dass das Ausmaß ein Übungsbeispiel ist.
 - Das Alter ist nicht berücksichtigt, die Körpergröße nur bei der F-Welle am Bein; die Werte gelten beispielhaft für Erwachsene.
 - Sensible Messungen sind antidrom dargestellt. Eine überlagerte Muskelantwort und der H-Reflex sind nicht simuliert.
 - Häufigkeit und Streuung der F-Wellen, die A-Welle und die Verspätung bei Schädigung nahe der Wurzel sind Modellannahmen.
@@ -267,6 +274,7 @@ Erst das Mitteln, dann Elektroden und Kurve, danach alles, was die Kurve verfäl
 
 - **Antwort:** N75, P100 und N145 als Summe glockenförmiger Wellen, dazu EEG-Rauschen, Netzbrummen und Muskelaktivität. Das Rauschen sinkt mit der Wurzel aus der Zahl der Mittelungen. Angezeigt werden je Auge zwei unabhängige Durchgänge; gemessen wird an ihrem Mittelwert.
 - **Sehwinkel:** aus Kantenlänge und Abstand berechnet. Je halbem Sehwinkel kommt die P100 rund 5 ms später.
+- **Brille:** Gerechnet wird mit 4 Dioptrien Unschärfe: große Karos 11 ms später und 40 % kleiner, kleine Karos 55 ms später und 86 % kleiner.
 - **Bedingungen:** Kontrast, Raumlicht, Monitorverzug, Brille, Pupille und Blick verschieben die P100 und ändern ihre Größe.
 - **Reizfrequenz:** Bei 2,0 je Sekunde fällt jeder Reiz auf dieselbe Stelle der Netzspannung, das Brummen bleibt. Bei 8,3 je Sekunde überlagern sich die Antworten.
 - **Ohne Augenklappe** addieren sich die Antworten beider Augen. Ein einseitiger Schaden wird dadurch unsichtbar.
@@ -281,13 +289,16 @@ Erst das Mitteln, dann Elektroden und Kurve, danach alles, was die Kurve verfäl
 | Raum leicht abgedunkelt und gleichbleibend, Sehschärfe mindestens 0,3, Normwerte an mindestens 10 gesunden Personen prüfen, Amplitudenunterschied über 50 % auffällig | Weise et al., Evozierte Potenziale: Reminder und Update, Klinische Neurophysiologie 2021; 52: 195–211 (von der DGKN 2023 als Richtlinie veröffentlicht) |
 | Grenze der P100 114 ms, Seitenunterschied höchstens 8 ms, W-Form (3 bis 5 %, Gipfel höchstens 10 ms auseinander), Wirkung von Abstand, Kontrast, Pupille und Blick, Tabelle der Abstände | Milnik, Elektrophysiologie in der Praxis, 2. Auflage 2012 |
 | Streuung gesunder Personen (4,8 ms), P100 bei kleinen Karos (103,7 ± 6,6 ms), Verzug von Flachbildschirmen (8 bis 10 ms) | Skript Evozierte Potentiale, FND-Kurs 2022 (Werte nach Lowitzsch 1990); Grenze bei kleinen Karos daraus gerundet: 120 ms |
+| Fehlende Brille (4 Dioptrien): 60 Bogenminuten 115 → 126 ms und 11,5 → 6,9 µV, 15 Bogenminuten 120 → 175 ms und 11,1 → 1,5 µV | Kordek et al., Transl Vis Sci Technol 2022; 11(12): 7 |
+| Normgruppe für VEP mindestens 40 Personen | Skript Evozierte Potentiale, FND-Kurs 2022 |
 | Kontrast mindestens 80 %, mittlere Leuchtdichte 50 cd/m² | ISCEV-Standard VEP, 2025 |
 
 Wo sich Quellen widersprechen, gilt die DGKN: Der ISCEV-Standard zeigt positiv nach oben, NeuroSim negativ nach oben. Das DGKN-Buch von 2014 nennt bei der Wiederholung im Text 3 ms, in einer Tabelle 1 ms; NeuroSim verwendet 3 ms. Bei der Sehschärfe gilt der neuere Wert 0,3 statt 0,5. NeuroNavi (Nihon Kohden) misst nach Gewöhnung im dunklen Raum, mit Karos von 30 statt 50 Bogenminuten, 100 bis 200 Mittelungen und Kontrast ab 50 %; auch hier bleibt es bei der DGKN. Elektroden, Polung, Augenklappe, Brille, zwei Durchgänge und Marker stimmen überein. NeuroNavi zählt ganze Zyklen: unter 1 Hz entspricht dort unter 2 Musterwechseln je Sekunde.
 
 ### Bewusste Vereinfachungen
 
-- Form der Antwort, Rauschen und Ausmaß der Verschiebungen sind Modellannahmen, die sich an den Angaben der Quellen orientieren.
+- **Kontrast und Raumlicht:** Belegt ist nur die Richtung (DGKN, Milnik). Die Zahl, 4,5 ms je halbiertem Kontrast, ist ein Beispielwert ohne Quelle. Das steht auch in der Lektion.
+- Form der Antwort, Rauschen und Ausmaß der Befunde sind Modellannahmen.
 - Ein Kanal (Oz). O1 und O2, Halbfeldreizung und Blitz-VEP sind nicht enthalten.
 - Alter, Geschlecht und Kopfgröße sind nicht berücksichtigt.
 - Die Zeichnung ist nicht maßstäblich, der Abstand zum Monitor gerafft.
@@ -362,7 +373,7 @@ Fünf Kapitel mit 26 Lektionen: Vom Klick zur Kurve, Vorbereiten, Der richtige R
 | I bis 2,2 ms (Seite 0,3), III bis 4,5 ms (Seite 0,4) | FND-Skript 2022 |
 | Latenz je Reizstärke, Vertäubung 30 bis 40 dB leiser | Milnik 2012; Baum 2013 |
 
-Wo sich Quellen widersprechen: Für V/I nennen Milnik und das FND-Skript am Mastoid mehr als 1, die SOP 0,5; NeuroSim verwendet 0,5. Beim Rauschen auf dem Gegenohr nennt die DGKN 20 dB unter dem Klick, die SOP 40 dB, Bücher 30 bis 40 dB; NeuroSim beginnt mit 30 dB und lässt 20 bis 40 dB zu. Als Höchstwert gelten 100 dB (DGKN), die SOP rät zu 90 dB.
+Wo sich Quellen widersprechen: Für V/I nennen Milnik und das FND-Skript am Mastoid mehr als 1, die SOP 0,5; NeuroSim verwendet 0,5. Beim Rauschen auf dem Gegenohr nennt die DGKN 20 dB unter dem Klick, die SOP 40 dB, Bücher 30 bis 40 dB; NeuroSim beginnt mit 30 dB und lässt 20 bis 40 dB zu. Als Höchstwert gelten 100 dB (DGKN), die SOP rät zu 90 dB. Bei Hörgeräten empfiehlt Milnik die Ableitung mit Gerät; die DGKN verbietet die Reizung, solange Hörgerät oder Implantat getragen werden (Weise et al. 2021), das gilt hier.
 
 Mit NeuroNavi (Nihon Kohden) stimmen Elektroden, Polung, Kopfhörerfarben, Klickdauer, Ursprung der Wellen und die mittleren Abstände überein. Nach dessen Beispielwerten richtet sich, wie stark sich die Wellen bei leisem Klick verspäten (40 dB). NeuroNavi reizt mit 80 bis 90 dB und 10 Klicks je Sekunde, filtert ab 50 Hz, rechnet mit 30 statt 24 dB zwischen HL und SPL; hier bleibt es bei der DGKN.
 

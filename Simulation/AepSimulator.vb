@@ -153,7 +153,7 @@ Namespace Simulation
 
         Public Const StepMs As Double = 0.02
         Public Const SplOffset As Integer = 24
-        ''' <summary>Um so viel leiser kommt der Klick über den Schädelknochen am anderen Ohr an.</summary>
+        ''' <summary>Um so viel leiser kommt der Klick über den Schädelknochen am anderen Ohr an (Beispielwert).</summary>
         Private Const CrossLoss As Integer = 50
         Public ReadOnly WaveNames As String() = {"I", "II", "III", "IV", "V"}
 
@@ -241,7 +241,7 @@ Namespace Simulation
             If Not ipsi Then
                 waves(0).Size = 0
                 waves(1).Size *= 1.25 : waves(1).Ms += 0.1
-                waves(2).Size *= 0.75 : waves(2).Ms -= 0.05
+                waves(2).Size *= 0.75
                 waves(3).Ms -= 0.08
                 waves(4).Ms += 0.1
             End If

@@ -868,7 +868,7 @@ Public Class NeuroSimTests
         Assert.InRange(shift(Sub(s) s.Contrast = 40), 4, 10)
         Assert.InRange(shift(Sub(s) s.Room = VepRoom.Bright), 2, 9)
         Assert.InRange(shift(Sub(s) s.LagCorrected = False), 7, 12)
-        Assert.InRange(shift(Sub(s) s.Glasses = False), 6, 15)
+        Assert.InRange(shift(Sub(s) s.Glasses = False), 9, 13)
         Assert.InRange(shift(Sub(s) s.Pupil = VepPupil.Narrow), 6, 13)
         Assert.InRange(shift(Sub(s) s.Pupil = VepPupil.Wide), -11, -5)
         Assert.InRange(shift(Sub(s) s.Gaze = VepGaze.Wandering), 5, 20)
@@ -887,6 +887,36 @@ Public Class NeuroSimTests
         ' zu tiefer Blick kehrt die Kurve um
         Dim normal = Vep().R.Eyes(0).Mean, low = Vep(Sub(s) s.Gaze = VepGaze.Low).R.Eyes(0).Mean
         Assert.True(normal(202) > 3 AndAlso low(202) < -3)
+    End Sub
+
+    <Fact>
+    Public Sub VEP_ohne_Brille_verschwindet_die_Antwort_auf_kleine_Karos_fast()
+        ' Kordek et al. 2022: 4 Dioptrien Unschärfe, 15 Bogenminuten: Amplitude 1,5 statt 11,1 µV
+        Dim small = Sub(s As VepSettings)
+                        s.CheckMm = 5
+                        s.DistanceCm = 115
+                    End Sub
+        Assert.True(Vep(small).R.AllMeasurable)
+        Assert.False(Vep(Sub(s)
+                             small(s)
+                             s.Glasses = False
+                         End Sub).R.AllMeasurable)
+    End Sub
+
+    <Fact>
+    Public Sub Neurographie_Reizstaerken_liegen_nahe_an_gemessenen_Mittelwerten()
+        Dim strength = Function(id As NerveId, site As Integer, pulse As Double, sensory As Boolean) As Double
+                           Return NerveSimulator.SupramaximalCurrent(New NerveSettings With {.NerveId = id, .Sensory = sensory, .PulseMs = pulse}, site)
+                       End Function
+        ' Parker et al. 2016 und Referenzstudie aus Korea (Ann Rehabil Med 2022)
+        Assert.InRange(strength(NerveId.Median, 0, 0.2, False), 23, 28)
+        Assert.InRange(strength(NerveId.Ulnar, 0, 0.2, False), 17, 21)
+        Assert.InRange(strength(NerveId.Tibial, 0, 0.2, False), 52, 60)
+        Assert.InRange(strength(NerveId.Tibial, 1, 0.2, False), 65, 73)
+        Assert.InRange(strength(NerveId.Peroneal, 0, 0.1, False), 57, 66)
+        Assert.InRange(strength(NerveId.Peroneal, 1, 0.1, False), 58, 67)
+        Assert.InRange(strength(NerveId.Sural, 0, 0.1, True), 29, 35)
+        Assert.InRange(strength(NerveId.Peroneal, 0, 0.1, True), 30, 36)
     End Sub
 
     <Fact>

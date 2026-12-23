@@ -99,7 +99,7 @@ Namespace Training
             Next
             If blocks.Any(Function(b) b.Kind = BlockKind.Warning) Then Return blocks
 
-            If s.Temperature < 36 Then blocks.Add(InfoBlock.Tip($"Bei **{s.Temperature} °C** Körpertemperatur leitet die Hörbahn langsamer, die Abstände wachsen auf beiden Seiten. Unter 34 °C ist die Wirkung deutlich. Vor einer Deutung die Temperatur notieren."))
+            If s.Temperature < 36 Then blocks.Add(InfoBlock.Tip($"Bei **{s.Temperature} °C** Körpertemperatur leitet die Hörbahn langsamer, die Abstände wachsen auf beiden Seiten. Vor einer Deutung die Temperatur notieren."))
             If s.Polarity = AepPolarity.Suction OrElse s.Polarity = AepPolarity.Pressure Then blocks.Add(InfoBlock.Tip($"Hier wird nur mit **{If(s.Polarity = AepPolarity.Suction, "Sog", "Druck")}** gereizt. Die Grenzwerte stammen aus Messungen mit Druck und Sog zusammen."))
             If s.LowCut < 50 Then blocks.Add(InfoBlock.Tip($"Die **untere Grenzfrequenz** von {s.LowCut} Hz ist erlaubt, lässt aber langsame Störungen durch. Schwankt die Nulllinie, hilft ein höherer Wert bis 100 Hz."))
             If s.Shape <> AepVariant.Usual Then blocks.Add(InfoBlock.Tip(ShapeText(s.Shape)))
@@ -111,7 +111,7 @@ Namespace Training
             If missing.Count > 0 Then blocks.Add(InfoBlock.Para($"Nicht zu erkennen: Welle {String.Join(", ", missing)}."))
             If bad.Count = 0 AndAlso missing.Count = 0 Then blocks.Add(InfoBlock.Good("Die Wellen I, III und V sind auf beiden Seiten da, alle Werte liegen innerhalb der Grenzwerte."))
             Dim meaning = If(s.HideLesion, "", Interpretation(s.Finding))
-            If meaning <> "" Then blocks.Add(InfoBlock.Tip(meaning))
+            If meaning <> "" Then blocks.Add(InfoBlock.Tip(meaning & NerveReport.ExampleNote))
             Return blocks
         End Function
 

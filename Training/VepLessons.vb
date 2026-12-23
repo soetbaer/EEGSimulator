@@ -112,6 +112,7 @@ Namespace Training
                 InfoBlock.Bullet("Automatische Helligkeit und dynamischen Kontrast ausschalten."),
                 InfoBlock.Bullet("Regelmäßig prüfen, denn Monitore werden mit dem Alter dunkler."),
                 InfoBlock.Tip("Der internationale ISCEV-Standard verlangt mindestens 80 % Kontrast und im Mittel etwa 50 cd/m² Leuchtdichte."),
+                InfoBlock.Para("Die Richtung ist belegt (DGKN, Milnik). Wie viele Millisekunden es sind, nennen beide nicht. Das Ausmaß hier ist ein **Beispielwert**."),
                 InfoBlock.TryIt("Drehen Sie den Kontrast langsam auf 100 %. Wie ändern sich Latenz und Amplitude?")))
 
             ' ---------- 4. Auge und Mitarbeit ----------
@@ -130,6 +131,7 @@ Namespace Training
             L.Add(EvokedLesson(Of VepSettings).Make(ChapterPerson, "Brille und Pupille", Lesson.TabLead, "1", Preset(Sub(s) s.Glasses = False),
                 InfoBlock.Para("Ein unscharfes Muster ist ein schwacher Reiz. Wer eine Brille braucht, trägt sie auch beim VEP."),
                 InfoBlock.Bullet("Immer fragen: Brauchen Sie eine Brille oder Kontaktlinsen?"),
+                InfoBlock.Bullet("**Wie viel macht das aus?** In einer Studie mit 4 Dioptrien Unschärfe kam die P100 bei großen Karos rund 11 ms später und war um 40 % kleiner. Bei kleinen Karos (15 Bogenminuten) waren es 55 ms, und die Antwort war kaum noch zu sehen (Kordek 2022). So rechnet auch NeuroSim."),
                 InfoBlock.Bullet("Keine getönten Gläser oder Linsen, sie senken den Kontrast."),
                 InfoBlock.Bullet("**Enge Pupillen:** P100 bis zu 12 ms später. **Weite Pupillen:** bis zu 10 ms früher (Milnik)."),
                 InfoBlock.Warning("Nach Augentropfen, die die Pupille erweitern, die Untersuchung verschieben."),
@@ -154,11 +156,11 @@ Namespace Training
             L.Add(EvokedLesson(Of VepSettings).Make(ChapterNorm, "Vom Mittelwert zur Grenze", Lesson.TabSignal, "2",
                 Preset(Sub(s) s.Norm = VepSimulator.CollectNorm(s, 10)),
                 InfoBlock.Para("Auch gesunde Menschen unterscheiden sich. Die **Standardabweichung (SD)** sagt, wie stark. Die Grenze liegt so weit über dem Mittelwert, dass fast alle Gesunden darunter bleiben."),
-                InfoBlock.Tip("**Grenze = Mittelwert + 2,5 × Standardabweichung.** Beispiel: 102 + 2,5 × 4,8 = 114 ms."),
+                InfoBlock.Tip("**Grenze = Mittelwert + 2,5 × Standardabweichung.** Rechenbeispiel: Mittelwert 102 ms, SD 4,8 ms. 102 + 2,5 × 4,8 = 114 ms."),
                 InfoBlock.Bullet("Enge Grenze: Mehr Gesunde gelten fälschlich als auffällig."),
                 InfoBlock.Bullet("Weite Grenze: Mehr Kranke werden übersehen."),
                 InfoBlock.Bullet("Im höheren Alter kommt die P100 einige ms später. Die Gruppe soll im Alter zu den Untersuchten passen."),
-                InfoBlock.Bullet("Kleine Gruppen schwanken stark. Für eigene Normwerte nennt Milnik mindestens 30 Personen."),
+                InfoBlock.Bullet("Kleine Gruppen schwanken stark. Für eigene Normwerte beim VEP nennt das FND-Skript mindestens 40 Personen."),
                 InfoBlock.Warning("Eigene Normwerte gelten nur, solange nichts verändert wird. Neuer Monitor, anderer Abstand oder anderer Filter: neu messen."),
                 InfoBlock.TryIt("Ermitteln Sie die Normwerte mit 10, 20 und 40 Personen und vergleichen Sie die Grenze. Ändern Sie danach im Reiter »Ableitung« den Abstand.")))
 

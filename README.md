@@ -6,7 +6,7 @@
 
 NeuroSim ist eine interaktive Schulungsanwendung (VB.NET, WinForms, .NET 8) für Medizinische Technologinnen und Technologen für Funktionsdiagnostik (MTF) und weiteres Fachpersonal in der Neurophysiologie.
 Im Bereich **Neurographie** reizt man sechs Standardnerven (Medianus, Ulnaris, Radialis, Peronaeus, Tibialis, Suralis), misst F-Wellen, setzt Latenzmarker und vergleicht die Messwerte mit Grenzwerten.
-Der Bereich **Evozierte Potentiale** beginnt mit einer Einleitung und führt dann durch VEP, SEP der Arme, SEP der Beine (je 1 bis 4 Kanäle) und MEP: richtig reizen, ableiten, mitteln, ausmessen und den Ort einer Störung finden.
+Der Bereich **Evozierte Potentiale** beginnt mit einer Einleitung und führt dann durch VEP, AEP, SEP der Arme, SEP der Beine (je 1 bis 4 Kanäle) und MEP: richtig reizen, ableiten, mitteln, ausmessen und den Ort einer Störung finden.
 Im Bereich **EEG** zeigt sie an simulierten Kurven, wie die Aufnahmekette arbeitet und wie sich diese Einstellungen auswirken:
 - **Verstärker (Headbox)**: Differenzverstärker, Gleichtaktunterdrückung, die beiden Eingänge eines Kanals einzeln sichtbar
 - **Verschaltungen (Montagen)**: Längsreihe, Querreihe, Ohrreferenz, Vertexreferenz (Cz), Durchschnittsreferenz (AV), Quellenableitung

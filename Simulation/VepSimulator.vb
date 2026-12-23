@@ -204,13 +204,22 @@ Namespace Simulation
         ''' <summary>Verschiebung der P100 durch Untersuchungsbedingungen in ms.</summary>
         Private Function Shift(s As VepSettings) As Double
             Dim t = 4.7 * Math.Log(50 / Math.Max(8, Math.Min(120, s.CheckMinutes)), 2)
+            ' Belegt ist nur die Richtung (DGKN, Milnik), das Ausmaß ist ein Beispielwert
             t += 4.5 * Math.Log(1 / VisibleContrast(s), 2)
             If Not s.LagCorrected Then t += ScreenLagMs
-            If Not s.Glasses Then t += 10
+            If Not s.Glasses Then t += Blur(s).Delay
             If s.Pupil = VepPupil.Narrow Then t += 10
             If s.Pupil = VepPupil.Wide Then t -= 8
             If s.Gaze = VepGaze.Wandering Then t += 12
             Return t
+        End Function
+
+        ''' <summary>
+        ''' Fehlende Brille bei 4 Dioptrien Unschärfe (Kordek et al. 2022): Karos von 60 Bogenminuten 115 → 126 ms und
+        ''' 11,5 → 6,9 µV, Karos von 15 Bogenminuten 120 → 175 ms und 11,1 → 1,5 µV.
+        ''' </summary>
+        Private Function Blur(s As VepSettings) As (Delay As Double, Size As Double)
+            Return If(s.TargetMinutes < 30, (55.0, 0.14), (11.0, 0.6))
         End Function
 
         ''' <summary>Kontrast, der beim Auge ankommt. Licht im Raum hellt die dunklen Karos auf.</summary>
@@ -220,7 +229,7 @@ Namespace Simulation
 
         Private Function Size(s As VepSettings) As Double
             Dim a = Math.Sqrt(VisibleContrast(s))
-            If Not s.Glasses Then a *= 0.6
+            If Not s.Glasses Then a *= Blur(s).Size
             If s.Pupil = VepPupil.Narrow Then a *= 0.8
             Select Case s.Gaze
                 Case VepGaze.Wandering : a *= 0.5

@@ -110,7 +110,7 @@ Namespace Training
                 blocks.Add(InfoBlock.Good("Spule und Reizstärke stimmen, alle Werte liegen innerhalb der Grenzwerte."))
             End If
             Dim meaning = Interpretation(s)
-            If meaning <> "" Then blocks.Add(InfoBlock.Tip(meaning))
+            If meaning <> "" Then blocks.Add(InfoBlock.Tip(meaning & NerveReport.ExampleNote))
             Return blocks
         End Function
 

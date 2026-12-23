@@ -24,6 +24,8 @@ Namespace Training
     Public Module NerveReport
 
         Private Const NotMeasurable As String = "nicht messbar"
+        ''' <summary>Steht hinter jeder Deutung eines eingestellten Befunds: Das Muster ist belegt, das Ausmaß ist erfunden.</summary>
+        Public Const ExampleNote As String = " Das Muster ist typisch, das Ausmaß ist ein Übungsbeispiel. Echte Befunde sind verschieden stark ausgeprägt."
 
         Public Function Num(value As Double, digits As Integer) As String
             Return value.ToString("F" & digits, De)
@@ -220,7 +222,7 @@ Namespace Training
                 Return blocks
             End If
             blocks.Add(InfoBlock.Para("Auffällig: " & String.Join(", ", bad.Select(Function(r) $"{r.Name} ({r.Value})")) & "."))
-            blocks.Add(InfoBlock.Tip(If(result.F Is Nothing, Interpretation(s), FInterpretation(s))))
+            blocks.Add(InfoBlock.Tip(If(result.F Is Nothing, Interpretation(s), FInterpretation(s)) & If(s.Finding = NerveFinding.Healthy, "", ExampleNote)))
             Return blocks
         End Function
 
