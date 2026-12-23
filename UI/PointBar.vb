@@ -48,6 +48,8 @@ Namespace UI
             Controls.Add(_text)
             _buttons.BringToFront()
             AddHandler _buttons.Resize, Sub() FitButtons()
+            AddHandler _buttons.HandleCreated, Sub() FitButtons()
+            AddHandler _buttons.DpiChangedAfterParent, Sub() FitButtons()
             AddHandler _text.TextChanged, Sub() FitHeight()
             AddHandler Resize, Sub() FitHeight()
         End Sub
@@ -110,7 +112,7 @@ Namespace UI
                              Dim label = p.Caption & If(p.Sign = "", "", $" ({p.Sign})")
                              Return If(withName, $"{label}  {p.Name}", label)
                          End Function
-            Dim widthOf = Function(text As String) TextRenderer.MeasureText(text, Theme.FontSmallBold).Width + CInt(14 * sc)
+            Dim widthOf = Function(text As String) TextRenderer.MeasureText(text, Theme.FontSmallBold.ForScreen(Me)).Width + CInt(14 * sc)
             Dim full = _points.Sum(Function(p) widthOf(textOf(p, True)) + 6 * sc) <= _buttons.ClientSize.Width
             For i = 0 To _points.Length - 1
                 Dim b = _buttons.Controls(i), p = _points(i)

@@ -94,7 +94,7 @@ Namespace UI
                     g.FillEllipse(b, circle)
                     g.DrawEllipse(ring, circle)
                 End Using
-                TextRenderer.DrawText(g, q.Key, Theme.FontSmallBold, Rectangle.Round(circle), Color.White,
+                TextRenderer.DrawText(g, q.Key, Theme.FontSmallBold.ForScreen(Me), Rectangle.Round(circle), Color.White,
                                       TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding Or TextFormatFlags.NoClipping)
                 If q.Sign <> "" Then
                     ' Verstärkereingang unter dem Punkt: Ableitung −, Referenz +
@@ -137,11 +137,11 @@ Namespace UI
         ''' <summary>Titel oben links und Legende unten links, dort lässt die Zeichnung Platz.</summary>
         Private Sub DrawCaptions(g As Graphics)
             Dim px = DeviceDpi / 96.0F
-            TextRenderer.DrawText(g, _study.Title, Theme.FontHeading, New Point(0, CInt(2 * px)), Theme.TextDark, TextFormatFlags.NoPadding)
+            TextRenderer.DrawText(g, _study.Title, Theme.FontHeading.ForScreen(Me), New Point(0, CInt(2 * px)), Theme.TextDark, TextFormatFlags.NoPadding)
             If Height >= 140 * px Then
                 ' in niedrigen Fenstern reicht die Zeichnung bis an den Titel heran, dann entfällt die Ansicht
-                Dim titleWidth = TextRenderer.MeasureText(g, _study.Title, Theme.FontHeading, Size.Empty, TextFormatFlags.NoPadding).Width
-                TextRenderer.DrawText(g, _nerve.View, Theme.FontSmall, New Point(CInt(titleWidth + 10 * px), CInt(6 * px)), Theme.TextMuted, TextFormatFlags.NoPadding)
+                Dim titleWidth = TextRenderer.MeasureText(g, _study.Title, Theme.FontHeading.ForScreen(Me), Size.Empty, TextFormatFlags.NoPadding).Width
+                TextRenderer.DrawText(g, _nerve.View, Theme.FontSmall.ForScreen(Me), New Point(CInt(titleWidth + 10 * px), CInt(6 * px)), Theme.TextMuted, TextFormatFlags.NoPadding)
             End If
 
             Dim y = Height - 9 * px
@@ -159,9 +159,9 @@ Namespace UI
             Legend(g, _drawing.MuscleName, box.Right + 6 * px, y, px)
         End Sub
 
-        Private Shared Function Legend(g As Graphics, text As String, x As Single, y As Single, px As Single) As Single
-            Dim size = TextRenderer.MeasureText(g, text, Theme.FontSmall, Drawing.Size.Empty, TextFormatFlags.NoPadding)
-            TextRenderer.DrawText(g, text, Theme.FontSmall, New Point(CInt(x), CInt(y - size.Height / 2.0F)), Theme.TextDark, TextFormatFlags.NoPadding)
+        Private Function Legend(g As Graphics, text As String, x As Single, y As Single, px As Single) As Single
+            Dim size = TextRenderer.MeasureText(g, text, Theme.FontSmall.ForScreen(Me), Drawing.Size.Empty, TextFormatFlags.NoPadding)
+            TextRenderer.DrawText(g, text, Theme.FontSmall.ForScreen(Me), New Point(CInt(x), CInt(y - size.Height / 2.0F)), Theme.TextDark, TextFormatFlags.NoPadding)
             Return x + size.Width
         End Function
 

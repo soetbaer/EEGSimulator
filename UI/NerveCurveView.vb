@@ -84,7 +84,7 @@ Namespace UI
                 End Using
                 If i Mod 2 = 0 Then
                     Dim text = $"{NerveReport.Num(_result.WindowMs * i / 10, 0)}{If(i = 10, " ms", "")}"
-                    TextRenderer.DrawText(g, text, Theme.FontSmall, New Rectangle(CInt(x - 30 * s), CInt(p.Bottom + 5 * s), CInt(60 * s), CInt(18 * s)),
+                    TextRenderer.DrawText(g, text, Theme.FontSmall.ForScreen(Me), New Rectangle(CInt(x - 30 * s), CInt(p.Bottom + 5 * s), CInt(60 * s), CInt(18 * s)),
                                           Theme.TextMuted, TextFormatFlags.HorizontalCenter)
                 End If
             Next
@@ -92,7 +92,7 @@ Namespace UI
             For i = 0 To _result.Traces.Length - 1
                 DrawRow(g, i, New RectangleF(p.Left, p.Top + rowH * i, p.Width, rowH), stimuli(i))
             Next
-            TextRenderer.DrawText(g, "neg. ▲", Theme.FontSmall, New Point(CInt(p.Right + 8 * s), CInt(p.Top)), Theme.TextMuted)
+            TextRenderer.DrawText(g, "neg. ▲", Theme.FontSmall.ForScreen(Me), New Point(CInt(p.Right + 8 * s), CInt(p.Top)), Theme.TextMuted)
 
             If Focused Then
                 Using pen As New Pen(Theme.Accent, 2 * s)
@@ -116,15 +116,15 @@ Namespace UI
 
             ' ---- Beschriftung ----
             Dim labelY = CInt(row.Top + 6 * s)
-            TextRenderer.DrawText(g, $"{stim.Key}  {stim.Name}", Theme.FontChannel, New Rectangle(CInt(8 * s), labelY, CInt(row.Left - 12 * s), CInt(18 * s)),
+            TextRenderer.DrawText(g, $"{stim.Key}  {stim.Name}", Theme.FontChannel.ForScreen(Me), New Rectangle(CInt(8 * s), labelY, CInt(row.Left - 12 * s), CInt(18 * s)),
                                   Theme.TextDark, TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
             Dim lines = {$"{NerveReport.Num(_settings.Currents(site), 0)} mA", If(t.Measurable, $"{NerveReport.Num(t.Amplitude, 1)} {unit}", "nicht messbar")}
             If row.Height >= 62 * s Then
                 For i = 0 To lines.Length - 1
-                    TextRenderer.DrawText(g, lines(i), Theme.FontSmall, New Point(CInt(8 * s), CInt(labelY + (20 + 17 * i) * s)), Theme.TextMuted, TextFormatFlags.NoPadding)
+                    TextRenderer.DrawText(g, lines(i), Theme.FontSmall.ForScreen(Me), New Point(CInt(8 * s), CInt(labelY + (20 + 17 * i) * s)), Theme.TextMuted, TextFormatFlags.NoPadding)
                 Next
             ElseIf row.Height >= 35 * s Then
-                TextRenderer.DrawText(g, String.Join(" · ", lines), Theme.FontSmall, New Rectangle(CInt(8 * s), CInt(labelY + 18 * s), CInt(row.Left - 12 * s), CInt(16 * s)),
+                TextRenderer.DrawText(g, String.Join(" · ", lines), Theme.FontSmall.ForScreen(Me), New Rectangle(CInt(8 * s), CInt(labelY + 18 * s), CInt(row.Left - 12 * s), CInt(16 * s)),
                                       Theme.TextMuted, TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
             End If
 
@@ -150,7 +150,7 @@ Namespace UI
                 g.DrawLine(pen, barX - 3 * s, baseY, barX + 3 * s, baseY)
                 g.DrawLine(pen, barX - 3 * s, baseY - division, barX + 3 * s, baseY - division)
             End Using
-            TextRenderer.DrawText(g, GainText(Gain(), unit), Theme.FontSmall, New Point(CInt(barX + 3 * s), CInt(baseY - division / 2 - 8 * s)), Theme.TextDark, TextFormatFlags.NoPadding)
+            TextRenderer.DrawText(g, GainText(Gain(), unit), Theme.FontSmall.ForScreen(Me), New Point(CInt(barX + 3 * s), CInt(baseY - division / 2 - 8 * s)), Theme.TextDark, TextFormatFlags.NoPadding)
 
             ' ---- Marker ----
             If Not t.Measurable Then Return
@@ -164,8 +164,8 @@ Namespace UI
                 g.FillPolygon(b, {New PointF(x - 6 * s, row.Bottom - 2 * s), New PointF(x + 6 * s, row.Bottom - 2 * s), New PointF(x, row.Bottom - 11 * s)})
             End Using
             Dim label = $"{NerveReport.Num(ms, 1)} ms"
-            Dim w = TextRenderer.MeasureText(label, Theme.FontSmallBold, Size.Empty, TextFormatFlags.NoPadding).Width
-            TextRenderer.DrawText(g, label, Theme.FontSmallBold, New Point(CInt(x - w - 5 * s), CInt(row.Top + 5 * s)), Theme.AccentDark, TextFormatFlags.NoPadding)
+            Dim w = TextRenderer.MeasureText(label, Theme.FontSmallBold.ForScreen(Me), Size.Empty, TextFormatFlags.NoPadding).Width
+            TextRenderer.DrawText(g, label, Theme.FontSmallBold.ForScreen(Me), New Point(CInt(x - w - 5 * s), CInt(row.Top + 5 * s)), Theme.AccentDark, TextFormatFlags.NoPadding)
         End Sub
 
         ' ---------- Maus und Tastatur ----------

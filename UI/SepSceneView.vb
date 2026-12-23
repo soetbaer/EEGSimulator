@@ -249,26 +249,26 @@ Namespace UI
 
         Protected Overrides Sub DrawTexts(g As Graphics)
             Dim arm = _settings.Limb = SepLimb.Arm
-            Write(g, "Kopf von oben", Theme.FontSmallBold, EvokedArt.TopX, 6, Theme.TextDark, centred:=True)
-            Write(g, "links", Theme.FontSmall, EvokedArt.TopX - 84, 222, Theme.TextMuted, centred:=True)
-            Write(g, "rechts", Theme.FontSmall, EvokedArt.TopX + 82, 222, Theme.TextMuted, centred:=True)
+            Write(g, "Kopf von oben", Theme.FontSmallBold.ForScreen(Me), EvokedArt.TopX, 6, Theme.TextDark, centred:=True)
+            Write(g, "links", Theme.FontSmall.ForScreen(Me), EvokedArt.TopX - 84, 222, Theme.TextMuted, centred:=True)
+            Write(g, "rechts", Theme.FontSmall.ForScreen(Me), EvokedArt.TopX + 82, 222, Theme.TextMuted, centred:=True)
             If Not HasRoomForText() Then Return
             For Each mark In {(Text:="Cz", At:=EvokedArt.OnHead(0, 0)), (Text:="C3", At:=EvokedArt.OnHead(-20, 0)), (Text:="C4", At:=EvokedArt.OnHead(20, 0))}
-                Write(g, mark.Text, Theme.FontSmall, mark.At.X + 5, mark.At.Y - 17, Theme.TextMuted)
+                Write(g, mark.Text, Theme.FontSmall.ForScreen(Me), mark.At.X + 5, mark.At.Y - 17, Theme.TextMuted)
             Next
 
             Dim x = If(arm, If(_settings.Side = 0, 168.0F, 96.0F), 10.0F), y = If(arm, 40.0F, 172.0F)
-            If arm Then Write(g, $"Reiz am {If(_settings.Side = 0, "rechten", "linken")} Arm", Theme.FontSmallBold, x, 14, Theme.TextDark)
+            If arm Then Write(g, $"Reiz am {If(_settings.Side = 0, "rechten", "linken")} Arm", Theme.FontSmallBold.ForScreen(Me), x, 14, Theme.TextDark)
             Dim origins = If(arm,
                 {"N20: Hirnrinde, Gyrus postcentralis", "N13b: Übergang zum Hirnstamm", "N13a: Hinterhorn im Halsmark", "N9: Armgeflecht"},
                 {"P40: Hirnrinde, Beinfeld", "N30: Übergang zum Hirnstamm", "N22: Rückenmark in Höhe LWK1", "N18: Cauda equina"})
             For Each site As SepSite In _settings.Sites
                 DrawKey(g, x, y, SiteColor(site))
-                Write(g, origins(site), Theme.FontSmall, x + 13, y, Theme.TextDark)
+                Write(g, origins(site), Theme.FontSmall.ForScreen(Me), x + 13, y, Theme.TextDark)
                 y += If(arm, 21, 18)
             Next
-            If Not arm Then Write(g, "Innenknöchel", Theme.FontSmall, 332, 169, Theme.TextMuted)
-            If arm AndAlso (_settings.Finding <> SepFinding.Healthy AndAlso Not _settings.HideLesion) Then Write(g, "Blitz: hier ist die Leitung gestört", Theme.FontSmall, x + 13, y, Theme.WarnText)
+            If Not arm Then Write(g, "Innenknöchel", Theme.FontSmall.ForScreen(Me), 332, 169, Theme.TextMuted)
+            If arm AndAlso (_settings.Finding <> SepFinding.Healthy AndAlso Not _settings.HideLesion) Then Write(g, "Blitz: hier ist die Leitung gestört", Theme.FontSmall.ForScreen(Me), x + 13, y, Theme.WarnText)
         End Sub
 
     End Class

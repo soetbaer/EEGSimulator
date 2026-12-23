@@ -91,6 +91,33 @@ Namespace UI
         Public ReadOnly FontAppTitle As New Font("Segoe UI Semibold", 16.0F)
         Public ReadOnly FontChannel As New Font("Segoe UI Semibold", 9.0F)
 
+        ' Mit dieser Auflösung rechnet Windows Punktgrößen in Pixel um. Sie steht seit der Anmeldung fest.
+        Private ReadOnly SystemDpi As Single = ReadSystemDpi()
+        Private ReadOnly _scaledFonts As New Dictionary(Of (Font, Integer), Font)
+
+        Private Function ReadSystemDpi() As Single
+            Using g = Graphics.FromHwnd(IntPtr.Zero)
+                Return g.DpiY
+            End Using
+        End Function
+
+        ''' <summary>
+        ''' Schrift in der richtigen Größe für den Bildschirm, auf dem das Element gerade steht. Nötig für alles, was selbst
+        ''' zeichnet oder misst: Wurde die Skalierung ohne neue Anmeldung geändert oder steht das Fenster auf einem zweiten
+        ''' Bildschirm, passt Windows nur die Schriften der fertigen Bedienelemente an.
+        ''' </summary>
+        <Runtime.CompilerServices.Extension>
+        Public Function ForScreen(font As Font, target As System.Windows.Forms.Control) As Font
+            Dim dpi = target.DeviceDpi
+            If Math.Abs(dpi - SystemDpi) < 1 Then Return font
+            Dim scaled As Font = Nothing
+            If Not _scaledFonts.TryGetValue((font, dpi), scaled) Then
+                scaled = New Font(font.FontFamily, font.SizeInPoints * dpi / SystemDpi, font.Style)
+                _scaledFonts((font, dpi)) = scaled
+            End If
+            Return scaled
+        End Function
+
         Private _appIcon As Icon
 
         ''' <summary>Programm-Icon (in die EXE eingebettet, zur Weihnachts- und Osterzeit gezeichnet); Nothing, falls es nicht geladen werden kann.</summary>

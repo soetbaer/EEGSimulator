@@ -164,17 +164,17 @@ Namespace UI
         Protected Overrides Sub DrawTexts(g As Graphics)
             Dim color = KindColor(_kind)
             If HasRoomForText() Then
-                Write(g, $"{Names(_kind)}: " & {"vom Auge zur Sehrinde", "vom Ohr durch den Hirnstamm", "vom Nerv zur Hirnrinde", "vom Gehirn zum Muskel"}(_kind), Theme.FontSmallBold, 252, 14, color)
-                Write(g, {"Reiz: Schachbrett auf dem Monitor", "Reiz: Klicks im Kopfhörer", "Reiz: Strom an Hand oder Fuß", "Reiz: Magnetspule über dem Kopf"}(_kind), Theme.FontSmall, 252, 34, Theme.TextDark)
-                Write(g, {"Antwort: Elektrode am Hinterkopf", "Antwort: Elektrode hinter dem Ohr", "Antwort: Elektroden am Kopf", "Antwort: Elektroden auf dem Muskel"}(_kind), Theme.FontSmall, 252, 52, Theme.TextDark)
+                Write(g, $"{Names(_kind)}: " & {"vom Auge zur Sehrinde", "vom Ohr durch den Hirnstamm", "vom Nerv zur Hirnrinde", "vom Gehirn zum Muskel"}(_kind), Theme.FontSmallBold.ForScreen(Me), 252, 14, color)
+                Write(g, {"Reiz: Schachbrett auf dem Monitor", "Reiz: Klicks im Kopfhörer", "Reiz: Strom an Hand oder Fuß", "Reiz: Magnetspule über dem Kopf"}(_kind), Theme.FontSmall.ForScreen(Me), 252, 34, Theme.TextDark)
+                Write(g, {"Antwort: Elektrode am Hinterkopf", "Antwort: Elektrode hinter dem Ohr", "Antwort: Elektroden am Kopf", "Antwort: Elektroden auf dem Muskel"}(_kind), Theme.FontSmall.ForScreen(Me), 252, 52, Theme.TextDark)
             End If
-            Write(g, If(_kind = EvokedKind.Motor, "Elektroden auf der Hand", "Elektroden von oben"), Theme.FontSmallBold, EvokedArt.TopX, 6, Theme.TextDark, centred:=True)
+            Write(g, If(_kind = EvokedKind.Motor, "Elektroden auf der Hand", "Elektroden von oben"), Theme.FontSmallBold.ForScreen(Me), EvokedArt.TopX, 6, Theme.TextDark, centred:=True)
             If _kind = EvokedKind.Motor Then
-                Write(g, "− Muskelbauch, + Sehne", Theme.FontSmall, EvokedArt.TopX, 224, Theme.TextMuted, centred:=True)
+                Write(g, "− Muskelbauch, + Sehne", Theme.FontSmall.ForScreen(Me), EvokedArt.TopX, 224, Theme.TextMuted, centred:=True)
                 Return
             End If
             For Each e In ElectrodesOf(_kind)
-                Write(g, e.Name, Theme.FontSmallBold, e.At.X + If(_kind = EvokedKind.Auditory AndAlso e.Sign = "−", -58, 12), e.At.Y - 7, Theme.TextDark)
+                Write(g, e.Name, Theme.FontSmallBold.ForScreen(Me), e.At.X + If(_kind = EvokedKind.Auditory AndAlso e.Sign = "−", -58, 12), e.At.Y - 7, Theme.TextDark)
             Next
         End Sub
 

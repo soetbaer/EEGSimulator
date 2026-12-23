@@ -106,7 +106,7 @@ Namespace UI
                 g.FillEllipse(b, circle)
                 g.DrawEllipse(ring, circle)
             End Using
-            TextRenderer.DrawText(g, p.Caption, Theme.FontSmallBold, Rectangle.Round(circle), Color.White,
+            TextRenderer.DrawText(g, p.Caption, Theme.FontSmallBold.ForScreen(Me), Rectangle.Round(circle), Color.White,
                                   TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding Or TextFormatFlags.NoClipping)
             If p.Sign = "" Then Return
             ' Verstärkereingang als kleines Zeichen oben rechts am Punkt

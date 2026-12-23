@@ -256,36 +256,36 @@ Namespace UI
             For Each b In _blocks
                 Select Case b.Kind
                     Case BlockKind.Title
-                        Dim h = Measure(g, b.Text, Theme.FontTitle, w)
-                        If draw Then TextRenderer.DrawText(g, b.Text, Theme.FontTitle, New Rectangle(pad, y + oy, w, h), Theme.TextDark, Flags)
+                        Dim h = Measure(g, b.Text, Theme.FontTitle.ForScreen(Me), w)
+                        If draw Then TextRenderer.DrawText(g, b.Text, Theme.FontTitle.ForScreen(Me), New Rectangle(pad, y + oy, w, h), Theme.TextDark, Flags)
                         y += h + CInt(4 * sc)
 
                     Case BlockKind.Subtitle
                         If y > pad Then y += CInt(8 * sc)
-                        Dim h = Measure(g, b.Text, Theme.FontSmallBold, w)
-                        If draw Then TextRenderer.DrawText(g, b.Text, Theme.FontSmallBold, New Rectangle(pad, y + oy, w, h), Theme.AccentDark, Flags)
+                        Dim h = Measure(g, b.Text, Theme.FontSmallBold.ForScreen(Me), w)
+                        If draw Then TextRenderer.DrawText(g, b.Text, Theme.FontSmallBold.ForScreen(Me), New Rectangle(pad, y + oy, w, h), Theme.AccentDark, Flags)
                         y += h + CInt(12 * sc)
 
                     Case BlockKind.Heading
                         y += CInt(8 * sc)
-                        Dim h = Measure(g, b.Text, Theme.FontHeading, w)
-                        If draw Then TextRenderer.DrawText(g, b.Text, Theme.FontHeading, New Rectangle(pad, y + oy, w, h), Theme.AccentDark, Flags)
+                        Dim h = Measure(g, b.Text, Theme.FontHeading.ForScreen(Me), w)
+                        If draw Then TextRenderer.DrawText(g, b.Text, Theme.FontHeading.ForScreen(Me), New Rectangle(pad, y + oy, w, h), Theme.AccentDark, Flags)
                         y += h + CInt(6 * sc)
 
                     Case BlockKind.Paragraph
-                        Dim h = RichText(g, b.Text, Theme.FontBase, pad, y + oy, w, Theme.TextDark, draw)
+                        Dim h = RichText(g, b.Text, Theme.FontBase.ForScreen(Me), pad, y + oy, w, Theme.TextDark, draw)
                         y += h + CInt(10 * sc)
 
                     Case BlockKind.Bullet
                         Dim ind = CInt(18 * sc)
-                        Dim h = RichText(g, b.Text, Theme.FontBase, pad + ind, y + oy, w - ind, Theme.TextDark, False)
+                        Dim h = RichText(g, b.Text, Theme.FontBase.ForScreen(Me), pad + ind, y + oy, w - ind, Theme.TextDark, False)
                         If draw Then
-                            Dim lineH = TextRenderer.MeasureText(g, "X", Theme.FontBase).Height
+                            Dim lineH = TextRenderer.MeasureText(g, "X", Theme.FontBase.ForScreen(Me)).Height
                             Dim dd = 6 * sc
                             Using br As New SolidBrush(Theme.Accent)
                                 g.FillEllipse(br, pad + 3 * sc, y + oy + (lineH - dd) / 2, dd, dd)
                             End Using
-                            RichText(g, b.Text, Theme.FontBase, pad + ind, y + oy, w - ind, Theme.TextDark, True)
+                            RichText(g, b.Text, Theme.FontBase.ForScreen(Me), pad + ind, y + oy, w - ind, Theme.TextDark, True)
                         End If
                         y += h + CInt(6 * sc)
 
@@ -299,8 +299,8 @@ Namespace UI
                         End Select
                         Dim bp = CInt(12 * sc), stripe = CInt(5 * sc)
                         Dim inner = w - 2 * bp - stripe
-                        Dim lh = Measure(g, label, Theme.FontBold, inner)
-                        Dim th = RichText(g, b.Text, Theme.FontBase, 0, 0, inner, Theme.TextDark, False)
+                        Dim lh = Measure(g, label, Theme.FontBold.ForScreen(Me), inner)
+                        Dim th = RichText(g, b.Text, Theme.FontBase.ForScreen(Me), 0, 0, inner, Theme.TextDark, False)
                         Dim bh = bp * 2 + lh + CInt(3 * sc) + th
                         If draw Then
                             Dim r As New RectangleF(pad, y + oy, w, bh)
@@ -314,8 +314,8 @@ Namespace UI
                                 g.Clip = oldClip
                             End Using
                             Dim tx = pad + stripe + bp
-                            TextRenderer.DrawText(g, label, Theme.FontBold, New Rectangle(tx, y + oy + bp, inner, lh), labelCol, Flags)
-                            RichText(g, b.Text, Theme.FontBase, tx, y + oy + bp + lh + CInt(3 * sc), inner, Theme.TextDark, True)
+                            TextRenderer.DrawText(g, label, Theme.FontBold.ForScreen(Me), New Rectangle(tx, y + oy + bp, inner, lh), labelCol, Flags)
+                            RichText(g, b.Text, Theme.FontBase.ForScreen(Me), tx, y + oy + bp + lh + CInt(3 * sc), inner, Theme.TextDark, True)
                         End If
                         y += bh + CInt(12 * sc)
 
@@ -324,7 +324,7 @@ Namespace UI
                         Dim labelW = CInt(w * 0.5)
                         Dim pctW = CInt(48 * sc)
                         If draw Then
-                            TextRenderer.DrawText(g, b.Text, Theme.FontSmall, New Rectangle(pad, y + oy, labelW, rowH), Theme.TextDark,
+                            TextRenderer.DrawText(g, b.Text, Theme.FontSmall.ForScreen(Me), New Rectangle(pad, y + oy, labelW, rowH), Theme.TextDark,
                                                   TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
                             Dim bx = pad + labelW + CInt(4 * sc)
                             Dim bw = w - labelW - pctW - CInt(8 * sc)
@@ -340,7 +340,7 @@ Namespace UI
                                     g.FillPath(fb, p)
                                 End Using
                             End If
-                            TextRenderer.DrawText(g, b.ValueText, Theme.FontSmallBold, New Rectangle(pad + w - pctW, y + oy, pctW, rowH), Theme.TextDark,
+                            TextRenderer.DrawText(g, b.ValueText, Theme.FontSmallBold.ForScreen(Me), New Rectangle(pad + w - pctW, y + oy, pctW, rowH), Theme.TextDark,
                                                   TextFormatFlags.VerticalCenter Or TextFormatFlags.Right Or TextFormatFlags.NoPadding)
                         End If
                         y += rowH

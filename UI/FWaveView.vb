@@ -79,7 +79,7 @@ Namespace UI
                     g.DrawLine(pen, x, p.Top, x, p.Bottom)
                 End Using
                 If i Mod 2 = 0 Then
-                    TextRenderer.DrawText(g, $"{NerveReport.Num(_result.WindowMs * i / 10, 0)}{If(i = 10, " ms", "")}", Theme.FontSmall,
+                    TextRenderer.DrawText(g, $"{NerveReport.Num(_result.WindowMs * i / 10, 0)}{If(i = 10, " ms", "")}", Theme.FontSmall.ForScreen(Me),
                                           New Rectangle(CInt(x - 30 * s), CInt(p.Bottom + 5 * s), CInt(60 * s), CInt(18 * s)), Theme.TextMuted, TextFormatFlags.HorizontalCenter)
                 End If
             Next
@@ -115,8 +115,8 @@ Namespace UI
                 g.DrawLine(pen, barX - 3 * s, barY, barX + 3 * s, barY)
                 g.DrawLine(pen, barX - 3 * s, barY - division, barX + 3 * s, barY - division)
             End Using
-            TextRenderer.DrawText(g, NerveCurveView.GainText(_settings.FGain / 10, "mV"), Theme.FontSmall, New Point(CInt(barX + 3 * s), CInt(barY - division / 2 - 8 * s)), Theme.TextDark, TextFormatFlags.NoPadding)
-            TextRenderer.DrawText(g, "neg. ▲", Theme.FontSmall, New Point(CInt(p.Right + 8 * s), CInt(p.Top)), Theme.TextMuted)
+            TextRenderer.DrawText(g, NerveCurveView.GainText(_settings.FGain / 10, "mV"), Theme.FontSmall.ForScreen(Me), New Point(CInt(barX + 3 * s), CInt(barY - division / 2 - 8 * s)), Theme.TextDark, TextFormatFlags.NoPadding)
+            TextRenderer.DrawText(g, "neg. ▲", Theme.FontSmall.ForScreen(Me), New Point(CInt(p.Right + 8 * s), CInt(p.Top)), Theme.TextMuted)
 
             Dim free = 0.0F
             For marker = 0 To 2
@@ -136,12 +136,12 @@ Namespace UI
                          $"F-Wellen: {NerveCurveView.GainText(_settings.FGain / 10, "mV")}",
                          If(f.Readable, $"{f.Count} F-Wellen", "nicht lesbar")}
             Dim stim = _settings.Study.Stimuli(0)
-            TextRenderer.DrawText(g, $"{stim.Key}  {stim.Name}", Theme.FontChannel, New Rectangle(CInt(8 * s), CInt(8 * s), CInt(p.Left - 12 * s), CInt(18 * s)),
+            TextRenderer.DrawText(g, $"{stim.Key}  {stim.Name}", Theme.FontChannel.ForScreen(Me), New Rectangle(CInt(8 * s), CInt(8 * s), CInt(p.Left - 12 * s), CInt(18 * s)),
                                   Theme.TextDark, TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
             For i = 0 To lines.Length - 1
                 Dim y = (28 + 17 * i) * s
                 If y + 16 * s > Height Then Exit For
-                TextRenderer.DrawText(g, lines(i), Theme.FontSmall, New Point(CInt(8 * s), CInt(y)), Theme.TextMuted, TextFormatFlags.NoPadding)
+                TextRenderer.DrawText(g, lines(i), Theme.FontSmall.ForScreen(Me), New Point(CInt(8 * s), CInt(y)), Theme.TextMuted, TextFormatFlags.NoPadding)
             Next
         End Sub
 
@@ -157,11 +157,11 @@ Namespace UI
                 g.FillPolygon(b, {New PointF(x - 6 * s, p.Bottom + 3 * s), New PointF(x + 6 * s, p.Bottom + 3 * s), New PointF(x, p.Bottom - 7 * s)})
             End Using
             Dim label = $"{MarkerNames(marker)} {NerveReport.Num(ms, 1)} ms"
-            Dim w = TextRenderer.MeasureText(label, Theme.FontSmallBold, Size.Empty, TextFormatFlags.NoPadding).Width
+            Dim w = TextRenderer.MeasureText(label, Theme.FontSmallBold.ForScreen(Me), Size.Empty, TextFormatFlags.NoPadding).Width
             ' M am linken Rand, kürzeste links, längste rechts vom Strich, damit sich die Schilder nicht überdecken
             Dim left = If(marker = 1, x - w - 2 * s, If(marker = 0, Math.Max(p.Left, x - w / 2.0F), x + 2 * s))
             left = Math.Min(Math.Max(left, free), Width - w - 2 * s)
-            TextRenderer.DrawText(g, label, Theme.FontSmallBold, New Point(CInt(left), CInt(p.Top - 18 * s)), Theme.AccentDark, TextFormatFlags.NoPadding)
+            TextRenderer.DrawText(g, label, Theme.FontSmallBold.ForScreen(Me), New Point(CInt(left), CInt(p.Top - 18 * s)), Theme.AccentDark, TextFormatFlags.NoPadding)
             Return left + w + 8 * s
         End Function
 

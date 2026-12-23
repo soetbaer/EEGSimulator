@@ -225,25 +225,25 @@ Namespace UI
 
         Protected Overrides Sub DrawTexts(g As Graphics)
             Dim hand = _settings.Muscle = MepMuscle.Hand
-            Write(g, "Spule von oben", Theme.FontSmallBold, EvokedArt.TopX, 6, Theme.TextDark, centred:=True)
-            If HasRoomForText() Then Write(g, If(_settings.Coil = MepCoil.Butterfly, "Pfeil: Strom im Gehirn", "Pfeil: Strom in der Spule"), Theme.FontSmall, EvokedArt.TopX, 23, Theme.TextMuted, centred:=True)
-            Write(g, "links", Theme.FontSmall, EvokedArt.TopX - 84, 222, Theme.TextMuted, centred:=True)
-            Write(g, "rechts", Theme.FontSmall, EvokedArt.TopX + 82, 222, Theme.TextMuted, centred:=True)
+            Write(g, "Spule von oben", Theme.FontSmallBold.ForScreen(Me), EvokedArt.TopX, 6, Theme.TextDark, centred:=True)
+            If HasRoomForText() Then Write(g, If(_settings.Coil = MepCoil.Butterfly, "Pfeil: Strom im Gehirn", "Pfeil: Strom in der Spule"), Theme.FontSmall.ForScreen(Me), EvokedArt.TopX, 23, Theme.TextMuted, centred:=True)
+            Write(g, "links", Theme.FontSmall.ForScreen(Me), EvokedArt.TopX - 84, 222, Theme.TextMuted, centred:=True)
+            Write(g, "rechts", Theme.FontSmall.ForScreen(Me), EvokedArt.TopX + 82, 222, Theme.TextMuted, centred:=True)
             Dim onRight = _settings.Side = 1
-            Write(g, "Cz", Theme.FontSmallBold, EvokedArt.TopX + If(hand, 5, 24), EvokedArt.TopY - If(hand, 18, 24), Theme.TextDark)
+            Write(g, "Cz", Theme.FontSmallBold.ForScreen(Me), EvokedArt.TopX + If(hand, 5, 24), EvokedArt.TopY - If(hand, 18, 24), Theme.TextDark)
             If hand Then
                 ' neben der Spule, auf der freien Seite unter dem Punkt
-                Write(g, "C3'", Theme.FontSmallBold, EvokedArt.TopX - If(onRight, 36, 70), EvokedArt.TopY + If(onRight, 22, -24), Theme.TextDark)
-                Write(g, "C4'", Theme.FontSmallBold, EvokedArt.TopX + If(onRight, 54, 24), EvokedArt.TopY + If(onRight, -24, 22), Theme.TextDark)
+                Write(g, "C3'", Theme.FontSmallBold.ForScreen(Me), EvokedArt.TopX - If(onRight, 36, 70), EvokedArt.TopY + If(onRight, 22, -24), Theme.TextDark)
+                Write(g, "C4'", Theme.FontSmallBold.ForScreen(Me), EvokedArt.TopX + If(onRight, 54, 24), EvokedArt.TopY + If(onRight, -24, 22), Theme.TextDark)
             End If
             If Not HasRoomForText() Then Return
             Dim x = If(_settings.Side = 0, 180.0F, 88.0F)
-            Write(g, $"{If(_settings.Side = 0, "Rechter", "Linker")} {If(hand, "Handmuskel", "Schienbeinmuskel")}: Reiz {If(_settings.Side = 0, "links", "rechts")}{If(hand, If(_settings.Side = 0, " bei C3'", " bei C4'"), "")}", Theme.FontSmallBold, x, 10, Theme.TextDark)
+            Write(g, $"{If(_settings.Side = 0, "Rechter", "Linker")} {If(hand, "Handmuskel", "Schienbeinmuskel")}: Reiz {If(_settings.Side = 0, "links", "rechts")}{If(hand, If(_settings.Side = 0, " bei C3'", " bei C4'"), "")}", Theme.FontSmallBold.ForScreen(Me), x, 10, Theme.TextDark)
             DrawKey(g, x, 32, EvokedArt.PathColor)
-            Write(g, "Pyramidenbahn: zentrale Zeit (ZML)", Theme.FontSmall, x + 13, 32, Theme.TextDark)
+            Write(g, "Pyramidenbahn: zentrale Zeit (ZML)", Theme.FontSmall.ForScreen(Me), x + 13, 32, Theme.TextDark)
             DrawKey(g, x, 51, Theme.Teal)
-            Write(g, "Wurzel und Nerv: periphere Zeit (PML)", Theme.FontSmall, x + 13, 51, Theme.TextDark)
-            If _settings.Finding <> MepFinding.Healthy AndAlso Not _settings.HideLesion Then Write(g, "Blitz: hier ist die Leitung gestört", Theme.FontSmall, x + 13, 70, Theme.WarnText)
+            Write(g, "Wurzel und Nerv: periphere Zeit (PML)", Theme.FontSmall.ForScreen(Me), x + 13, 51, Theme.TextDark)
+            If _settings.Finding <> MepFinding.Healthy AndAlso Not _settings.HideLesion Then Write(g, "Blitz: hier ist die Leitung gestört", Theme.FontSmall.ForScreen(Me), x + 13, 70, Theme.WarnText)
         End Sub
 
     End Class

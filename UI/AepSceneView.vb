@@ -239,14 +239,14 @@ Namespace UI
         End Function
 
         Protected Overrides Sub DrawTexts(g As Graphics)
-            Write(g, "Elektroden von oben", Theme.FontSmallBold, EvokedArt.TopX, 6, Theme.TextDark, centred:=True)
-            Write(g, "links", Theme.FontSmall, EvokedArt.TopX - 84, 222, Theme.TextMuted, centred:=True)
-            Write(g, "rechts", Theme.FontSmall, EvokedArt.TopX + 82, 222, Theme.TextMuted, centred:=True)
-            Write(g, "Hörbahn", Theme.FontSmallBold, 168, 5, Theme.TextDark)
+            Write(g, "Elektroden von oben", Theme.FontSmallBold.ForScreen(Me), EvokedArt.TopX, 6, Theme.TextDark, centred:=True)
+            Write(g, "links", Theme.FontSmall.ForScreen(Me), EvokedArt.TopX - 84, 222, Theme.TextMuted, centred:=True)
+            Write(g, "rechts", Theme.FontSmall.ForScreen(Me), EvokedArt.TopX + 82, 222, Theme.TextMuted, centred:=True)
+            Write(g, "Hörbahn", Theme.FontSmallBold.ForScreen(Me), 168, 5, Theme.TextDark)
             If Not HasRoomForText() Then Return
-            Write(g, "von hinten", Theme.FontSmall, 168, 21, Theme.TextMuted)
-            Write(g, "links", Theme.FontSmall, 170, 228, Theme.TextMuted)
-            Write(g, "rechts", Theme.FontSmall, 484, 228, Theme.TextMuted, centred:=True)
+            Write(g, "von hinten", Theme.FontSmall.ForScreen(Me), 168, 21, Theme.TextMuted)
+            Write(g, "links", Theme.FontSmall.ForScreen(Me), 170, 228, Theme.TextMuted)
+            Write(g, "rechts", Theme.FontSmall.ForScreen(Me), 484, 228, Theme.TextMuted, centred:=True)
         End Sub
 
     End Class

@@ -156,6 +156,8 @@ Namespace UI
             _points.BackColor = Theme.Card
             _points.AccessibleName = "Reizorte und Elektroden"
             AddHandler _points.Resize, Sub() FitPointButtons()
+            AddHandler _points.HandleCreated, Sub() FitPointButtons()
+            AddHandler _points.DpiChangedAfterParent, Sub() FitPointButtons()
             _pointText.Dock = DockStyle.Bottom
             _pointText.Height = 40
             _pointText.Font = Theme.FontSmall
@@ -202,6 +204,9 @@ Namespace UI
             curveCard.BringToFront()
 
             AddHandler _frame.Resize, Sub() FitHeights()
+            ' Anzeige beginnt oder die Skalierung wechselt: Beides ändert Höhen, ohne dass sich die Mitte selbst ändert
+            AddHandler _frame.VisibleChanged, Sub() FitHeights()
+            AddHandler _frame.DpiChangedAfterParent, Sub() FitHeights()
             _frame.Controls.Add(center)
             Return _frame
         End Function
@@ -597,7 +602,7 @@ Namespace UI
                              Dim p = CType(b.Tag, NervePoint)
                              Return If(withName, $"{p.ShortLabel}  {p.Name}", p.ShortLabel)
                          End Function
-            Dim widthOf = Function(text As String) TextRenderer.MeasureText(text, Theme.FontSmallBold).Width + CInt(14 * sc)
+            Dim widthOf = Function(text As String) TextRenderer.MeasureText(text, Theme.FontSmallBold.ForScreen(Me)).Width + CInt(14 * sc)
             Dim full = buttons.Sum(Function(b) widthOf(textOf(b, True)) + b.Margin.Horizontal) <= _points.ClientSize.Width
             For Each b In buttons
                 b.Text = textOf(b, full)

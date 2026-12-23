@@ -106,14 +106,14 @@ Namespace UI
                     g.FillEllipse(b, c.X - rad, c.Y - rad, rad * 2, rad * 2)
                     g.DrawEllipse(pen, c.X - rad, c.Y - rad, rad * 2, rad * 2)
                 End Using
-                TextRenderer.DrawText(g, Head.Names(i), Theme.FontTiny, New Rectangle(CInt(c.X - rad - 2 * Sc), CInt(c.Y - rad), CInt(rad * 2 + 4 * Sc), CInt(rad * 2)),
+                TextRenderer.DrawText(g, Head.Names(i), Theme.FontTiny.ForScreen(Me), New Rectangle(CInt(c.X - rad - 2 * Sc), CInt(c.Y - rad), CInt(rad * 2 + 4 * Sc), CInt(rad * 2)),
                                       text, TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
             Next
 
             ' ---- Beschriftung: gewählter Kanal in Worten ----
             Dim y = Height - captionH + 2 * Sc
             If sel Is Nothing Then
-                TextRenderer.DrawText(g, "Klick auf einen Kanalnamen zeigt seine Eingänge.", Theme.FontSmall,
+                TextRenderer.DrawText(g, "Klick auf einen Kanalnamen zeigt seine Eingänge.", Theme.FontSmall.ForScreen(Me),
                                       New Rectangle(0, CInt(y), Width, CInt(captionH)), Theme.TextMuted, TextFormatFlags.WordBreak)
                 Return
             End If
@@ -132,8 +132,8 @@ Namespace UI
                 g.FillEllipse(b1, 2 * Sc, y + 4 * Sc, 10 * Sc, 10 * Sc)
                 g.FillEllipse(b2, 2 * Sc, y + 23 * Sc, 10 * Sc, 10 * Sc)
             End Using
-            TextRenderer.DrawText(g, $"{in1} (Eingang 1)", Theme.FontSmallBold, New Point(CInt(16 * Sc), CInt(y)), Theme.TextDark)
-            TextRenderer.DrawText(g, line2, Theme.FontSmall, New Point(CInt(16 * Sc), CInt(y + 19 * Sc)), Theme.TextDark)
+            TextRenderer.DrawText(g, $"{in1} (Eingang 1)", Theme.FontSmallBold.ForScreen(Me), New Point(CInt(16 * Sc), CInt(y)), Theme.TextDark)
+            TextRenderer.DrawText(g, line2, Theme.FontSmall.ForScreen(Me), New Point(CInt(16 * Sc), CInt(y + 19 * Sc)), Theme.TextDark)
         End Sub
 
     End Class

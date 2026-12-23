@@ -134,7 +134,7 @@ Namespace UI
                     g.DrawLine(pen, x, p.Top, x, p.Bottom)
                 End Using
                 If i Mod 2 = 0 Then
-                    TextRenderer.DrawText(g, $"{NerveReport.Num(_windowMs * i / 10, 0)}{If(i = 10, " ms", "")}", Theme.FontSmall,
+                    TextRenderer.DrawText(g, $"{NerveReport.Num(_windowMs * i / 10, 0)}{If(i = 10, " ms", "")}", Theme.FontSmall.ForScreen(Me),
                                           New Rectangle(CInt(x - 30 * s), CInt(p.Bottom + 5 * s), CInt(60 * s), CInt(18 * s)), Theme.TextMuted, TextFormatFlags.HorizontalCenter)
                 End If
             Next
@@ -203,20 +203,20 @@ Namespace UI
                 ' hinter dem Grenzwert steht das Schild rechts, links stünde es auf der Grenzlinie
                 Dim toLeft = m.LabelLeft AndAlso Not m.Ms > t.Limit
                 Dim label = If(IsNarrow(band), m.Name, LabelOf(m))
-                Dim w = TextRenderer.MeasureText(label, Theme.FontSmallBold, Size.Empty, TextFormatFlags.NoPadding).Width
+                Dim w = TextRenderer.MeasureText(label, Theme.FontSmallBold.ForScreen(Me), Size.Empty, TextFormatFlags.NoPadding).Width
                 If Not toLeft AndAlso t.Markers.Any(Function(o) o.Ms > m.Ms AndAlso Not o.LabelLeft AndAlso XOf(o.Ms) < x + w) Then
                     ' Der nächste Gipfel ist zu nah für die Zeitangabe
                     label = m.Name
-                    w = TextRenderer.MeasureText(label, Theme.FontSmallBold, Size.Empty, TextFormatFlags.NoPadding).Width
+                    w = TextRenderer.MeasureText(label, Theme.FontSmallBold.ForScreen(Me), Size.Empty, TextFormatFlags.NoPadding).Width
                 End If
                 If Not toLeft AndAlso x < XOf(t.Limit) + 60 * s Then tagEnd = Math.Max(tagEnd, CInt(x + w + 8 * s))
-                DrawTag(g, label, Theme.FontSmallBold, CInt(If(toLeft, x - w - If(IsNarrow(band), 9, 3) * s, x + 3 * s)), CInt(band.Top + 3 * s), Theme.AccentDark)
+                DrawTag(g, label, Theme.FontSmallBold.ForScreen(Me), CInt(If(toLeft, x - w - If(IsNarrow(band), 9, 3) * s, x + 3 * s)), CInt(band.Top + 3 * s), Theme.AccentDark)
             Next
             If Not Double.IsNaN(t.Limit) AndAlso t.LimitName <> "" Then
                 ' oben oder unten, wo die Kurve gleich hinter dem Grenzwert nicht verläuft
                 Dim after = t.Mean.Skip(CInt(t.Limit / _stepMs)).Take(CInt(_windowMs * 0.08 / _stepMs)).DefaultIfEmpty(0).Average() * scale
                 Dim left = CInt(XOf(t.Limit) + 4 * s)
-                TextRenderer.DrawText(g, t.LimitName, Theme.FontSmall, New Point(If(after > 0, Math.Max(left, tagEnd), left), CInt(If(after > 0, band.Top + 3 * s, band.Bottom - 17 * s))), Theme.WarnText, TextFormatFlags.NoPadding)
+                TextRenderer.DrawText(g, t.LimitName, Theme.FontSmall.ForScreen(Me), New Point(If(after > 0, Math.Max(left, tagEnd), left), CInt(If(after > 0, band.Top + 3 * s, band.Bottom - 17 * s))), Theme.WarnText, TextFormatFlags.NoPadding)
             End If
         End Sub
 
@@ -247,14 +247,14 @@ Namespace UI
                 left = 11 * s
             End If
             Dim y = band.Top + If(IsNarrow(band), 3, 8) * s
-            TextRenderer.DrawText(g, t.Title, Theme.FontChannel, New Point(CInt(left), CInt(y)), Theme.TextDark, TextFormatFlags.NoPadding)
+            TextRenderer.DrawText(g, t.Title, Theme.FontChannel.ForScreen(Me), New Point(CInt(left), CInt(y)), Theme.TextDark, TextFormatFlags.NoPadding)
             y += If(IsNarrow(band), 17, 20) * s
             Dim lines = t.Notes.Select(Function(n) (Text:=n, Color:=Theme.TextMuted)).ToList()
             If IsNarrow(band) Then lines.InsertRange(0, t.Markers.Where(Function(m) Not Double.IsNaN(m.Ms)).Select(Function(m) (LabelOf(m), Theme.AccentDark)))
             If t.Warning <> "" Then lines.Insert(0, (t.Warning, Theme.WarnText))
             For Each line In lines
                 If y + 14 * s > band.Bottom Then Exit For
-                TextRenderer.DrawText(g, line.Text, Theme.FontSmall, New Point(CInt(left), CInt(y)), line.Color, TextFormatFlags.NoPadding)
+                TextRenderer.DrawText(g, line.Text, Theme.FontSmall.ForScreen(Me), New Point(CInt(left), CInt(y)), line.Color, TextFormatFlags.NoPadding)
                 y += 16 * s
             Next
         End Sub
@@ -271,10 +271,10 @@ Namespace UI
                     g.DrawLine(pen, barX - 3 * s, barY - Division(), barX + 3 * s, barY - Division())
                 End Using
                 Dim gain = _traces(i).Gain
-                TextRenderer.DrawText(g, $"{NerveReport.Num(gain, If(gain = Math.Floor(gain), 0, 1))} {UnitName}", Theme.FontSmall, New Point(CInt(barX + 5 * s), CInt(barY - Division() / 2 - 8 * s)), Theme.TextDark, TextFormatFlags.NoPadding)
+                TextRenderer.DrawText(g, $"{NerveReport.Num(gain, If(gain = Math.Floor(gain), 0, 1))} {UnitName}", Theme.FontSmall.ForScreen(Me), New Point(CInt(barX + 5 * s), CInt(barY - Division() / 2 - 8 * s)), Theme.TextDark, TextFormatFlags.NoPadding)
             Next
-            TextRenderer.DrawText(g, If(PositiveUp, "pos. ▲", "neg. ▲"), Theme.FontSmall, New Point(CInt(p.Right + 8 * s), CInt(p.Top)), Theme.TextMuted)
-            TextRenderer.DrawText(g, If(PositiveUp, "neg. ▼", "pos. ▼"), Theme.FontSmall, New Point(CInt(p.Right + 8 * s), CInt(p.Bottom - 16 * s)), Theme.TextMuted)
+            TextRenderer.DrawText(g, If(PositiveUp, "pos. ▲", "neg. ▲"), Theme.FontSmall.ForScreen(Me), New Point(CInt(p.Right + 8 * s), CInt(p.Top)), Theme.TextMuted)
+            TextRenderer.DrawText(g, If(PositiveUp, "neg. ▼", "pos. ▼"), Theme.FontSmall.ForScreen(Me), New Point(CInt(p.Right + 8 * s), CInt(p.Bottom - 16 * s)), Theme.TextMuted)
         End Sub
 
         ' ---------- Maus und Tastatur ----------
