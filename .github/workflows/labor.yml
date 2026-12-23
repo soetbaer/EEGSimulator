@@ -17,18 +17,13 @@ jobs:
         run: |
           function Note($t) { Write-Host "::notice::$t" }
           $o = '-c','Release','-r','win-x64','--self-contained','-p:PublishSingleFile=true','-p:DebugType=none'
-          # Startfehler sichtbar machen (nur im Labor)
-          $u = Get-Content Services/Updater.vb -Raw
-          $re = '(UseShellExecute = True\}\)\s+)Catch(\s+Return False)'
-          if ($u -notmatch $re) { Note 'Muster fehlt' }
-          $u -replace $re, '$1Catch x As Exception : Console.WriteLine("STARTFEHLER " & x.ToString())$2' | Set-Content Services/Updater.vb
-          dotnet publish .labor/H.vbproj @o -o lab/new
-          git fetch -q origin main; $u = (git show 43c18da:Services/Updater.vb) -join "`n"
-          $u -replace $re, '$1Catch x As Exception : Console.WriteLine("STARTFEHLER " & x.ToString())$2' | Set-Content Services/Updater.vb
-          dotnet publish .labor/H.vbproj @o -o lab/old
+          $r = $o + '-p:EnableCompressionInSingleFile=true' + '-p:IncludeNativeLibrariesForSelfExtract=true'
+          dotnet publish .labor/H.vbproj @r -o lab/new
           dotnet publish .labor/payload/P.vbproj @o -o lab/good
-          Copy-Item lab/good lab/evil -Recurse
-          & lab/good/P.exe; Note "Testdatei direkt: exit=$LASTEXITCODE, Notiz=$(Test-Path lab/good/gestartet.txt)"
+          Copy-Item lab/good lab/evil -Recurse; Add-Content lab/evil/P.exe 'x'
+          dotnet publish NeuroSim.vbproj @r -o lab/neu
+          git show 43c18da:Services/Updater.vb | Set-Content Services/Updater.vb
+          dotnet publish NeuroSim.vbproj @r -o lab/alt
           # nachgestelltes GitHub
           $env:MSYS_NO_PATHCONV = 1
           cd .labor/srv
@@ -40,12 +35,13 @@ jobs:
           cd ../..
           Start-Sleep 4
           Set-Content .labor/srv/scenario echt
-          foreach ($v in 'old','new') {
+          foreach ($v in @('new')) {
             Remove-Item run -Recurse -Force -ErrorAction Ignore; Copy-Item lab/$v run -Recurse
             $r = (& run/NeuroSim.exe) -join ' // '
             Start-Sleep 5
             Note "$v | $r | gestartet: $(Test-Path run/gestartet.txt)"
           }
+          .labor/ui.ps1
           Note "Server: $(Get-Content .labor/srv/err.txt -Raw)"
           Stop-Process $s
           (Get-Content C:\Windows\System32\drivers\etc\hosts) -notmatch 'evil.test' | Set-Content C:\Windows\System32\drivers\etc\hosts

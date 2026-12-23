@@ -437,6 +437,7 @@ Namespace Services
                 Await DownloadVerifiedAsync(client, info.DownloadUrl, sha, newPath, progress, cancel)
             End Using
 
+            LoadAllAssemblies()
             ' Die Sperre bleibt bis nach dem Start bestehen, damit genau die geprüfte Datei startet
             Using ReplaceVerified(exe, newPath, sha)
                 Try
@@ -447,6 +448,25 @@ Namespace Services
             End Using
             Return True
         End Function
+
+        ''' <summary>
+        ''' Lädt alle Programmteile, die noch nicht im Speicher sind. .NET holt sie sonst erst bei Bedarf aus der EXE, nach dem
+        ''' Austausch also aus der falschen Datei. Dann scheitert zum Beispiel der Start der neuen Version.
+        ''' </summary>
+        Private Shared Sub LoadAllAssemblies()
+            Dim seen As New HashSet(Of String)
+            Dim open As New Stack(Of Assembly)(AppDomain.CurrentDomain.GetAssemblies())
+            While open.Count > 0
+                For Each part In open.Pop().GetReferencedAssemblies()
+                    If Not seen.Add(part.FullName) Then Continue For
+                    Try
+                        open.Push(Assembly.Load(part))
+                    Catch
+                        ' nicht in der EXE enthalten, wird also auch nicht gebraucht
+                    End Try
+                Next
+            End While
+        End Sub
 
         ''' <summary>
         ''' Setzt newPath an die Stelle von exe (die alte Datei wird zu ".old") und prüft die eingesetzte Datei noch einmal
