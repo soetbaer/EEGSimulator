@@ -10,23 +10,25 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, fetch-depth: 0}
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with: {dotnet-version: 10.0.x}
       - shell: pwsh
         run: |
           function Note($t) { Write-Host "::notice::$t" }
           $o = '-c','Release','-r','win-x64','--self-contained','-p:PublishSingleFile=true','-p:DebugType=none'
-          dotnet publish .labor/H.vbproj @o -o lab/app
+          # Startfehler sichtbar machen (nur im Labor)
+          $u = Get-Content Services/Updater.vb -Raw
+          $re = '(UseShellExecute = True\}\)\s+)Catch(\s+Return False)'
+          if ($u -notmatch $re) { Note 'Muster fehlt' }
+          $u -replace $re, '$1Catch x As Exception : Console.WriteLine("STARTFEHLER " & x.ToString())$2' | Set-Content Services/Updater.vb
+          dotnet publish .labor/H.vbproj @o -o lab/new
+          git fetch -q origin main; $u = (git show 43c18da:Services/Updater.vb) -join "`n"
+          $u -replace $re, '$1Catch x As Exception : Console.WriteLine("STARTFEHLER " & x.ToString())$2' | Set-Content Services/Updater.vb
+          dotnet publish .labor/H.vbproj @o -o lab/old
           dotnet publish .labor/payload/P.vbproj @o -o lab/good
-          (Get-Content .labor/payload/M.vb) -replace '"ECHT"','"FREMD"' | Set-Content .labor/payload/M.vb
-          dotnet publish .labor/payload/P.vbproj @o -o lab/evil
-          dotnet publish NeuroSim.vbproj @o -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o lab/real
-          # echte Einzel-EXE starten
-          $p = Start-Process lab/real/NeuroSim.exe -PassThru
-          Start-Sleep 12; $p.Refresh()
-          Note "NeuroSim.exe laeuft=$(-not $p.HasExited) Fenster='$($p.MainWindowTitle)' Antwortet=$($p.Responding)"
-          if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit() }
+          Copy-Item lab/good lab/evil -Recurse
+          & lab/good/P.exe; Note "Testdatei direkt: exit=$LASTEXITCODE, Notiz=$(Test-Path lab/good/gestartet.txt)"
           # nachgestelltes GitHub
           $env:MSYS_NO_PATHCONV = 1
           cd .labor/srv
@@ -37,15 +39,12 @@ jobs:
           $s = Start-Process python -ArgumentList 'server.py','../../lab/good/P.exe','../../lab/evil/P.exe' -PassThru -RedirectStandardError err.txt
           cd ../..
           Start-Sleep 4
-          foreach ($sc in 'echt','exe-getauscht','ohne-pruefsumme','abgeschnitten','fremdes-repo','umleitung-http','pruefsumme-endlos','beides-getauscht') {
-            Set-Content .labor/srv/scenario $sc
-            Remove-Item run -Recurse -Force -ErrorAction Ignore; Copy-Item lab/app run -Recurse
-            $before = (Get-FileHash run/NeuroSim.exe).Hash
-            $r = (& run/NeuroSim.exe | Select-Object -First 1)
+          Set-Content .labor/srv/scenario echt
+          foreach ($v in 'old','new') {
+            Remove-Item run -Recurse -Force -ErrorAction Ignore; Copy-Item lab/$v run -Recurse
+            $r = (& run/NeuroSim.exe) -join ' // '
             Start-Sleep 5
-            $m = if (Test-Path run/gestartet.txt) { Get-Content run/gestartet.txt } else { 'nichts' }
-            $same = (Get-FileHash run/NeuroSim.exe).Hash -eq $before
-            Note "$sc | $r | gestartet: $m | alte EXE unveraendert: $same | $((Get-ChildItem run -File).Name -join ',')"
+            Note "$v | $r | gestartet: $(Test-Path run/gestartet.txt)"
           }
           Note "Server: $(Get-Content .labor/srv/err.txt -Raw)"
           Stop-Process $s
