@@ -80,12 +80,13 @@ Namespace Training
                 InfoBlock.Tip("Der Abstand zwischen Reizort 1 und Ableitelektrode ist festgelegt, sonst passt der Grenzwert der DML nicht. Am N. medianus nennt die S3-Leitlinie zum Karpaltunnelsyndrom 6,5 cm, ältere Quellen nennen 7 cm."),
                 InfoBlock.TryIt("Wählen Sie rechts einen anderen Nerv und suchen Sie im Schema A, R und E.")))
 
-            L.Add(Make(ChapterStimulus, "Supramaximal reizen", Lesson.TabDevice, "1", Change(Good(NerveId.Median), Sub(s) s.Currents(0) = 15),
+            L.Add(Make(ChapterStimulus, "Supramaximal reizen", Lesson.TabDevice, "1", Change(Good(NerveId.Median), Sub(s) s.Currents(0) = 14),
                 InfoBlock.Para("Ein schwacher Reiz erregt nur einen Teil der Nervenfasern. Die Antwort bleibt klein, und oft fehlen gerade schnelle Fasern. Dann ist auch die Latenz zu lang."),
                 InfoBlock.Para("Man steigert die Reizstärke, bis die Antwort nicht mehr wächst. Danach gibt man noch etwa 20 % dazu. Das heißt **supramaximal**."),
+                InfoBlock.Tip("Wie viel Strom nötig ist, unterscheidet sich stark. In Studien waren es im Mittel am Handgelenk 25 mA (N. medianus) und 19 mA (N. ulnaris), beim N. tibialis am Knöchel 56 und in der Kniekehle 69 mA (Parker 2016, Referenzstudie aus Korea 2022). Daran orientiert sich NeuroSim. Entscheidend ist immer die Kurve, nicht die Zahl."),
                 InfoBlock.Warning("Ein zu schwacher Reiz sieht aus wie ein kranker Nerv. Ein viel zu starker Reiz erregt Nachbarnerven mit und verkürzt die Latenz."),
                 InfoBlock.Warning("Nie in unmittelbarer Nähe eines **Herzschrittmachers** reizen (DGKN). Auch bei einem zentralen Venenkatheter nicht nahe der Einstichstelle reizen. Im Zweifel erst ärztlich klären."),
-                InfoBlock.TryIt("Erhöhen Sie rechts im Reiter »Gerät« die Reizstärke an Reizort 1 langsam. Ab wann wird die Kurve nicht mehr größer? Drehen Sie danach auf über 50 mA und beobachten Sie die DML.")))
+                InfoBlock.TryIt("Erhöhen Sie rechts im Reiter »Gerät« die Reizstärke an Reizort 1 langsam. Ab wann wird die Kurve nicht mehr größer? Drehen Sie danach auf über 45 mA und beobachten Sie die DML.")))
 
             L.Add(Make(ChapterStimulus, "Kathode und Anode", Lesson.TabLead, "1", Change(Good(NerveId.Median), Sub(s) s.Swapped = True),
                 InfoBlock.Para("Der Reizblock hat zwei Pole. Erregt wird der Nerv unter der **Kathode (−)**. Sie zeigt immer zur Ableitelektrode: bei der motorischen Messung und bei der antidromen sensiblen Messung also nach distal."),
@@ -94,7 +95,7 @@ Namespace Training
                 InfoBlock.TryIt("Schalten Sie rechts »Kathode und Anode vertauscht« aus und wieder ein. Vergleichen Sie im Schema die Zeichen + und − und in der Tabelle die DML.")))
 
             L.Add(Make(ChapterStimulus, "Tief liegende Nerven", Lesson.TabDevice, "2",
-                Change(Good(NerveId.Ulnar), Sub(s) s.Currents(1) = 27),
+                Change(Good(NerveId.Ulnar), Sub(s) s.Currents(1) = 19),
                 InfoBlock.Para("Unter dem Sulcus ulnaris liegt der N. ulnaris tief. Die Reizstärke, die am Handgelenk leicht reicht, ist hier zu schwach. Die Antwort an Reizort 2 ist kleiner als an Reizort 1 und 3."),
                 InfoBlock.Bullet("Die Reizelektrode senkrecht und kräftig andrücken."),
                 InfoBlock.Bullet("Die Reizstärke erhöhen."),
@@ -184,7 +185,7 @@ Namespace Training
                 InfoBlock.TryIt("Vergleichen Sie die Leitgeschwindigkeit mit der am Arm. Am Bein sind die Werte auch bei Gesunden niedriger.")))
 
             L.Add(Make(ChapterLeg, "N. tibialis", Lesson.TabDevice, "2",
-                Change(Good(NerveId.Tibial), Sub(s) s.Currents(1) = 34),
+                Change(Good(NerveId.Tibial), Sub(s) s.Currents(1) = 42),
                 InfoBlock.Para("Der N. tibialis versorgt die Fußsohle. Er wird hinter dem Innenknöchel und in der Kniekehle gereizt."),
                 InfoBlock.Bullet("**Ableitung:** M. abductor hallucis im Fußgewölbe."),
                 InfoBlock.Bullet("**Reizort 1:** hinter dem Innenknöchel (Malleolus medialis)."),
@@ -258,7 +259,7 @@ Namespace Training
                 InfoBlock.Bullet("Handgelenk und Unterarm sind unauffällig."),
                 InfoBlock.Bullet("Über den Ellenbogen leitet der Nerv deutlich langsamer."),
                 InfoBlock.Bullet("Die Antwort von oberhalb ist kleiner als die von unterhalb."),
-                InfoBlock.Tip("Die Leitlinie zum Kubitaltunnelsyndrom wertet als auffällig: am Ellenbogen mehr als **18 m/s langsamer** als am Unterarm, oder von unter nach über dem Sulcus ein Abfall der Amplitude um mindestens **20 %**. Sie wird derzeit überarbeitet."),
+                InfoBlock.Tip("Die Leitlinie zum Kubitaltunnelsyndrom wertet als auffällig: am Ellenbogen mehr als **18 m/s langsamer** als am Unterarm, oder von unter nach über dem Sulcus ein Abfall der Amplitude um mindestens **20 %**. Ihre Gültigkeit ist abgelaufen, eine neuere Fassung geht vor."),
                 InfoBlock.Warning("Der Grenzwert ist bewusst hoch, weil Messfehler auf der kurzen Strecke häufig sind. Eine kleine Antwort von oben kann auch an einer Nervenverbindung am Unterarm liegen (Martin-Gruber-Anastomose). Zum Ausschluss reizt man zusätzlich den N. medianus am Ellenbogen und leitet weiter vom Kleinfingerballen ab."),
                 InfoBlock.TryIt("Vergleichen Sie die Kurven von Reizort 2 und 3. Verkürzen Sie dann im Reiter »Ableitung« die Strecke 2 bis 3 um 1 cm: Wie stark ändert sich der Wert?")))
 
@@ -298,7 +299,7 @@ Namespace Training
             L.Add(Make(ChapterFindings, "Übungsfall: Erst die Technik, dann der Befund", Lesson.TabDevice, "1",
                 Change(Good(NerveId.Median, finding:=NerveFinding.Entrapment), Sub(s)
                                                                                  s.Temperature = 30
-                                                                                 s.Currents(1) = 21
+                                                                                 s.Currents(1) = 20
                                                                                  s.Markers = {Nothing, 12.8, Nothing}
                                                                              End Sub),
                 InfoBlock.Para("Eine Person kommt mit nächtlichem Kribbeln in der Hand. Die Messung sieht schlimm aus: Fast alles scheint verlangsamt. Mehrere Fehler sind versteckt."),

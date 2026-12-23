@@ -84,7 +84,7 @@ Namespace Training
                 Case VepGaze.Low : list.Add("Die Person schaut auf den **unteren Rand**. Das Muster reizt dann die falsche Hälfte der Netzhaut, die Kurve kehrt sich um. Monitor auf Augenhöhe stellen.")
                 Case VepGaze.Away : list.Add("Die Person **schaut am Monitor vorbei**. Ohne Blick auf den Fixpunkt gibt es keine Antwort.")
             End Select
-            If Not s.Glasses Then list.Add("Der **Sehfehler ist nicht ausgeglichen**. Ohne Brille wird das Muster unscharf, die P100 kommt später und ist kleiner.")
+            If Not s.Glasses Then list.Add("Der **Sehfehler ist nicht ausgeglichen**. Ohne Brille wird das Muster unscharf, die P100 kommt später und ist kleiner. Gezeigt sind 4 Dioptrien Unschärfe" & If(s.TargetMinutes < 30, ", bei kleinen Karos bleibt fast keine Antwort übrig", "") & ".")
             If s.Pupil = VepPupil.Narrow Then list.Add("Die **Pupillen sind eng**. Die P100 kann bis zu 12 ms später kommen. Messung verschieben.")
             If s.Pupil = VepPupil.Wide Then list.Add("Die **Pupillen sind weit**, zum Beispiel durch Augentropfen. Die P100 kann bis zu 10 ms früher kommen. Messung verschieben.")
             If s.Room = VepRoom.Bright Then list.Add("Der Raum ist **zu hell**. Das Licht hellt die dunklen Karos auf und senkt den Kontrast.")
@@ -149,7 +149,7 @@ Namespace Training
                 blocks.Add(InfoBlock.Good("Die Untersuchung stimmt, die Durchgänge decken sich, alle Werte liegen innerhalb der Grenzwerte."))
             End If
             Dim meaning = Interpretation(s)
-            If meaning <> "" Then blocks.Add(InfoBlock.Tip(meaning))
+            If meaning <> "" Then blocks.Add(InfoBlock.Tip(meaning & If(s.Finding = VepFinding.WShape, "", NerveReport.ExampleNote)))
             Return blocks
         End Function
 

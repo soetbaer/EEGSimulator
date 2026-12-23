@@ -142,7 +142,7 @@ Namespace Training
                     InfoBlock.Para("Warum »gleich« so wichtig ist, haben Sie in der vorigen Lektion am Verstärker gesehen: Nur was an beiden Eingängen gleich ankommt, fällt beim Abziehen heraus. Hat eine Elektrode 2 kΩ und die andere 25 kΩ, bleibt der Unterschied als Netzbrumm in der Kurve stehen."),
                     InfoBlock.Para("Deshalb ist der Brumm genau in den zwei Kanälen zu sehen, in denen C3 vorkommt: F3-C3 und C3-P3. (Die zusätzlichen Sprünge und die unruhige Grundlinie besprechen wir in der nächsten Lektion.)"),
                     InfoBlock.TryIt("1. Klicken Sie C3 mit der rechten Maustaste herunter auf 2 kΩ: Der Brumm verschwindet – ganz ohne Filter. 2. Stellen Sie C3 wieder auf 25 kΩ und zusätzlich F3 auf 25 kΩ: In F3-C3 verschwindet der Brumm (beide gleich schlecht!), dafür brummt jetzt Fp1-F3. Gleich schlecht ist also keine Lösung – der Brumm wandert nur weiter, und die Kurven bleiben unruhig."),
-                    InfoBlock.Warning("Hohe Impedanzen sind die häufigste Ursache für Netzbrumm. Der 50-Hz-Filter überdeckt das Problem nur.")
+                    InfoBlock.Warning("Hohe und ungleiche Impedanzen begünstigen Netzbrumm. Der 50-Hz-Filter überdeckt das Problem nur.")
                 }})
 
             L.Add(New Lesson With {
@@ -393,7 +393,7 @@ Namespace Training
                 .Preset = Preset(0.3, 70, False, False, 10, Montages.Ear, "Fz-A2", False, False, SignalPart.Alpha, SignalPart.Beta).WithProvocation(Provocation.HvNormal),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Bei der Hyperventilation (HV) atmet die Patientin oder der Patient einige Minuten lang tief und gleichmäßig, etwa 15 bis 30 Atemzüge pro Minute. Sie gehört neben der Fotostimulation zu den Standard-Provokationen: Sie kann epilepsietypische Potentiale und Anfälle hervorrufen, die im Ruhe-EEG fehlen – vor allem Absencen."),
-                    InfoBlock.Para("Warum das wirkt: Durch das vertiefte Atmen wird mehr Kohlendioxid (CO₂) abgeatmet. Der CO₂-Gehalt im Blut sinkt (Hypokapnie), die Blutgefäße im Gehirn verengen sich, und das Blut wird basischer. Das EEG wird dadurch langsamer. Wie genau das zusammenhängt, ist nicht vollständig geklärt."),
+                    InfoBlock.Para("Warum das wirkt: Durch das vertiefte Atmen wird mehr Kohlendioxid (CO₂) abgeatmet. Der CO₂-Gehalt im Blut sinkt (Hypokapnie), die Blutgefäße im Gehirn verengen sich, und das Blut wird basischer. Das EEG wird langsamer. Früher galt die schwächere Durchblutung als alleinige Ursache, das ist widerlegt. Heute nimmt man an, dass der CO₂-Mangel direkt auf Hirnstamm und Thalamus wirkt (DGKN)."),
                     InfoBlock.Subtitle("Durchführung"),
                     InfoBlock.Bullet("DGKN: 3 Minuten HV, danach mindestens 2 Minuten weiter ableiten. Der internationale Mindeststandard (IFCN/ILAE) verlangt mindestens 3 Minuten, die britische Leitlinie 3 bis 5 Minuten."),
                     InfoBlock.Bullet("Vorher erklären, kurz vormachen und nach Gegenanzeigen fragen (siehe Lektion »Kontraindikationen und Abbruch«). Die Person darf jederzeit aufhören."),
@@ -417,7 +417,7 @@ Namespace Training
                     InfoBlock.Bullet("Die Amplitude steht auf 15 µV/mm, damit die hohen Wellen nicht ineinanderlaufen. Eine solche Änderung im Protokoll vermerken."),
                     InfoBlock.Bullet("Für ausgebreitete Aktivität ist eine Referenzableitung günstig (hier zu den Ohren). In der Längsreihe wird sie kleiner, weil benachbarte Elektroden Ähnliches messen."),
                     InfoBlock.Warning("Bewusstsein prüfen: Auch ohne Spike-Wave kann während einer sehr hohen, rhythmischen Verlangsamung die Reaktion gestört sein. In einer Studie trat eine solche Verlangsamung bei etwa jedem dritten Kind zwischen 5 und 15 Jahren auf, und die meisten davon reagierten dabei verändert (Nasreddine et al. 2020). Deshalb während der HV ansprechen und antworten lassen."),
-                    InfoBlock.Tip("Unauffällig ist die Verlangsamung, wenn sie beidseits gleich ist, keine epilepsietypischen Potentiale enthält und sich nach dem Ende der HV zügig zurückbildet – meist innerhalb von etwa einer Minute."),
+                    InfoBlock.Tip("Unauffällig ist die Verlangsamung, wenn sie beidseits gleich ist, keine epilepsietypischen Potentiale enthält und sich nach dem Ende der HV zurückbildet: bei Kindern meist in 30 bis 40 Sekunden, sonst innerhalb weniger Minuten (DGKN)."),
                     InfoBlock.Warning("Hält die Verlangsamung deutlich länger an, ist sie einseitig betont oder bei einem Erwachsenen sehr ausgeprägt, der Ärztin oder dem Arzt mitteilen. Ein niedriger Blutzucker verstärkt die Reaktion: nach der letzten Mahlzeit fragen und dokumentieren."),
                     InfoBlock.TryIt("Vergleichen Sie die Seite 30–40 s (Ende der HV) mit 50–60 s (Erholung). Wechseln Sie dann im Reiter »Ableitung« unter »Verschaltung« zur Längsreihe und vergleichen Sie die Größe der Wellen.")
                 }})
@@ -428,7 +428,7 @@ Namespace Training
                 .RightTab = Lesson.TabSignal,
                 .Preset = Preset(0.3, 70, False, False, 20, Montages.Ear, "Fz-A2", False, False, SignalPart.Alpha, SignalPart.Beta).WithProvocation(Provocation.HvAbsence),
                 .Blocks = New List(Of InfoBlock) From {
-                    InfoBlock.Para("Die HV ist die wichtigste Provokation für Absencen, zum Beispiel bei der kindlichen Absence-Epilepsie. Bei unbehandelten Kindern gelingt das sehr häufig."),
+                    InfoBlock.Para("Die HV ist die wichtigste Provokation für Absencen, zum Beispiel bei der kindlichen Absence-Epilepsie. Bei etwa 80 % der unbehandelten Kinder lassen sich so epilepsietypische Potentiale auslösen (DGKN)."),
                     InfoBlock.Para("Ab 24 s erscheinen plötzlich generalisierte, regelmäßige Spike-Wave-Komplexe, etwa 3 pro Sekunde, frontal am höchsten. Beginn und Ende sind abrupt. Nach rund 9 Sekunden ist alles vorbei, und das EEG sieht sofort wieder aus wie vorher."),
                     InfoBlock.Bullet("Während der Absence hört die Person auf zu atmen: Die Atemschwankung hinten (O1, O2) setzt aus. Oft starrt sie vor sich hin, die Augenlider können flattern."),
                     InfoBlock.Bullet("Was die MTF tut: Sobald die Entladung beginnt, die Person mit Namen ansprechen und ein Merkwort nennen (hier »Pferd«). Nach dem Ende fragen, ob sie das Wort noch weiß. Wird es nicht erinnert, war das Bewusstsein gestört. So sieht es der internationale Mindeststandard vor (IFCN/ILAE): Ansprechen, Arme heben lassen, Wörter merken lassen, danach nachfragen."),
@@ -454,8 +454,9 @@ Namespace Training
                     InfoBlock.Bullet("Schwangerschaft"),
                     InfoBlock.Tip("Ob eine HV trotz Risiko sinnvoll ist, entscheidet die Ärztin oder der Arzt. Wird sie weggelassen oder gelingt sie nur schwach, den Grund im Protokoll vermerken."),
                     InfoBlock.Subtitle("Was dazugehört"),
-                    InfoBlock.Para("Kribbeln um den Mund und in den Fingern, leichter Schwindel und ein etwas schnellerer Puls sind typische Folgen der HV und allein kein Grund zum Abbruch (IFCN/ILAE, britische Leitlinie). Vorher ankündigen, damit niemand erschrickt."),
-                    InfoBlock.Warning("HV sofort beenden, wenn die Person es möchte, bei Brustschmerz oder Atemnot, bei Rhythmusstörungen oder auffälligen Veränderungen im EKG, bei starker Benommenheit oder drohender Ohnmacht, bei Verkrampfung der Hände (Pfötchenstellung) und wenn ein Anfall beginnt. Dann normal und ruhig weiteratmen lassen, beruhigen, die Ableitung weiterlaufen lassen und die Ärztin oder den Arzt informieren."),
+                    InfoBlock.Para("Kribbeln um den Mund und in den Fingern und ein etwas schnellerer Puls sind typische Folgen der HV und allein kein Grund zum Abbruch (IFCN/ILAE, britische Leitlinie). Vorher ankündigen, damit niemand erschrickt."),
+                    InfoBlock.Warning("HV sofort beenden, wenn die Person es möchte, bei Brustschmerz und bei Rhythmusstörungen oder auffälligen Veränderungen im EKG (britische Leitlinie), ebenso wenn ein Anfall beginnt. Dann normal und ruhig weiteratmen lassen, beruhigen, die Ableitung weiterlaufen lassen und die Ärztin oder den Arzt informieren."),
+                    InfoBlock.Bullet("Für Atemnot, starke Benommenheit und verkrampfte Hände (Pfötchenstellung) nennen diese Leitlinien keine eigene Abbruchregel. Klären Sie vorab mit der Ärztin oder dem Arzt, was in Ihrem Labor gilt. Im Zweifel aufhören und nachfragen."),
                     InfoBlock.Bullet("Während der HV die Person nie allein lassen, beobachten und ansprechen. Das EKG läuft mit – ein Blick darauf gehört dazu."),
                     InfoBlock.TryIt("Ein Fall zum Durchdenken: Eine 70-jährige Patientin hatte vor sechs Wochen einen Schlaganfall. Was tun Sie? (Keine HV ohne ärztliche Entscheidung, Grund im Protokoll vermerken.)")
                 }})
@@ -469,7 +470,7 @@ Namespace Training
                     InfoBlock.Para("Bei der Fotostimulation (FS, auch Photostimulation) blitzt eine Lampe vor den Augen, in Serien mit fester Frequenz. Sie prüft, wie das Gehirn auf Lichtreize reagiert, und deckt eine Fotosensibilität auf: Bei manchen Menschen, vor allem mit generalisierten Epilepsien, lösen flackernde Lichtreize epilepsietypische Entladungen oder Anfälle aus."),
                     InfoBlock.Subtitle("Durchführung"),
                     InfoBlock.Bullet("Lampe mit rundem Reflektor etwa 30 cm vor dem Nasion, Raum gedämpft beleuchtet (europäisches Protokoll, Kasteleijn-Nolst Trenité et al. 2012)."),
-                    InfoBlock.Bullet("DGKN: etwa 2 Minuten, mit auf- und absteigenden Blitzfrequenzen, typischerweise 1 bis 20 Hz. Das europäische Protokoll nutzt 1, 2, 8, 10, 15, 18, 20, 25, 40, 50 und 60 Hz, jede Serie 5 Sekunden mit 5 Sekunden Pause."),
+                    InfoBlock.Bullet("DGKN: etwa 2 Minuten, mit auf- und absteigenden Blitzfrequenzen, typischerweise 1 bis 20 Hz. Das europäische Protokoll nutzt 1, 2, 8, 10, 15, 18, 20, 25, 40, 50 und 60 Hz, jede Serie 5 Sekunden mit 5 Sekunden Pause. Das Leitlinienbuch der DGKN nennt Serien von 4 bis 10 Sekunden mit mehr als 7 Sekunden Pause."),
                     InfoBlock.Bullet("Augen: Am stärksten provoziert der Augenschluss zu Beginn einer Serie, dann geschlossene, am wenigsten offene Augen. Im ausführlichen Protokoll wird jede Frequenz in allen drei Zuständen geprüft. Ist die Zeit knapp, wird nur zu Beginn jeder Serie das Schließen der Augen verlangt."),
                     InfoBlock.Bullet("Jede Serie mit ihrer Frequenz im EEG markieren. Die meisten Geräte tun das automatisch und zeigen die Blitze in einem eigenen Kanal."),
                     InfoBlock.Para("In dieser Aufnahme läuft auf jeder Seite eine Serie: 2, 8, 10, 15, 20 und 25 Hz, mit geschlossenen Augen. Die gelben Streifen zeigen die Blitze, oben steht die Frequenz. Der Alpha-Rhythmus ist der Übersicht halber ausgeschaltet."),
@@ -487,7 +488,7 @@ Namespace Training
                     InfoBlock.Bullet("Am deutlichsten ist es meist bei Frequenzen nahe dem eigenen Alpha-Rhythmus – hier bei 8 und 10 Hz. Bei sehr langsamen Blitzen (1–2 Hz) sieht man nur kleine Einzelantworten, bei hohen Frequenzen wird die Antwort kleiner."),
                     InfoBlock.Bullet("Das EEG kann auch einem Vielfachen oder einem Bruchteil der Blitzfrequenz folgen (Harmonische und Subharmonische). Das zeigt diese Simulation nicht."),
                     InfoBlock.Tip("Photic Driving ist eine normale Reaktion. Fehlt es, ist das ebenfalls kein krankhafter Befund."),
-                    InfoBlock.Warning("Eine deutliche, gleichbleibende Seitendifferenz (mehr als etwa die Hälfte) wird im Befund erwähnt, ist für sich allein aber wenig aussagekräftig (Coull und Pedley 1978). Und: Driving nicht mit Spikes verwechseln. Wellen, die genau im Blitztakt kommen, hinten liegen und mit der Serie enden, sind Driving."),
+                    InfoBlock.Warning("Ein Seitenunterschied wird im Befund erwähnt, ist für sich allein aber selten bedeutsam (Coull und Pedley 1978). Und: Driving nicht mit Spikes verwechseln. Wellen, die genau im Blitztakt kommen, hinten liegen und mit der Serie enden, sind Driving."),
                     InfoBlock.TryIt("Schalten Sie im Reiter »Signal« Alpha dazu: Bei 10 Hz vermischen sich Alpha-Rhythmus und Driving. Wechseln Sie dann zur Ohrreferenz und vergleichen Sie O1-A1 mit O2-A2.")
                 }})
 

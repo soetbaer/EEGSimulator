@@ -73,6 +73,7 @@ Namespace Training
                 If s.Channels >= 4 Then list.Add((SepSite.Neck, SepSite.Cortex, 7.06, 1.02))
             Else
                 If s.Channels = 2 OrElse s.Channels >= 3 Then list.Add((SepSite.Cord, SepSite.Cortex, 21.3, 3.5))
+                If s.Channels >= 4 Then list.Add((SepSite.Nerve, SepSite.Cord, 6.0, 2.66))
                 If s.Channels >= 3 Then
                     list.Add((SepSite.Cord, SepSite.Neck, 10.4, 2.41))
                     list.Add((SepSite.Neck, SepSite.Cortex, 12.9, 2.82))
@@ -89,7 +90,7 @@ Namespace Training
         ''' <summary>Zeile »rechts / links (Differenz)« mit Prüfung gegen Grenzwert und erlaubten Seitenunterschied.</summary>
         Private Function Compare(name As String, right As Double, left As Double, unitLimit As Double, sideLimit As Double, missingIsBad As Boolean) As Check
             Dim c As New Check With {.Problems = New List(Of String), .Row = New MeasuredValue With {
-                .Name = name & ", re / li", .Limit = $"höchstens {Num(unitLimit, 1)}, Seite {Num(sideLimit, If(sideLimit < 1, 2, 1))} ms"}}
+                .Name = name & ", re / li", .Limit = $"höchstens {Num(unitLimit, 1)}, Seite {Num(sideLimit, If(sideLimit < 1, 2, 1))} ms (Stöhr)"}}
             Dim show = Function(v As Double) If(Double.IsNaN(v), If(name.StartsWith("Abstand"), "–", "fehlt"), Num(v, 1))
             Dim bad = False
             For side As Integer = 0 To 1
@@ -231,7 +232,7 @@ Namespace Training
                 blocks.Add(InfoBlock.Para("Auffällig: " & String.Join("; ", bad) & "."))
             End If
             Dim meaning = Interpretation(s)
-            If meaning <> "" Then blocks.Add(InfoBlock.Tip(meaning))
+            If meaning <> "" Then blocks.Add(InfoBlock.Tip(meaning & NerveReport.ExampleNote))
             If s.Limb = SepLimb.Leg AndAlso s.HeightCm > 185 AndAlso s.Finding = SepFinding.Healthy Then
                 blocks.Add(InfoBlock.Tip($"Die Person ist {s.HeightCm} cm groß, der Weg ist lang. Entscheidend sind hier die Abstände zwischen den Gipfeln und die P40 im Verhältnis zur Körpergröße."))
             End If

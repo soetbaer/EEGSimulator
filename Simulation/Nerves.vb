@@ -194,7 +194,7 @@ Namespace Simulation
                 .LesionName = "Karpaltunnelsyndrom", .Lesion = LesionSite.Distal,
                 .F = New FWaveNorm With {.Latency = {26.6}, .LatencyLimit = {31}, .DispersionLimit = 4, .Persistence = 0.85},
                 .Motor = New NerveStudy With {
-                    .Title = "N. medianus, motorisch", .DistalMm = 65, .SegmentMm = {230, 120}, .HalfCurrent = {16, 20, 19},
+                    .Title = "N. medianus, motorisch", .DistalMm = 65, .SegmentMm = {230, 120}, .HalfCurrent = {15, 19, 18},
                     .Latency = 3.5, .Velocity = 55, .Amplitude = 12, .LatencyLimit = 4.2, .MainSource = SourceGuideline, .VelocityLimit = 49, .AmplitudeLimit = 2.9,
                     .Points = {
                         P("1", "Handgelenk", 430, 101, "Beugeseite, zwischen den Sehnen von M. flexor carpi radialis und M. palmaris longus. Die Kathode liegt 6,5 cm von der Ableitelektrode entfernt."),
@@ -216,7 +216,7 @@ Namespace Simulation
                 .LesionName = "Sulcus-ulnaris-Syndrom", .Lesion = LesionSite.UpperSegment,
                 .F = New FWaveNorm With {.Latency = {27.0}, .LatencyLimit = {31}, .DispersionLimit = 4, .Persistence = 0.92},
                 .Motor = New NerveStudy With {
-                    .Title = "N. ulnaris, motorisch", .DistalMm = 70, .SegmentMm = {200, 110}, .HalfCurrent = {16, 27, 20},
+                    .Title = "N. ulnaris, motorisch", .DistalMm = 70, .SegmentMm = {200, 110}, .HalfCurrent = {11, 19, 14},
                     .Latency = 2.7, .Velocity = 58.1, .Amplitude = 12, .LatencyLimit = 3.5, .VelocityLimit = 48, .AmplitudeLimit = 2.5,
                     .SlowingLimit = 18, .SlowingName = "Sulcus langsamer als Unterarm um",
                     .Points = {
@@ -238,7 +238,7 @@ Namespace Simulation
                 .Id = NerveId.Radial, .Name = "N. radialis", .View = "Arm, Streckseite",
                 .LesionName = "Druckläsion am Oberarm", .Lesion = LesionSite.UpperSegment,
                 .Motor = New NerveStudy With {
-                    .Title = "N. radialis, motorisch", .DistalMm = 150, .SegmentMm = {180, 120}, .HalfCurrent = {26, 25, 22},
+                    .Title = "N. radialis, motorisch", .DistalMm = 150, .SegmentMm = {180, 120}, .HalfCurrent = {36, 36, 36},
                     .Latency = 2.5, .Velocity = 68, .Amplitude = 6, .LatencyLimit = 3.1, .MainSource = SourceMilnik, .VelocityLimit = 50, .AmplitudeLimit = 2,
                     .Points = {
                         P("1", "Ellenbeuge außen", 212, 65, "Laterale Ellenbeuge, medial des M. brachioradialis. Kräftig senkrecht drücken, bei Bedarf 0,5 ms Reizdauer."),
@@ -260,7 +260,7 @@ Namespace Simulation
                 .LesionName = "Druckläsion am Fibulaköpfchen", .Lesion = LesionSite.UpperSegment,
                 .F = New FWaveNorm With {.Latency = {43.0, 45.0, 48.0}, .LatencyLimit = {53.5, 56.9, 60.1}, .DispersionLimit = 6, .Persistence = 0.6, .PersistenceCounts = False},
                 .Motor = New NerveStudy With {
-                    .Title = "N. peronaeus, motorisch", .DistalMm = 80, .SegmentMm = {310, 100}, .HalfCurrent = {18, 21, 26},
+                    .Title = "N. peronaeus, motorisch", .DistalMm = 80, .SegmentMm = {310, 100}, .HalfCurrent = {22, 22, 26},
                     .Latency = 3.9, .Velocity = 46.5, .Amplitude = 9.3, .LatencyLimit = 5.0, .VelocityLimit = 41.2, .AmplitudeLimit = 2.1,
                     .SlowingLimit = 10, .SlowingName = "Fibulaköpfchen langsamer um",
                     .Points = {
@@ -271,7 +271,7 @@ Namespace Simulation
                         P("R", "Referenz", 606, 82, "Kleinzehengrundgelenk."),
                         P("E", "Erde", 511, 97, "Gehört zwischen Reiz- und Ableitelektrode.")}},
                 .Sensory = New NerveStudy With {
-                    .Title = "N. peronaeus superficialis, sensibel (antidrom)", .Sensory = True, .DistalMm = 130, .HalfCurrent = {10},
+                    .Title = "N. peronaeus superficialis, sensibel (antidrom)", .Sensory = True, .DistalMm = 130, .HalfCurrent = {11},
                     .Velocity = 50.5, .Amplitude = 12, .VelocityLimit = 37.5, .AmplitudeLimit = 0,
                     .Points = {
                         P("1", "Unterschenkel", 390, 104, "10 bis 15 cm über dem Außenknöchel, vor dem M. peronaeus longus."),
@@ -283,7 +283,7 @@ Namespace Simulation
                 .LesionName = "Tarsaltunnelsyndrom", .Lesion = LesionSite.Distal,
                 .F = New FWaveNorm With {.Latency = {43.5, 47.0, 50.0}, .LatencyLimit = {55, 58, 65}, .DispersionLimit = 6, .Persistence = 0.96},
                 .Motor = New NerveStudy With {
-                    .Title = "N. tibialis, motorisch", .DistalMm = 80, .SegmentMm = {400}, .HalfCurrent = {18, 32},
+                    .Title = "N. tibialis, motorisch", .DistalMm = 80, .SegmentMm = {400}, .HalfCurrent = {33, 41},
                     .Latency = 4.3, .Velocity = 47.5, .Amplitude = 15.1, .LatencyLimit = 5.1, .VelocityLimit = 40, .AmplitudeLimit = 2.9,
                     .Points = {
                         P("1", "Innenknöchel", 481, 137, "Hinter dem Malleolus medialis, etwa 8 cm von der Ableitelektrode."),
@@ -294,7 +294,7 @@ Namespace Simulation
             New Nerve With {
                 .Id = NerveId.Sural, .Name = "N. suralis", .View = "Bein, Außenseite",
                 .Sensory = New NerveStudy With {
-                    .Title = "N. suralis, sensibel (antidrom)", .Sensory = True, .DistalMm = 150, .HalfCurrent = {10},
+                    .Title = "N. suralis, sensibel (antidrom)", .Sensory = True, .DistalMm = 150, .HalfCurrent = {11},
                     .Velocity = 51, .Amplitude = 20.9, .VelocityLimit = 40, .AmplitudeLimit = 4.5,
                     .Points = {
                         P("1", "Wade", 364, 143, "Unteres Drittel des Unterschenkels, 1 bis 2 cm lateral der Mittellinie, etwa 15 cm über der Ableitelektrode."),

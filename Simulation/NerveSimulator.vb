@@ -223,13 +223,17 @@ Namespace Simulation
             Return Enumerable.Range(0, GroupCount).Select(Function(i) -1 + 2.0 * order.IndexOf(i) / (GroupCount - 1)).ToArray()
         End Function
 
-        ''' <summary>Kürzere Reize brauchen mehr Strom, längere weniger (bezogen auf 0,2 ms).</summary>
-        Private Function PulseFactor(pulseMs As Double) As Double
-            Return (1 + 0.2 / pulseMs) / 2
+        ''' <summary>
+        ''' Kürzere Reize brauchen mehr Strom, längere weniger (Gesetz von Weiss, bezogen auf 0,2 ms).
+        ''' Zeitkonstante am N. medianus: 0,44 ms motorisch, 0,53 ms sensibel (Kiernan et al. 2004).
+        ''' </summary>
+        Private Function PulseFactor(pulseMs As Double, sensory As Boolean) As Double
+            Dim constant = If(sensory, 0.53, 0.44)
+            Return (1 + constant / pulseMs) / (1 + constant / 0.2)
         End Function
 
         Private Function HalfCurrent(s As NerveSettings, site As Integer) As Double
-            Return s.Study.HalfCurrent(site) * PulseFactor(s.PulseMs)
+            Return s.Study.HalfCurrent(site) * PulseFactor(s.PulseMs, s.Study.Sensory)
         End Function
 
         ''' <summary>Reizstärke, ab der alle Fasern antworten.</summary>
