@@ -378,7 +378,7 @@ Namespace Training
                 .Preset = Preset(0.3, 70, False, False, 7, Montages.Excerpt, "P3-O1", False, False, SignalPart.Alpha, SignalPart.Beta).WithProvocation(Provocation.EyesOpenClose),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Bei jeder Ableitung wird die Patientin oder der Patient mehrfach gebeten, die Augen zu öffnen und wieder zu schließen. Die DGKN nennt das Augenöffnen und -schließen als feste (obligate) Prüfung der Reaktivität."),
-                    InfoBlock.Para("Mit geschlossenen Augen ist über dem Hinterkopf der Alpha-Rhythmus zu sehen. Öffnen sich die Augen, wird er innerhalb von Sekundenbruchteilen blockiert. Nach dem Schließen kehrt er nach einem kurzen Moment zurück. Hans Berger hat das 1929 als Erster beschrieben – daher der Name Berger-Effekt (auch Alpha-Blockade)."),
+                    InfoBlock.Para("Mit geschlossenen Augen ist über dem Hinterkopf der Alpha-Rhythmus zu sehen. Öffnen sich die Augen, wird er innerhalb von Sekundenbruchteilen blockiert. Nach dem Schließen kehrt er nach einem kurzen Moment zurück. Hans Berger hat das 1929 als Erster beim Menschen beschrieben – daher der Name Berger-Effekt (auch Alpha-Blockade)."),
                     InfoBlock.Bullet("Oben im EEG steht, wann die Augen geöffnet (»Augen auf«) und geschlossen (»Augen zu«) wurden – so, wie Sie es auch am Gerät markieren."),
                     InfoBlock.Bullet("Vorne (Fp1-F3, Fp2-F4) erscheinen die Lidbewegungen: beim Öffnen ein Lidschlag, während die Augen offen sind ein Blinzeln, beim Schließen ein breiter Ausschlag nach unten. Beim Lidschluss drehen sich die Augäpfel nach oben (Bell-Phänomen): Die positiv geladene Hornhaut kommt näher an Fp1 und Fp2."),
                     InfoBlock.Tip("Ein Alpha-Rhythmus, der beim Augenöffnen blockiert, zeigt, dass das Gehirn auf Reize reagiert. Fehlt die Blockade auf einer Seite, wird das im Befund erwähnt. Deshalb Augen auf und zu mehrfach während der Ableitung prüfen und jedes Mal markieren."),
@@ -446,7 +446,7 @@ Namespace Training
                     InfoBlock.Para("Die HV ist für die meisten Menschen harmlos. Sie belastet aber Kreislauf, Atmung und die Durchblutung des Gehirns. Vor jeder HV deshalb gezielt fragen und die Anforderung prüfen – der internationale Mindeststandard (IFCN/ILAE) empfiehlt eine Checkliste."),
                     InfoBlock.Subtitle("Keine HV, oder nur nach ärztlicher Entscheidung, bei"),
                     InfoBlock.Bullet("kürzlichem Schlaganfall, TIA oder Hirnblutung (IFCN/ILAE: in den letzten 3 Monaten; die britische Leitlinie nennt einen Schlaganfall in den letzten 12 Monaten)"),
-                    InfoBlock.Bullet("Moyamoya-Erkrankung und Gefäßfehlbildungen im Gehirn, z. B. Aneurysmen"),
+                    InfoBlock.Bullet("Moyamoya-Erkrankung, hochgradigen Engstellen der Hirn- und Halsgefäße (DGKN) und Gefäßfehlbildungen im Gehirn, z. B. Aneurysmen"),
                     InfoBlock.Bullet("erhöhtem Hirndruck"),
                     InfoBlock.Bullet("Herzinfarkt, Herzrhythmusstörungen oder anderen schweren Herzerkrankungen"),
                     InfoBlock.Bullet("schweren Lungenerkrankungen, z. B. COPD mit Atemnot schon in Ruhe; bei Asthma nach Abwägung"),
@@ -499,11 +499,11 @@ Namespace Training
                 .Preset = Preset(0.3, 70, False, False, 15, Montages.Ear, "Fz-A2", False, False, SignalPart.Beta).WithProvocation(Provocation.PhotoParoxysmal),
                 .Blocks = New List(Of InfoBlock) From {
                     InfoBlock.Para("Bei einer fotoparoxysmalen Reaktion (PPR) löst die Fotostimulation epilepsietypische Entladungen aus: Spikes, Polyspikes oder Spike-Wave-Komplexe. Hier beginnen sie in der 15-Hz-Serie bei etwa 33 s, generalisiert über beiden Seiten."),
-                    InfoBlock.Warning("Blitze **sofort** stoppen, sobald generalisierte epilepsietypische Entladungen auftreten – egal, ob sie von selbst aufhören oder nicht. Wer weiterblitzt, riskiert einen generalisierten Anfall (Kasteleijn-Nolst Trenité et al. 2012). Hier wurde bei 33,6 s gestoppt (»FS gestoppt«); die Entladung endet kurz danach."),
-                    InfoBlock.Bullet("Danach wird die Reihe nicht nach oben fortgesetzt. Stattdessen beginnt man bei 60 Hz und geht absteigend weiter (60, 50, 40, 25 Hz …), bis wieder eine generalisierte Reaktion auftritt. So erhält man den Frequenzbereich, in dem die Person fotosensibel ist. Hier bleibt das EEG bei 60 und 50 Hz ruhig."),
+                    InfoBlock.Warning("Blitze **sofort** stoppen, sobald epilepsietypische Potentiale auftreten (DGKN) – egal, ob sie von selbst aufhören oder nicht. Wer bei einer generalisierten Entladung weiterblitzt, riskiert einen generalisierten Anfall (Kasteleijn-Nolst Trenité et al. 2012). Hier wurde bei 33,6 s gestoppt (»FS gestoppt«); die Entladung endet kurz danach."),
+                    InfoBlock.Bullet("Danach wird die Reihe nicht nach oben fortgesetzt. Im europäischen Protokoll beginnt man stattdessen bei 60 Hz und geht absteigend weiter (60, 50, 40, 25 Hz …), bis wieder eine generalisierte Reaktion auftritt. So erhält man den Frequenzbereich, in dem die Person fotosensibel ist. Hier bleibt das EEG bei 60 und 50 Hz ruhig."),
                     InfoBlock.Bullet("Die Person beobachten und testen: Ist sie ansprechbar? Zucken Augenlider, Gesicht oder Arme? Alles markieren, Video ist hilfreich."),
                     InfoBlock.Bullet("Bei bekannter Fotosensibilität kann eine erweiterte Testung folgen (z. B. Muster, Bildschirme, farbiges Licht) – nach ärztlicher Anordnung."),
-                    InfoBlock.Tip("Entscheidend für den sofortigen Stopp ist, ob die Entladung generalisiert ist. Auf den Hinterkopf beschränkte Spikes gelten als mildere Reaktion; sie werden ebenfalls markiert und ärztlich beurteilt."),
+                    InfoBlock.Tip("Auf den Hinterkopf beschränkte Spikes gelten als mildere Reaktion. Das europäische Protokoll nennt als Stoppgrund nur generalisierte Entladungen. Die DGKN macht diesen Unterschied nicht: Auch dann die Blitze stoppen, markieren und ärztlich klären, wie es weitergeht."),
                     InfoBlock.TryIt("Blättern Sie zur Seite 30–40 s. Wann beginnt die Entladung im Verhältnis zum Beginn der Serie, und wo ist sie am größten? Vergleichen Sie mit der Seite 40–50 s.")
                 }})
 
@@ -530,7 +530,7 @@ Namespace Training
                     InfoBlock.Para("Für die Fotostimulation gibt es wenige feste Gegenanzeigen. Eine **Schwangerschaft** gilt als Kontraindikation (IFCN/ILAE), weil ein ausgelöster Anfall Mutter und Kind gefährden kann: dann nur nach Rücksprache mit der Ärztin oder dem Arzt stimulieren. Bei bekannter Fotosensibilität, nach einem durch Licht ausgelösten Anfall oder wenn die Person nicht mitarbeiten kann, entscheidet die Ärztin oder der Arzt, ob und wie stimuliert wird."),
                     InfoBlock.Bullet("Höher ist das Risiko für einen Anfall bei Menschen zwischen 10 und 20 Jahren, nach Schlafmangel, bei noch unbehandelter Epilepsie und nach früheren Anfällen durch Lichtreize. Ein Notfallmedikament sollte bereitliegen (Kasteleijn-Nolst Trenité et al. 2012)."),
                     InfoBlock.Bullet("Vorher fragen: Epilepsie bekannt? Anfälle durch Bildschirme, Flackerlicht oder Sonnenlicht durch Bäume? Schwangerschaft? Medikamente kürzlich geändert?"),
-                    InfoBlock.Warning("Blitze sofort stoppen, wenn generalisierte epilepsietypische Entladungen auftreten, wenn ein Anfall beginnt (Zuckungen, Bewusstseinsstörung) oder wenn die Person nicht mehr möchte, z. B. wegen Übelkeit oder Kopfschmerz."),
+                    InfoBlock.Warning("Blitze sofort stoppen, wenn epilepsietypische Potentiale auftreten (DGKN), wenn ein Anfall beginnt (Zuckungen, Bewusstseinsstörung) oder wenn die Person nicht mehr möchte, z. B. wegen Übelkeit oder Kopfschmerz."),
                     InfoBlock.Bullet("Nicht abbrechen muss man bei Photic Driving oder einer fotomyogenen Reaktion – beides wird nur beschrieben."),
                     InfoBlock.Tip("Wie bei der HV die Person nie allein lassen, beobachten, ansprechen und alles im EEG markieren."),
                     InfoBlock.TryIt("Stellen Sie unter »Provokation« »FS: fotoparoxysmale Reaktion« ein, klicken Sie auf »Abspielen« und sagen Sie laut, an welcher Stelle Sie gestoppt hätten.")

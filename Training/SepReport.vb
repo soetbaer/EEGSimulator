@@ -193,7 +193,7 @@ Namespace Training
                     list.Add($"Die Elektrode sitzt 2 cm neben der Mittellinie. Die P40 ist dort {If(s.Scalp = SepScalp.SameSide, "größer", "kleiner")}. Vergleichen darf man nur Kurven vom gleichen Ort, Standard ist CPz (Cz').")
                 End If
             End If
-            If s.SkinTemperature < 34 Then list.Add($"Die **Haut ist mit {s.SkinTemperature} °C zu kalt**. Alle Gipfel verspäten sich, die Abstände dazwischen kaum. Auf 34 °C anwärmen.")
+            If s.SkinTemperature < 32 Then list.Add($"Die **Haut ist mit {s.SkinTemperature} °C zu kalt**. Alle Gipfel verspäten sich, die Abstände dazwischen kaum. Sie soll über 32 °C warm sein (DGKN), am besten 34 °C.")
             If Not s.Relaxed Then list.Add("Die **Muskeln sind angespannt**. Ihre Aktivität überlagert vor allem die Kanäle an Hals und Rücken. Bequem lagern, Kiefer lockern, Augen schließen lassen.")
             If s.Impedance > 5 Then list.Add($"Der **Übergangswiderstand** ist mit {s.Impedance} kΩ zu hoch (DGKN: unter 5 kΩ). Haut neu vorbereiten.")
             If SepSimulator.IsTooFast(s) Then list.Add("Die **Reize folgen zu schnell**. Die Antworten von Rückenmark und Hirnrinde werden kleiner (DGKN: 3 bis 5 je Sekunde).")

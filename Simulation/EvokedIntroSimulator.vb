@@ -55,7 +55,7 @@ Namespace Simulation
         Public Function PeaksOf(kind As EvokedKind) As (Name As String, Ms As Double)()
             Select Case kind
                 Case EvokedKind.Visual : Return {("N75", 74), ("P100", 101), ("N145", 145)}
-                Case EvokedKind.Auditory : Return {("I", 1.7), ("III", 3.9), ("V", 5.7)}
+                Case EvokedKind.Auditory : Return {("I", 1.6), ("III", 3.8), ("V", 5.7)}
                 Case EvokedKind.Somatosensory : Return {("N20", 19.4), ("P25", 24.4)}
                 Case Else : Return {("Beginn", 21)}
             End Select
@@ -67,7 +67,7 @@ Namespace Simulation
                 Case EvokedKind.Visual
                     Return -3.6 * Bell(t, 74, 8) + 7.4 * Bell(t, 101, 10.5) - 4.6 * Bell(t, 145, 17) + 1.8 * Bell(t, 201, 26)
                 Case EvokedKind.Auditory
-                    Return 0.22 * Bell(t, 1.7, 0.2) + 0.12 * Bell(t, 2.8, 0.22) + 0.24 * Bell(t, 3.9, 0.24) + 0.24 * Bell(t, 5.1, 0.26) + 0.38 * Bell(t, 5.7, 0.28) - 0.24 * Bell(t, 6.7, 0.5)
+                    Return 0.22 * Bell(t, 1.6, 0.2) + 0.12 * Bell(t, 2.7, 0.22) + 0.24 * Bell(t, 3.8, 0.24) + 0.24 * Bell(t, 5.0, 0.26) + 0.38 * Bell(t, 5.7, 0.28) - 0.24 * Bell(t, 6.7, 0.5)
                 Case EvokedKind.Somatosensory
                     Return 0.5 * Bell(t, 14.3, 0.8) - 1.9 * Bell(t, 19.4, 1.35) + 2.3 * Bell(t, 24.4, 2.1) - 1.3 * Bell(t, 32.4, 3.6)
                 Case Else

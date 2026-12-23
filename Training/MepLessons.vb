@@ -40,12 +40,12 @@ Namespace Training
                 InfoBlock.TryIt("Klicken Sie im Bild auf die Punkte und folgen Sie der Bahn: erst blau im Gehirn und Rückenmark, dann grün im Nerv.")})
             add(C1, "Wer darf nicht untersucht werden?", Lesson.TabLead, "K", Preset(), {
                 InfoBlock.Para("Vor jedem MEP wird **gefragt und aufgeklärt**. Das starke Magnetfeld kann Geräte stören und Metall erwärmen oder bewegen."),
-                InfoBlock.Warning("**Nicht untersuchen** (DGKN) bei: Herzschrittmacher oder Defibrillator, Cochlea-Implantat, Medikamentenpumpe, Shunt, Metallteilen oder Gefäßclips im Kopf oder Auge, erhöhter Anfallsbereitschaft oder Epilepsie, Schwangerschaft."),
-                InfoBlock.Bullet("Bei tiefer Hirnstimulation, instabiler Halswirbelsäule oder Hirntumor entscheidet immer die Ärztin oder der Arzt."),
+                InfoBlock.Warning("**Nicht untersuchen** (DGKN) bei: Herzschrittmacher oder Defibrillator, Cochlea-Implantat, Medikamentenpumpe, Shunt, Metallteilen oder Gefäßclips im Kopf oder Auge, instabilem Bruch der Wirbelsäule, akut erhöhter Anfallsbereitschaft."),
+                InfoBlock.Warning("**Nur nach ärztlicher Entscheidung** bei: Schwangerschaft, Epilepsie oder früherem Anfall, tiefer Hirnstimulation oder anderem Neurostimulator, früherer schwerer Kopfverletzung (DGKN), Hirntumor (Milnik). Das DGKN-Buch von 2014 zählt die Schwangerschaft zu den Gegenanzeigen, das Update von 2021 verlangt eine strenge Abwägung."),
                 InfoBlock.Bullet("Hörgeräte, Handy, Uhr und Karten mit Magnetstreifen ablegen, auch die eigenen."),
                 InfoBlock.Bullet("Die Spule knallt laut, über 120 dB. **Gehörschutz** für beide."),
                 InfoBlock.Bullet("Selten kommt es zu Ohnmacht oder einem Anfall. Die Person nie allein lassen und wissen, was dann zu tun ist."),
-                InfoBlock.TryIt("Üben Sie die Fragen laut: Haben Sie einen Schrittmacher oder ein anderes Gerät im Körper? Metall im Kopf oder Auge? Hatten Sie je einen Krampfanfall? Könnten Sie schwanger sein?")})
+                InfoBlock.TryIt("Üben Sie die Fragen laut: Haben Sie einen Schrittmacher oder ein anderes Gerät im Körper? Metall im Kopf oder Auge? Hatten Sie je einen Krampfanfall? Könnten Sie schwanger sein? Haben Sie einen Bruch an der Wirbelsäule?")})
             add(C1, "Wann hilft ein MEP?", Lesson.TabSignal, "K", Preset(Sub(s) s.Finding = MepFinding.SlowTract), {
                 InfoBlock.Para("Immer dann, wenn die Bewegungsbahn verdächtig ist:"),
                 InfoBlock.Bullet("Multiple Sklerose"),
@@ -65,10 +65,10 @@ Namespace Training
                 InfoBlock.Bullet("Verstärkung 1 bis 2 mV je Skalenteil, für die Schwelle 50 bis 100 µV"),
                 InfoBlock.TryIt("Wechseln Sie rechts zwischen Hand und Unterschenkel. Wie viel später kommt die Antwort am Bein?")})
             add(C2, "Die Spule richtig auflegen", Lesson.TabLead, "K", Preset(Sub(s) s.OnTarget = False), {
-                InfoBlock.Para("Gereizt wird immer die Hirnhälfte **gegenüber** dem Muskel. Das Handfeld liegt seitlich von Cz:"),
+                InfoBlock.Para("Gereizt wird immer die Hirnhälfte **gegenüber** dem Muskel. Das Handfeld liegt seitlich von Cz, das Beinfeld in der Mitte:"),
                 InfoBlock.Bullet("**Rechte Hand:** Spulenmitte über **C3'**, links von Cz"),
                 InfoBlock.Bullet("**Linke Hand:** Spulenmitte über **C4'**, rechts von Cz"),
-                InfoBlock.Bullet("**Bein:** dicht neben der Mittellinie, 1 bis 2 cm hinter Cz, ebenfalls gegenüber"),
+                InfoBlock.Bullet("**Bein:** auf der **Mittellinie**, 1 bis 2 cm hinter Cz (DGKN). Welche Hirnhälfte antwortet, bestimmt hier die Stromrichtung: quer von Ohr zu Ohr. Baum setzt die Schmetterlingsspule etwas zur Gegenseite versetzt auf."),
                 InfoBlock.Para("Das ist der Startpunkt. Von dort verschiebt man die Spule in kleinen Schritten, bis die Antwort am größten ist, und markiert die Stelle."),
                 InfoBlock.Bullet("Der **Griff** zeigt für die Hand etwa 45° schräg nach hinten außen. So fließt der Strom im Gehirn nach vorn."),
                 InfoBlock.TryIt("Hier liegt die Spule mitten auf dem Kopf. Schieben Sie sie über das Zielgebiet. Wechseln Sie dann die Seite: Wohin wandert die Spule?")})
@@ -92,7 +92,7 @@ Namespace Training
                 InfoBlock.TryIt("Stellen Sie die Leistung so ein, dass etwa 5 von 10 Reizen treffen. Rechnen Sie dann 130 % davon aus.")})
             add(C2, "Leicht anspannen", Lesson.TabLead, "A", Preset(Sub(s) s.Contracted = False), {
                 InfoBlock.Para("Spannt die Person den Muskel leicht an, sind die Nervenzellen im Rückenmark schon bereit. Das heißt **Vorinnervation** oder Bahnung."),
-                InfoBlock.Bullet("Die Antwort kommt etwa **2 ms früher**."),
+                InfoBlock.Bullet("Die Antwort kommt etwa **2 ms früher** (Berlit), nach Milnik bis zu 4 ms."),
                 InfoBlock.Bullet("Sie wird **größer**."),
                 InfoBlock.Bullet("Die Schwelle sinkt."),
                 InfoBlock.Para("Es genügen **10 bis 20 %** der größten Kraft: Daumen und Zeigefinger leicht spreizen, den Fuß leicht anheben. Alle Grenzwerte hier gelten für diesen Zustand."),
@@ -101,7 +101,7 @@ Namespace Training
                 InfoBlock.Para("Jede Antwort sieht etwas anders aus. Ein Mittelwert würde sie verwischen. Deshalb legt man **mindestens fünf** Antworten übereinander."),
                 InfoBlock.Bullet("Es zählt der **früheste Beginn**: der erste Abgang von der Nulllinie."),
                 InfoBlock.Bullet("Es zählt die **größte** Amplitude von Spitze zu Spitze."),
-                InfoBlock.Para("Nach der Antwort ist der angespannte Muskel für kurze Zeit still. Das ist die **Innervationspause**. Sie dauert oft 100 ms und länger und wird mit stärkerem Reiz länger."),
+                InfoBlock.Para("Nach der Antwort ist der angespannte Muskel für kurze Zeit still. Das ist die **Innervationspause**. Sie wird mit stärkerem Reiz länger, an der Hand bis etwa 200 oder 300 ms (IFCN)."),
                 InfoBlock.TryIt("Suchen Sie die Pause in den oberen Kurven. Erhöhen Sie die Leistung und beobachten Sie ihr Ende.")})
 
             Const C3 As String = "Zentrale und periphere Zeit"

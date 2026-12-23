@@ -70,7 +70,7 @@ Namespace Training
                 ElseIf s.Muscle = MepMuscle.Hand Then
                     list.Add($"Die Spule liegt **mitten auf dem Kopf (Cz)**. Das Handfeld liegt seitlich davon. Für die {If(s.Side = 0, "rechte", "linke")} Hand gehört die Spulenmitte über **{If(s.Side = 0, "C3'", "C4'")}**.")
                 Else
-                    list.Add("Die Spule liegt **zu weit vorn**. Das Beinfeld liegt dicht neben der Mittellinie, 1 bis 2 cm hinter Cz.")
+                    list.Add("Die Spule liegt **zu weit vorn**. Das Beinfeld liegt auf der Mittellinie, 1 bis 2 cm hinter Cz (DGKN).")
                 End If
             End If
             If Not s.CurrentCorrect Then list.Add("Die Spule liegt **verkehrt herum**. Der Strom fließt in die ungünstige Richtung, die Antwort wird klein. Spule umdrehen.")
