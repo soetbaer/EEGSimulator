@@ -92,7 +92,7 @@ Namespace Services
         Private Function Load() As XElement
             Try
                 If File.Exists(_path) Then
-                    Dim root = XDocument.Load(_path).Root
+                    Dim root = ReadXml(_path)
                     If root.Name.LocalName = "configuration" Then Return root
                 ElseIf File.Exists(_oldPath) Then
                     Return TakeOver()
@@ -103,6 +103,17 @@ Namespace Services
                 Return Nothing
             End Try
             Return New XElement("configuration")
+        End Function
+
+        ''' <summary>
+        ''' Liest nur schlichtes XML: keine DTD, also weder nachgeladene fremde Dateien oder Adressen noch Bausteine,
+        ''' die sich beim Lesen vervielfachen. Unerwartet große Dateien gelten als beschädigt.
+        ''' </summary>
+        Private Shared Function ReadXml(path As String) As XElement
+            Dim rules As New XmlReaderSettings With {.DtdProcessing = DtdProcessing.Prohibit, .XmlResolver = Nothing, .MaxCharactersInDocument = 100000}
+            Using stream = File.OpenRead(path), reader = XmlReader.Create(stream, rules)
+                Return XDocument.Load(reader).Root
+            End Using
         End Function
 
         Private Sub Change(edit As Action(Of XElement))

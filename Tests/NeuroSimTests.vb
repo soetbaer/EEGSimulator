@@ -591,6 +591,34 @@ Public Class NeuroSimTests
         Assert.False(r.DateiDa)
     End Function
 
+    <Fact>
+    Public Sub Austausch_prueft_die_Datei_auf_der_Platte_und_sperrt_sie()
+        Dim folder = IO.Directory.CreateTempSubdirectory("NeuroSimTest").FullName
+        Dim exe = IO.Path.Combine(folder, "NeuroSim.exe"), fresh = exe & ".new"
+        Try
+            ' nach dem Download von einem anderen Programm verändert: alte Datei bleibt
+            IO.File.WriteAllText(exe, "alt")
+            IO.File.WriteAllText(fresh, "fremd")
+            Dim sha = HashOf(Text.Encoding.UTF8.GetBytes("neu")).ToLowerInvariant()
+            Assert.Throws(Of UpdateVerificationException)(Function() Updater.ReplaceVerified(exe, fresh, sha))
+            Assert.Equal("alt", IO.File.ReadAllText(exe))
+            Assert.Equal({exe}, IO.Directory.GetFiles(folder))
+            ' unverändert: neue Datei eingesetzt und bis zur Freigabe gesperrt
+            IO.File.WriteAllText(fresh, "neu")
+            Using Updater.ReplaceVerified(exe, fresh, sha)
+                Assert.Equal("neu", IO.File.ReadAllText(exe))
+                If OperatingSystem.IsWindows() Then
+                    Assert.ThrowsAny(Of IO.IOException)(Sub() IO.File.WriteAllText(exe, "fremd"))
+                    Assert.ThrowsAny(Of IO.IOException)(Sub() IO.File.Move(exe, exe & ".weg"))
+                    Assert.ThrowsAny(Of IO.IOException)(Sub() IO.File.Delete(exe))
+                End If
+            End Using
+            Assert.Equal("alt", IO.File.ReadAllText(exe & ".old"))
+        Finally
+            IO.Directory.Delete(folder, recursive:=True)
+        End Try
+    End Sub
+
     Private Const ReleasesJson As String =
         "[{""tag_name"":""1.0.3"",""draft"":false,""prerelease"":false,""body"":""Kurz gesagt.\r\n\r\n## Neu\r\n- **Neues Kapitel:** Text mit `Code`.\r\n\r\n## Installation\r\n`NeuroSim.exe` herunterladen.\r\n\r\n## Hinweis\r\nKein Medizinprodukt.""}," &
         "{""tag_name"":""1.0.4-beta"",""draft"":false,""prerelease"":true,""body"":""## Neu\n- Vorschau""}," &

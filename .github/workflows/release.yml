@@ -17,6 +17,23 @@ permissions:
   contents: read
 
 jobs:
+  # Eigener Rechner für die Tests: Deren Pakete von NuGet kommen so nie mit der EXE in Berührung
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    steps:
+      # Actions sind auf einen festen Commit gesetzt: Versions-Tags wie v4 lassen sich nachträglich verschieben
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Tests
+        run: dotnet test Tests/NeuroSim.Tests.vbproj -c Release
+
   build:
     # Releases gibt es nur vom Stand auf main
     if: github.ref == 'refs/heads/main'
@@ -24,7 +41,6 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      # Actions sind auf einen festen Commit gesetzt: Versions-Tags wie v4 lassen sich nachträglich verschieben
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
@@ -53,9 +69,6 @@ jobs:
           if ($LASTEXITCODE -eq 0) { throw "Release ${{ steps.version.outputs.version }} existiert bereits (zum Ersetzen 'replace' setzen)" }
           exit 0
 
-      - name: Tests
-        run: dotnet test Tests/NeuroSim.Tests.vbproj -c Release
-
       - name: EXE erzeugen
         run: dotnet publish NeuroSim.vbproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none
 
@@ -83,7 +96,7 @@ jobs:
 
   # Nur dieser Job darf schreiben. Er führt weder Code aus dem Repository noch Pakete von NuGet aus.
   publish:
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write

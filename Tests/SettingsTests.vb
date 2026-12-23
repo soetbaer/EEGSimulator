@@ -79,6 +79,7 @@ Public Class SettingsTests
     <InlineData("")>
     <InlineData("<configuration><appSettings>")>
     <InlineData("<andere/>")>
+    <InlineData("<!DOCTYPE configuration [<!ENTITY a 'false'>]><configuration><appSettings><add key='ShowStartPage' value='&a;'/></appSettings></configuration>")>
     <InlineData("<configuration><appSettings><add/></appSettings><lessons><lesson area='EEG' number='x'/></lessons></configuration>")>
     Public Sub Beschaedigte_Datei_stoert_nicht(content As String)
         File.WriteAllText(_file, content)
@@ -86,6 +87,12 @@ Public Class SettingsTests
         Assert.Equal(0, Store().GetLesson("EEG", Lessons))
         Store().SetLesson("EEG", Lessons, 1)
         Assert.Equal(1, Store().GetLesson("EEG", Lessons))
+    End Sub
+
+    <Fact>
+    Public Sub Riesige_Datei_gilt_als_beschaedigt()
+        File.WriteAllText(_file, "<configuration><appSettings><add key='ShowStartPage' value='false'/></appSettings><!--" & New String("x"c, 200000) & "--></configuration>")
+        Assert.True(Store().GetFlag("ShowStartPage", True))
     End Sub
 
     <Fact>
