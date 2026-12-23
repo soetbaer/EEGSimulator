@@ -24,6 +24,13 @@ Namespace UI
         ''' <summary>Aktuelle Lektion (ab 0).</summary>
         Public MustOverride ReadOnly Property LessonIndex As Integer
 
+        ''' <summary>Aktuelle Lektion für die Startseite, so nummeriert wie im Bereich selbst.</summary>
+        Public Overridable ReadOnly Property LessonLabel As String
+            Get
+                Return $"Lektion {LessonIndex + 1}"
+            End Get
+        End Property
+
         ''' <summary>Öffnet den Bereich mit den Lektionen oder als freien Simulator.</summary>
         Public MustOverride Sub Open(lessonMode As Boolean)
 

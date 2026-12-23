@@ -14,6 +14,15 @@ Namespace UI
         ''' <summary>Aktuelle Lektion des Abschnitts (ab 0).</summary>
         Public MustOverride ReadOnly Property LessonIndex As Integer
         Public MustOverride Sub Open(lessonMode As Boolean)
+        ''' <summary>Öffnet eine Lektion (ab 0).</summary>
+        Public MustOverride Sub ShowLesson(index As Integer)
+        ''' <summary>Eine andere Lektion ist offen.</summary>
+        Public Event LessonChanged(index As Integer)
+
+        Protected Sub OnLessonChanged(index As Integer)
+            RaiseEvent LessonChanged(index)
+        End Sub
+
         ''' <summary>True, wenn die Taste verarbeitet wurde.</summary>
         Public MustOverride Function HandleKey(keyData As Keys) As Boolean
     End Class
@@ -91,6 +100,10 @@ Namespace UI
 
         Public NotOverridable Overrides Sub Open(lessonMode As Boolean)
             SetMode(lessonMode)
+        End Sub
+
+        Public NotOverridable Overrides Sub ShowLesson(index As Integer)
+            ApplyLesson(index)
         End Sub
 
         Public NotOverridable Overrides Function HandleKey(keyData As Keys) As Boolean
@@ -225,6 +238,7 @@ Namespace UI
 
         Private Sub ApplyLesson(index As Integer)
             If index < 0 OrElse index >= _lessons.Count Then Return
+            Dim changed = index <> _lessonIndex
             _lessonIndex = index
             Settings = CloneOf(_lessons(index).Preset)
             _pointKey = _lessons(index).PointKey
@@ -238,6 +252,7 @@ Namespace UI
             Recompute()
             UpdateInfo(resetScroll:=True)
             Options.ShowTab(_lessons(index).RightTab)
+            If changed Then OnLessonChanged(index)
         End Sub
 
         Protected Overridable Sub SelectPoint(key As String)

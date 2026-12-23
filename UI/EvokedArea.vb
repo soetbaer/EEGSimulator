@@ -2,6 +2,7 @@ Option Strict On
 
 Imports System.Drawing
 Imports System.Windows.Forms
+Imports NeuroSim.Services
 Imports NeuroSim.Training
 
 Namespace UI
@@ -17,7 +18,9 @@ Namespace UI
             Public Name As String
             ''' <summary>»Weiter« am Ende des vorigen Abschnitts.</summary>
             Public Link As String
-            Public Lessons As Integer
+            Public Titles As (Chapter As String, Title As String)()
+            ''' <summary>Zuletzt geöffnete Lektion (ab 0), auch bevor der Abschnitt aufgebaut ist.</summary>
+            Public LessonIndex As Integer
             Public Chapters As Integer
             Public Create As Func(Of EvokedSection)
             Public Page As EvokedSection
@@ -34,11 +37,19 @@ Namespace UI
             NewSection("MEP", "Zum MEP", MepLessons.Create(), Function() New MepPage())}
         Private ReadOnly _tabs As SegmentBar
         Private ReadOnly _host As New Panel With {.Dock = DockStyle.Fill, .BackColor = Theme.AppBack}
-        Private _current As Integer = -1
+        ''' <summary>Offener Abschnitt; solange noch keiner aufgebaut ist, der zuletzt besuchte.</summary>
+        Private _current As Integer
+
+        ''' <summary>Name des Abschnitts in den Einstellungen, z. B. »Evozierte Potentiale/VEP«.</summary>
+        Private Shared Function StoreName(section As String) As String
+            Return $"Evozierte Potentiale/{section}"
+        End Function
 
         Private Shared Function NewSection(Of T)(name As String, link As String, lessons As List(Of EvokedLesson(Of T)), create As Func(Of EvokedSection)) As Section
-            Return New Section With {.Name = name, .Link = link, .Lessons = lessons.Count, .Create = create,
-                                     .Chapters = lessons.Select(Function(l) l.Chapter).Distinct().Count()}
+            Dim titles = lessons.Select(Function(l) (l.Chapter, l.Title)).ToArray()
+            Return New Section With {.Name = name, .Link = link, .Create = create, .Titles = titles,
+                                     .LessonIndex = AppSettings.LastLesson(StoreName(name), titles),
+                                     .Chapters = titles.Select(Function(l) l.Chapter).Distinct().Count()}
         End Function
 
         Public Sub New()
@@ -49,6 +60,7 @@ Namespace UI
             Dim bar As New Panel With {.Dock = DockStyle.Top, .Height = 52, .BackColor = Theme.Card}
             bar.Controls.Add(_tabs)
             bar.Controls.Add(New Panel With {.Dock = DockStyle.Bottom, .Height = 1, .BackColor = Theme.Border})
+            _current = Math.Max(0, Array.FindIndex(_sections, Function(s) s.Name = AppSettings.LastEvokedSection))
             Controls.Add(_host)
             Controls.Add(bar)
             _host.BringToFront()
@@ -63,6 +75,11 @@ Namespace UI
                 Dim zoom = _tabs.Height / CSng(BarHeight)
                 If zoom <> 1 Then s.Page.Scale(New SizeF(zoom, zoom))
                 s.Page.Dock = DockStyle.Fill
+                If s.LessonIndex > 0 Then s.Page.ShowLesson(s.LessonIndex)
+                AddHandler s.Page.LessonChanged, Sub(lesson)
+                                                     s.LessonIndex = lesson
+                                                     AppSettings.RememberLesson(StoreName(s.Name), s.Titles, lesson)
+                                                 End Sub
                 If index < _sections.Length - 1 Then
                     s.Page.Lessons.NextSection = _sections(index + 1).Link
                     AddHandler s.Page.Lessons.SectionFinished, Sub()
@@ -73,6 +90,7 @@ Namespace UI
                 ApplyPanes(s.Page)
                 _host.Controls.Add(s.Page)
             End If
+            If index <> _current Then AppSettings.LastEvokedSection = s.Name
             _current = index
             _tabs.SelectedIndex = index
             For Each other In _sections.Where(Function(x) x.Page IsNot Nothing)
@@ -81,10 +99,10 @@ Namespace UI
             s.Page.BringToFront()
         End Sub
 
-        ''' <summary>Baut den ersten Abschnitt auf, sobald der Bereich zu sehen ist.</summary>
+        ''' <summary>Baut den zuletzt besuchten Abschnitt auf, sobald der Bereich zu sehen ist.</summary>
         Protected Overrides Sub OnVisibleChanged(e As EventArgs)
             MyBase.OnVisibleChanged(e)
-            If Visible AndAlso _current < 0 Then ShowSection(0)
+            If Visible AndAlso _sections(_current).Page Is Nothing Then ShowSection(_current)
         End Sub
 
         ' =====================================================================
@@ -98,7 +116,7 @@ Namespace UI
 
         Public Overrides ReadOnly Property LessonCount As Integer
             Get
-                Return _sections.Sum(Function(s) s.Lessons)
+                Return _sections.Sum(Function(s) s.Titles.Length)
             End Get
         End Property
 
@@ -111,13 +129,19 @@ Namespace UI
         ''' <summary>Über alle Abschnitte durchgezählt.</summary>
         Public Overrides ReadOnly Property LessonIndex As Integer
             Get
-                If _current < 0 Then Return 0
-                Return _sections.Take(_current).Sum(Function(s) s.Lessons) + _sections(_current).Page.LessonIndex
+                Return _sections.Take(_current).Sum(Function(s) s.Titles.Length) + _sections(_current).LessonIndex
+            End Get
+        End Property
+
+        ''' <summary>Jeder Abschnitt zählt seine Lektionen selbst, z. B. »VEP, Lektion 2«.</summary>
+        Public Overrides ReadOnly Property LessonLabel As String
+            Get
+                Return $"{_sections(_current).Name}, Lektion {_sections(_current).LessonIndex + 1}"
             End Get
         End Property
 
         Public Overrides Sub Open(lessonMode As Boolean)
-            If _current < 0 Then ShowSection(0)
+            If _sections(_current).Page Is Nothing Then ShowSection(_current)
             ' Die Einleitung erklärt nur: Zum freien Üben geht es gleich zum ersten Verfahren
             If _current = 0 AndAlso Not lessonMode Then ShowSection(1)
             _sections(_current).Page.Open(lessonMode)
@@ -128,7 +152,7 @@ Namespace UI
         End Sub
 
         Public Overrides Function HandleKey(keyData As Keys, activeControl As Control) As Boolean
-            Return _current >= 0 AndAlso _sections(_current).Page.HandleKey(keyData)
+            Return _sections(_current).Page IsNot Nothing AndAlso _sections(_current).Page.HandleKey(keyData)
         End Function
 
         ''' <summary>SEP der Hirnrinde nach Reiz am Handgelenk, negativ nach oben.</summary>

@@ -53,7 +53,7 @@ Namespace UI
                 Controls.Add(area)
             Next
             Controls.Add(_header)
-            ShowArea(_areas(0))
+            ShowArea(If(_areas.FirstOrDefault(Function(a) a.Title = AppSettings.LastArea), _areas(0)))
 
             ResumeLayout(False)
             PerformLayout()
@@ -111,7 +111,10 @@ Namespace UI
 
         ''' <summary>Zeigt einen Bereich; der bisherige hält seine Kurven an.</summary>
         Private Sub ShowArea(area As AreaPage)
-            If _current IsNot Nothing AndAlso _current IsNot area Then _current.Pause()
+            If _current IsNot Nothing AndAlso _current IsNot area Then
+                _current.Pause()
+                AppSettings.LastArea = area.Title
+            End If
             _current = area
             For Each a In _areas
                 a.Visible = (a Is area)
@@ -204,7 +207,7 @@ Namespace UI
             _current.Visible = False
             MarkHeader(_btnHome)
             ShowPaneButtons(False)
-            If IsHandleCreated Then _start.FocusDefault()
+            If IsHandleCreated Then _start.FocusDefault(_current)
         End Sub
 
         ''' <summary>Schließt die Startseite und öffnet den gewählten Bereich.</summary>
@@ -241,7 +244,7 @@ Namespace UI
             If _start.Visible Then
                 ' Die Update-Suche wartet, bis auf der Startseite ein Bereich gewählt ist:
                 ' dort wird sie erst ein- oder ausgeschaltet.
-                _start.FocusDefault()
+                _start.FocusDefault(_current)
                 Return
             End If
             CheckForUpdatesOnStart()
