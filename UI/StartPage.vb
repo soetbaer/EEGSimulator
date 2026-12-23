@@ -28,7 +28,7 @@ Namespace UI
         Private Const SideMargin As Integer = 24
         Private Const Gap As Integer = 20
         ' Text neben einem Schalter beginnt hier (Breite des Schalters + Abstand, siehe ToggleSwitch)
-        Private Const ToggleTextIndent As Integer = 52
+        Private Const ToggleTextIndent As Integer = 50
 
         Private ReadOnly _page As New Panel()
         Private ReadOnly _title As New Label()
@@ -64,7 +64,8 @@ Namespace UI
             BuildSettings()
             Controls.Add(_page)
             Controls.Add(_settings)
-            AddHandler _page.Resize, Sub() PlaceCards()
+            ' auch wenn nur eine Bildlaufleiste erscheint und die Fläche dadurch schmaler wird
+            AddHandler _page.ClientSizeChanged, Sub() PlaceCards()
             AddHandler _settings.Resize, Sub() PlaceSettings()
         End Sub
 
@@ -131,8 +132,11 @@ Namespace UI
             Return (Math.Max(Px(SideMargin), (available - wide) \ 2), wide)
         End Function
 
+        Private _placing As Boolean
+
         Private Sub PlaceCards()
-            If _cards.Count = 0 OrElse _page.ClientSize.Height < 1 Then Return
+            If _placing OrElse _cards.Count = 0 OrElse _page.ClientSize.Height < 1 Then Return
+            _placing = True
             Dim span = ContentSpan(_page.ClientSize.Width)
             Dim cardWidth = (span.Width - (_cards.Count - 1) * Px(Gap)) \ _cards.Count
             Dim titleSize = _title.GetPreferredSize(New Size(span.Width, 0))
@@ -157,6 +161,8 @@ Namespace UI
             Dim min As New Size(Px(MinWidth) + 2 * Px(SideMargin), total + 2 * margin)
             If min.Width <= Width AndAlso min.Height <= Height - _settings.Height Then min = Size.Empty
             If _page.AutoScrollMinSize <> min Then _page.AutoScrollMinSize = min
+            _page.AutoScroll = Not min.IsEmpty
+            _placing = False
         End Sub
 
         Private Sub PlaceSettings()
@@ -268,7 +274,7 @@ Namespace UI
 
         Private Sub UpdateHover()
             Dim inside = ClientRectangle.Contains(PointToClient(MousePosition))
-            If inside AndAlso Not _hovered AndAlso Not _clock.IsRunning Then
+            If inside AndAlso Not _hovered AndAlso Not _clock.IsRunning AndAlso Motion.Allowed Then
                 _clock.Restart()
                 _timer.Start()
             End If

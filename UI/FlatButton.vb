@@ -28,8 +28,11 @@ Namespace UI
         Public Sub SetColors(back As Color, fore As Color)
             BackColor = back
             ForeColor = fore
-            FlatAppearance.MouseOverBackColor = Theme.Blend(back, If(back.GetBrightness() > 0.6, Theme.Accent, Color.White), 0.15)
-            FlatAppearance.MouseDownBackColor = Theme.Blend(back, Color.Black, 0.12)
+            ' Kräftige Flächen werden dunkler statt heller, damit weiße Schrift darauf lesbar bleibt
+            Dim light = back.GetBrightness()
+            FlatAppearance.MouseOverBackColor = If(light > 0.6, Theme.Blend(back, Theme.Accent, 0.15),
+                                                If(light < 0.25, Theme.Blend(back, Color.White, 0.15), Theme.Blend(back, Color.Black, 0.15)))
+            FlatAppearance.MouseDownBackColor = Theme.Blend(back, Color.Black, If(light > 0.6, 0.12, 0.28))
         End Sub
 
         ''' <summary>Hauptaktion: gefüllt in der Akzentfarbe.</summary>

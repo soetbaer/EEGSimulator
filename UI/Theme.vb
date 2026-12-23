@@ -8,31 +8,41 @@ Namespace UI
     ''' <summary>Farben und Schriften der Anwendung an einer Stelle.</summary>
     Public Module Theme
 
+        ' Kontrastdesign in Windows eingeschaltet: Schrift, Linien und Schalter kräftiger. Wird beim Start gelesen.
+        Private ReadOnly StrongContrast As Boolean = System.Windows.Forms.SystemInformation.HighContrast
+
+        Private Function Pick(normal As String, strong As String) As Color
+            Return ColorTranslator.FromHtml(If(StrongContrast, strong, normal))
+        End Function
+
         ' Grundfarben
         Public ReadOnly HeaderBack As Color = ColorTranslator.FromHtml("#1B2838")
         Public ReadOnly HeaderText As Color = Color.White
-        Public ReadOnly HeaderMuted As Color = ColorTranslator.FromHtml("#9FB3C8")
+        Public ReadOnly HeaderMuted As Color = Pick("#9FB3C8", "#FFFFFF")
         Public ReadOnly AppBack As Color = ColorTranslator.FromHtml("#EEF2F6")
         Public ReadOnly Card As Color = Color.White
-        Public ReadOnly Border As Color = ColorTranslator.FromHtml("#D9E1EA")
-        Public ReadOnly TextDark As Color = ColorTranslator.FromHtml("#1F2D3D")
-        Public ReadOnly TextMuted As Color = ColorTranslator.FromHtml("#566475")      ' Kontrast auf Weiß ≥ 4,5:1
-        Public ReadOnly Accent As Color = ColorTranslator.FromHtml("#1A6FC0")         ' weiße Schrift darauf ≥ 4,5:1
-        Public ReadOnly AccentDark As Color = ColorTranslator.FromHtml("#155E9F")
+        Public ReadOnly Border As Color = Pick("#D9E1EA", "#6B7A8C")
+        Public ReadOnly TextDark As Color = Pick("#1F2D3D", "#0B1420")
+        Public ReadOnly TextMuted As Color = Pick("#566475", "#2F3D4D")      ' Kontrast auf Weiß ≥ 4,5:1
+        Public ReadOnly Accent As Color = Pick("#1A6FC0", "#0F4F8F")         ' weiße Schrift darauf ≥ 4,5:1
+        Public ReadOnly AccentDark As Color = Pick("#155E9F", "#0B3D70")
         Public ReadOnly AccentLight As Color = ColorTranslator.FromHtml("#E3F0FC")
-        Public ReadOnly Teal As Color = ColorTranslator.FromHtml("#0B8080")
-        Public ReadOnly TrackOff As Color = ColorTranslator.FromHtml("#C5CFDA")
+        Public ReadOnly Teal As Color = Pick("#0B8080", "#045757")
+        Public ReadOnly TrackOff As Color = Pick("#C5CFDA", "#5A6878")
+
+        ''' <summary>Ausgeschalteter Schalter: hebt sich mit mindestens 3:1 vom Weiß ab.</summary>
+        Public ReadOnly SwitchOff As Color = Pick("#7D8B9B", "#4A5868")
 
         ' EEG-Papier
         Public ReadOnly Paper As Color = ColorTranslator.FromHtml("#FFFFFF")
         Public ReadOnly LabelColumn As Color = ColorTranslator.FromHtml("#F6F8FB")
-        Public ReadOnly GridMinor As Color = ColorTranslator.FromHtml("#EEF2F7")
-        Public ReadOnly GridMajor As Color = ColorTranslator.FromHtml("#CBD6E2")
-        Public ReadOnly Trace As Color = ColorTranslator.FromHtml("#14233A")
-        Public ReadOnly TraceRaw As Color = ColorTranslator.FromHtml("#B9C4D0")
-        Public ReadOnly Removed As Color = ColorTranslator.FromHtml("#E5533D")
-        Public ReadOnly Selected As Color = ColorTranslator.FromHtml("#FFF6DD")
-        Public ReadOnly SpectrumBefore As Color = ColorTranslator.FromHtml("#C3CCD8")
+        Public ReadOnly GridMinor As Color = Pick("#EEF2F7", "#CBD6E2")
+        Public ReadOnly GridMajor As Color = Pick("#CBD6E2", "#7E8C9B")
+        Public ReadOnly Trace As Color = Pick("#14233A", "#000000")
+        Public ReadOnly TraceRaw As Color = Pick("#B9C4D0", "#7A8796")
+        Public ReadOnly Removed As Color = Pick("#E5533D", "#B02A1C")
+        Public ReadOnly Selected As Color = Pick("#FFF6DD", "#FFE48A")
+        Public ReadOnly SpectrumBefore As Color = Pick("#C3CCD8", "#7E8C9B")
 
         ' Hinweis-Boxen
         Public ReadOnly TipBack As Color = ColorTranslator.FromHtml("#FFF7E0")
@@ -44,10 +54,10 @@ Namespace UI
         Public ReadOnly TaskBack As Color = ColorTranslator.FromHtml("#E8F2FC")
         Public ReadOnly TaskAccent As Color = ColorTranslator.FromHtml("#1A6FC0")
         ' Beschriftungen der Hinweis-Boxen: dunkler als der Farbstreifen, damit sie lesbar bleiben
-        Public ReadOnly TipText As Color = ColorTranslator.FromHtml("#8A5A00")
-        Public ReadOnly WarnText As Color = ColorTranslator.FromHtml("#B02A1C")
-        Public ReadOnly GoodText As Color = ColorTranslator.FromHtml("#1A7444")
-        Public ReadOnly TaskText As Color = ColorTranslator.FromHtml("#155E9F")
+        Public ReadOnly TipText As Color = Pick("#8A5A00", "#5E3D00")
+        Public ReadOnly WarnText As Color = Pick("#B02A1C", "#8A1A10")
+        Public ReadOnly GoodText As Color = Pick("#1A7444", "#0E5230")
+        Public ReadOnly TaskText As Color = Pick("#155E9F", "#0B3D70")
 
         ' Frequenzbänder / Bausteine
         Public ReadOnly ColDrift As Color = ColorTranslator.FromHtml("#9C7A5B")
@@ -67,13 +77,13 @@ Namespace UI
         ' Fotostimulation und Beschriftungen im EEG
         Public ReadOnly StimBand As Color = Color.FromArgb(48, 255, 200, 0)
         Public ReadOnly StimTick As Color = ColorTranslator.FromHtml("#B07D00")
-        Public ReadOnly MarkerLine As Color = ColorTranslator.FromHtml("#1A6FC0")
+        Public ReadOnly MarkerLine As Color = Pick("#1A6FC0", "#0F4F8F")
 
         ' Schriften
         Public ReadOnly FontBase As New Font("Segoe UI", 10.0F)
         Public ReadOnly FontBold As New Font("Segoe UI Semibold", 10.0F)
         Public ReadOnly FontSmall As New Font("Segoe UI", 8.75F)
-        Public ReadOnly FontTiny As New Font("Segoe UI", 7.5F)
+        Public ReadOnly FontTiny As New Font("Segoe UI", 8.25F)
         Public ReadOnly FontSmallBold As New Font("Segoe UI Semibold", 8.75F)
         Public ReadOnly FontSection As New Font("Segoe UI Semibold", 9.0F)
         Public ReadOnly FontHeading As New Font("Segoe UI Semibold", 12.0F)

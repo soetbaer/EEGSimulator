@@ -38,9 +38,42 @@ Namespace UI
                 If value = _checked Then Return
                 _checked = value
                 Invalidate()
+                If IsHandleCreated Then AccessibilityNotifyClients(AccessibleEvents.StateChange, -1)
                 RaiseEvent CheckedChanged(Me, EventArgs.Empty)
             End Set
         End Property
+
+        Protected Overrides Function CreateAccessibilityInstance() As AccessibleObject
+            Return New SwitchAccessibleObject(Me)
+        End Function
+
+        ''' <summary>Meldet Bildschirmlesern, ob der Schalter an oder aus ist, und lässt ihn von dort umschalten.</summary>
+        Private NotInheritable Class SwitchAccessibleObject
+            Inherits ControlAccessibleObject
+
+            Private ReadOnly _switch As ToggleSwitch
+
+            Public Sub New(owner As ToggleSwitch)
+                MyBase.New(owner)
+                _switch = owner
+            End Sub
+
+            Public Overrides ReadOnly Property State As AccessibleStates
+                Get
+                    Return MyBase.State Or If(_switch.Checked, AccessibleStates.Checked, AccessibleStates.None)
+                End Get
+            End Property
+
+            Public Overrides ReadOnly Property DefaultAction As String
+                Get
+                    Return If(_switch.Checked, "Ausschalten", "Einschalten")
+                End Get
+            End Property
+
+            Public Overrides Sub DoDefaultAction()
+                If _switch.Enabled Then _switch.Checked = Not _switch.Checked
+            End Sub
+        End Class
 
         Protected Overrides Sub OnClick(e As EventArgs)
             MyBase.OnClick(e)
@@ -80,7 +113,7 @@ Namespace UI
             Dim sc = DeviceDpi / 96.0F
 
             Dim track As New RectangleF(4 * sc, (Height - 20 * sc) / 2, 38 * sc, 20 * sc)
-            Dim trackCol = If(_checked, If(Enabled, OnColor, Theme.TrackOff), Theme.TrackOff)
+            Dim trackCol = If(_checked, If(Enabled, OnColor, Theme.TrackOff), If(Enabled, Theme.SwitchOff, Theme.TrackOff))
             Using p = Theme.RoundRect(track, 10 * sc), b As New SolidBrush(trackCol)
                 g.FillPath(b, p)
             End Using
@@ -101,7 +134,7 @@ Namespace UI
 
             Dim r As New Rectangle(CInt(x), 0, Math.Max(1, Width - CInt(x)), Height)
             TextRenderer.DrawText(g, Text, Font, r, If(Enabled, ForeColor, Theme.TextMuted),
-                                  TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.EndEllipsis)
+                                  TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
 
             ' deutlicher Fokusrahmen um den Schalter (der gepunktete Windows-Rahmen ist kaum zu sehen)
             If Focused AndAlso ShowFocusCues Then

@@ -26,8 +26,8 @@ Namespace UI
             Text = $"Info über {AppInfo.Name}"
             Font = Theme.FontBase
             BackColor = Theme.Card
-            ClientSize = New Size(760, 650)
-            MinimumSize = New Size(640, 550)
+            ClientSize = New Size(760, 600)
+            MinimumSize = New Size(640, 420)
             StartPosition = FormStartPosition.CenterParent
             ShowInTaskbar = False
             MinimizeBox = False
@@ -36,8 +36,9 @@ Namespace UI
             If ico IsNot Nothing Then Icon = ico
 
             ' Reiter im Stil des Hauptfensters (statt der Windows-Reiter)
-            Dim titles = {"Über", "Quellen", "Haftungsausschluss", "Lizenz"}
+            Dim titles = {"Über", "Einstellungen", "Quellen", "Haftungsausschluss", "Lizenz"}
             _pages.Add(BuildAboutPage())
+            _pages.Add(BuildSettingsPage())
             _pages.Add(TextPage(LegalTexts.Sources))
             _pages.Add(TextPage(LegalTexts.Disclaimer))
             _pages.Add(TextPage(LegalTexts.LicenseIntro & LegalTexts.LicenseText, monospace:=True))
@@ -88,6 +89,16 @@ Namespace UI
             PerformLayout()
         End Sub
 
+        ''' <summary>Auf niedrigen Bildschirmen passt sich der Dialog an, damit »Schließen« erreichbar bleibt.</summary>
+        Protected Overrides Sub OnLoad(e As EventArgs)
+            MyBase.OnLoad(e)
+            Dim room = Screen.FromControl(Me).WorkingArea
+            If Height <= room.Height AndAlso Width <= room.Width Then Return
+            MinimumSize = New Size(Math.Min(MinimumSize.Width, room.Width), Math.Min(MinimumSize.Height, room.Height))
+            Size = New Size(Math.Min(Width, room.Width), Math.Min(Height, room.Height))
+            Location = New Point(Math.Max(room.Left, Math.Min(Left, room.Right - Width)), Math.Max(room.Top, Math.Min(Top, room.Bottom - Height)))
+        End Sub
+
         Private Sub ShowPage(index As Integer)
             _pageIndex = index
             For i = 0 To _pages.Count - 1
@@ -123,11 +134,11 @@ Namespace UI
             Dim ver As New Label With {.Text = $"Version {AppInfo.VersionText}", .Font = Theme.FontBold, .ForeColor = Theme.TextDark,
                                        .AutoSize = True, .Location = New Point(131, 88)}
 
-            Dim about As New TextBox With {.Multiline = True, .ReadOnly = True, .ScrollBars = ScrollBars.Vertical, .WordWrap = True, .BorderStyle = BorderStyle.None, .BackColor = Theme.Card,
+            Dim about As New TextBox With {.Multiline = True, .ReadOnly = True, .ScrollBars = ScrollBars.None, .WordWrap = True, .BorderStyle = BorderStyle.None, .BackColor = Theme.Card,
                                            .ForeColor = Theme.TextDark, .Font = Theme.FontBase, .Text = LegalTexts.About, .TabStop = False,
-                                           .Location = New Point(24, 128), .Size = New Size(400, 184)}
+                                           .Location = New Point(24, 210), .Size = New Size(400, 300)}
 
-            Dim link As New LinkLabel With {.Text = "Quellcode und neue Versionen auf GitHub öffnen", .AutoSize = True, .Location = New Point(22, 316),
+            Dim link As New LinkLabel With {.Text = "Quellcode und neue Versionen auf GitHub öffnen", .AutoSize = True, .Location = New Point(22, 176),
                                             .LinkColor = Theme.AccentDark, .ActiveLinkColor = Theme.Accent, .Font = Theme.FontBase,
                                             .LinkBehavior = LinkBehavior.HoverUnderline}
             AddHandler link.LinkClicked, Sub() OpenUrl(AppInfo.RepoUrl)
@@ -135,25 +146,38 @@ Namespace UI
             ' freiwillige Unterstützung als gut sichtbare Schaltfläche: öffnet nur den Browser, die Anwendung selbst sendet nichts
             Dim support = FlatButton.Primary("♥  NeuroSim unterstützen")
             support.Size = New Size(240, 36)
-            support.Location = New Point(24, 344)
+            support.Location = New Point(24, 128)
             support.AccessibleName = $"{AppInfo.Name} über Ko-fi unterstützen (freiwillig, öffnet den Browser)"
             AddHandler support.Click, Sub() OpenUrl(AppInfo.SupportUrl)
             Dim supportHint As New Label With {.Text = "Freiwillig über Ko-fi. NeuroSim bleibt kostenlos.", .Font = Theme.FontSmall, .ForeColor = Theme.TextMuted,
-                                               .AutoSize = True, .Location = New Point(276, 354)}
+                                               .AutoSize = True, .Location = New Point(276, 138)}
 
-            ' ---- Einstellungen: Startseite und Updates ----
-            Dim line As New Panel With {.Location = New Point(24, 396), .Size = New Size(400, 1), .BackColor = Theme.Border}
-            Dim upd As New Label With {.Text = "Einstellungen", .Font = Theme.FontHeading, .ForeColor = Theme.TextDark, .AutoSize = True, .Location = New Point(22, 408)}
+            ' Der Text ist so hoch wie sein Inhalt, gescrollt wird nur die Seite
+            Dim fit = Sub()
+                          Dim sc = page.DeviceDpi / 96.0F
+                          about.Width = Math.Max(200, page.ClientSize.Width - about.Left * 2)
+                          about.Height = TextRenderer.MeasureText(about.Text, about.Font, New Size(about.Width - CInt(8 * sc), 0),
+                                                                  TextFormatFlags.WordBreak Or TextFormatFlags.TextBoxControl).Height + CInt(8 * sc)
+                      End Sub
+            AddHandler page.Resize, Sub() fit()
+            AddHandler page.Layout, Sub() fit()
 
-            ' Schalter wie auf der Startseite und im Hauptfenster
+            page.Controls.AddRange({logo, name, tag, ver, about, link, support, supportHint})
+            Return page
+        End Function
+
+        ''' <summary>Startseite und Updates: Schalter wie auf der Startseite.</summary>
+        Private Function BuildSettingsPage() As Panel
+            Dim page As New Panel With {.BackColor = Theme.Card, .AutoScroll = True}
+
             _tglStart.Text = "Startseite beim Start anzeigen"
-            _tglStart.Location = New Point(20, 440)
+            _tglStart.Location = New Point(20, 24)
             _tglStart.Size = New Size(400, 32)
             _tglStart.Checked = AppSettings.ShowStartPage
             AddHandler _tglStart.CheckedChanged, Sub() AppSettings.ShowStartPage = _tglStart.Checked
 
             _tglAuto.Text = "Beim Start nach Updates suchen"
-            _tglAuto.Location = New Point(20, 474)
+            _tglAuto.Location = New Point(20, 58)
             _tglAuto.Size = New Size(400, 32)
             Dim locked = Updater.DisabledByAdministrator
             _tglAuto.Checked = AppSettings.AutoUpdateCheck AndAlso Not locked
@@ -161,11 +185,11 @@ Namespace UI
             AddHandler _tglAuto.CheckedChanged, Sub() AppSettings.AutoUpdateCheck = _tglAuto.Checked
 
             _btnCheck.Size = New Size(220, 36)
-            _btnCheck.Location = New Point(24, 518)
+            _btnCheck.Location = New Point(24, 106)
             AddHandler _btnCheck.Click, AddressOf OnCheckClicked
 
             _lblStatus.AutoSize = False
-            _lblStatus.Location = New Point(260, 514)
+            _lblStatus.Location = New Point(260, 102)
             _lblStatus.Size = New Size(300, 44)
             _lblStatus.TextAlign = ContentAlignment.MiddleLeft
             _lblStatus.ForeColor = Theme.TextMuted
@@ -175,17 +199,15 @@ Namespace UI
 
             ' Breiten an die Seite anpassen
             Dim fit = Sub()
-                          Dim w = Math.Max(200, page.ClientSize.Width - about.Left * 2)
-                          about.Width = w
-                          line.Width = w
+                          Dim w = Math.Max(200, page.ClientSize.Width - _btnCheck.Left * 2)
                           _tglStart.Width = w
                           _tglAuto.Width = w
-                          _lblStatus.Width = Math.Max(100, page.ClientSize.Width - _lblStatus.Left - about.Left)
+                          _lblStatus.Width = Math.Max(100, page.ClientSize.Width - _lblStatus.Left - _btnCheck.Left)
                       End Sub
             AddHandler page.Resize, Sub() fit()
             AddHandler page.Layout, Sub() fit()
 
-            page.Controls.AddRange({logo, name, tag, ver, about, link, support, supportHint, line, upd, _tglStart, _tglAuto, _btnCheck, _lblStatus})
+            page.Controls.AddRange({_tglStart, _tglAuto, _btnCheck, _lblStatus})
             Return page
         End Function
 

@@ -31,20 +31,23 @@ Weil die EXE nicht signiert ist, zeigt Windows beim ersten Start eventuell den H
 
 ## Bedienung
 
-- Beim Start zeigt NeuroSim eine **Startseite** mit drei Karten nebeneinander (EEG, Neurographie, Evozierte Potentiale). Darunter stehen immer sichtbar die Schalter für die Update-Suche und die Startseite. Dort wählt man zwischen den Lektionen und „Freier Simulator“. Über **Startseite** in der Kopfzeile kommt man jederzeit zurück; solange das Programm läuft, geht es mit „Weiter mit Lektion …“ an derselben Stelle weiter. Ist der Schalter „Startseite beim Start anzeigen“ aus, öffnet NeuroSim künftig direkt Lektion 1. Wieder einschalten lässt sich die Startseite im Info-Dialog (`F1`).
+- Beim Start zeigt NeuroSim eine **Startseite** mit drei Karten nebeneinander (EEG, Neurographie, Evozierte Potentiale). Darunter stehen immer sichtbar die Schalter für die Update-Suche und die Startseite. Dort wählt man zwischen den Lektionen und „Freier Simulator“. Über **Startseite** in der Kopfzeile kommt man jederzeit zurück; solange das Programm läuft, geht es mit „Weiter mit Lektion …“ an derselben Stelle weiter. Ist der Schalter „Startseite beim Start anzeigen“ aus, öffnet NeuroSim künftig direkt Lektion 1. Wieder einschalten lässt sich die Startseite im Info-Dialog (`F1`) im Reiter **Einstellungen**.
+- **Erklärung** (`Strg+L`) und **Regler** (`Strg+R`) in der Kopfzeile blenden die linke und die rechte Leiste ein oder aus. In schmalen Fenstern ist immer nur eine der beiden Leisten zu sehen, damit genug Platz für die Kurven bleibt.
 - **Lektionen** (im Bereich EEG 36 Lektionen in sechs Kapiteln: Grundlagen, Verstärker und Impedanz, Verschaltungen, Filter, Provokation: Augen, HV und FS, Darstellung und Praxis): links lesen, rechts ausprobieren. Mit „Weiter“ geht es zur nächsten Lektion. „Lektion zurücksetzen“ stellt den Ausgangszustand wieder her. Ein Klick auf den Kapitelnamen über dem Text öffnet die **Übersicht** aller Kapitel und Lektionen.
 - **Simulator** (Umschalter oben links): Verschaltung, alle Regler und Signal-Bausteine sind frei wählbar.
 - Ein Klick auf einen **Kanalnamen** wählt den Kanal für die Frequenz-Ansicht und markiert seine Eingänge im Kopfschema der Verschaltung.
 - Die rechte Leiste hat drei Reiter: **Ableitung** (Wo leite ich ab? Verschaltung und Impedanzen), **Gerät** (Wie stelle ich das Gerät ein? Filter, Amplitude, Anzeige) und **Signal** (Was steckt im Signal?). Die Lektionen öffnen jeweils den passenden Reiter.
 - Im Reiter **Signal** spielt die Auswahl **Provokation** Augen öffnen und schließen (Berger-Effekt), Hyperventilation (leichte oder deutliche Verlangsamung, Absence) oder Fotostimulation (Photic Driving, fotoparoxysmale oder fotomyogene Reaktion) in die Aufnahme ein. Oben im EEG stehen dann Beschriftungen wie »Augen auf« oder »HV Beginn«; Blitzserien sind gelb hinterlegt, mit einem Strich je Blitz und der Frequenz. HV und FS sind stark verkürzt (in Wirklichkeit mehrere Minuten).
 - Weitere Artefakte im Reiter **Signal**: seitliche Augenbewegungen, Kauen, Pulsartefakt (T4) und Kabelbewegung.
-- Die **Amplitude** gilt nur für die EEG-Kanäle. Das EKG hat eine eigene Größe (Anzeige neben dem Kanalnamen): Klick auf die EKG-Kurve zeichnet sie größer, Rechtsklick kleiner.
+- Die **Amplitude** gilt nur für die EEG-Kanäle. Das EKG hat eine eigene Größe, einstellbar mit `−` und `+` im Reiter **Gerät**. Schneller geht es direkt an der EKG-Kurve: Klick zeichnet sie größer, Rechtsklick kleiner.
 - Im Reiter **Ableitung** unter „Verschaltung“ wählt man die Verschaltung. Das Kopfschema zeigt die 21 Elektroden des 10/20-Systems, die Ketten der Verschaltung und für den gewählten Kanal Eingang 1 (blau) und Eingang 2 bzw. Bezug (orange).
 - Im **Kopfschema** (Reiter **Ableitung** unter „Impedanzen“) ändert ein Klick auf eine Elektrode deren Impedanz (Rechtsklick: zurück). Per Tastatur: Pfeiltasten wählen die Elektrode, `+` und `−` ändern den Wert.
 - **Abspielen** startet die Schreiblinie: Die Seite bleibt stehen, die Linie läuft von links nach rechts und schreibt die nächste Seite über die alte, wie am EEG-Gerät. Tastatur:
   - `P` startet und stoppt die Wiedergabe.
   - `+` / `−` machen die Kurven größer bzw. kleiner (Amplitude).
   - `←` / `→` blättern um 10 s zurück bzw. vor. Die Seiten liegen auf vollen 10 s; die letzte Seite (60–66 s) ist nur teilweise gefüllt.
+  - `↑` / `↓` wählen den Kanal, wenn die Kurven den Fokus haben (Klick oder `Tab`).
+  - `Bild ↑` / `Bild ↓` blättern im Erklärungstext, wenn er den Fokus hat.
 
 ### Neurographie
 
@@ -69,7 +72,7 @@ Weil die EXE nicht signiert ist, zeigt Windows beim ersten Start eventuell den H
 ## Info, Lizenz und Updates
 
 - Die Schaltfläche **Info** (oder `F1`) zeigt Entwickler, Quellen, Haftungsausschluss und Lizenz.
-- **Updates:** Ob NeuroSim beim Start nach neuen Versionen sucht, stellt man auf der Startseite ein (Standard: aus). Ohne Zustimmung wird nichts abgefragt. Mit Zustimmung fragt NeuroSim höchstens einmal am Tag die neueste Versionsnummer bei GitHub ab. Gibt es eine neue Version, lädt es zusätzlich deren Versionshinweise und Prüfsumme von GitHub und bietet sie zum Installieren an. Die Auswahl lässt sich im Info-Dialog ändern; dort gibt es auch „Jetzt nach Updates suchen“. Übertragen werden keine Nutzungsdaten; GitHub sieht technisch bedingt die IP-Adresse.
+- **Updates:** Ob NeuroSim beim Start nach neuen Versionen sucht, stellt man auf der Startseite ein (Standard: aus). Ohne Zustimmung wird nichts abgefragt. Mit Zustimmung fragt NeuroSim höchstens einmal am Tag die neueste Versionsnummer bei GitHub ab. Gibt es eine neue Version, lädt es zusätzlich deren Versionshinweise und Prüfsumme von GitHub und bietet sie zum Installieren an. Die Auswahl lässt sich im Info-Dialog im Reiter **Einstellungen** ändern; dort gibt es auch „Jetzt nach Updates suchen“. Übertragen werden keine Nutzungsdaten; GitHub sieht technisch bedingt die IP-Adresse.
 - Beim Aktualisieren lädt NeuroSim die `NeuroSim.exe` aus dem Release, prüft sie (Größe, Dateityp und, falls dem Release eine `NeuroSim.exe.sha256` beiliegt, die SHA-256-Prüfsumme) und ersetzt sich selbst. Liegt die EXE in einem schreibgeschützten Ordner, verweist der Dialog auf die Release-Seite.
 - **Für Administratoren:** Die Update-Funktion (Suche und Selbst-Update) lässt sich ganz abschalten, entweder durch eine leere Datei `NeuroSim.noupdate` im Ordner der EXE oder durch den Registry-Wert `DisableUpdate` = `1` unter `HKEY_LOCAL_MACHINE\Software\Policies\NeuroSim`. Der Info-Dialog zeigt dann „vom Administrator abgeschaltet“.
 

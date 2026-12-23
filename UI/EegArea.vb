@@ -41,6 +41,9 @@ Namespace UI
         Private ReadOnly _lblSens As New Label()
         Private _btnSensMinus As Button
         Private _btnSensPlus As Button
+        Private ReadOnly _lblEcg As New Label()
+        Private _btnEcgMinus As Button
+        Private _btnEcgPlus As Button
         Private ReadOnly _partToggles As New Dictionary(Of SignalPart, ToggleSwitch)
         Private ReadOnly _imp As New ImpedanceView()
         Private ReadOnly _cmbMontage As New ComboBox()
@@ -80,7 +83,7 @@ Namespace UI
 
             ' Namen für Bildschirmleser
             _eeg.AccessibleName = "EEG-Kurven"
-            _eeg.AccessibleDescription = "Simulierte EEG-Kurven in der gewählten Verschaltung, rechts über links, unten EKG. Klick auf einen Kanalnamen wählt ihn für die Frequenz-Ansicht. Klick auf die EKG-Kurve zeichnet das EKG größer, Rechtsklick kleiner."
+            _eeg.AccessibleDescription = "Simulierte EEG-Kurven in der gewählten Verschaltung, rechts über links, unten EKG. Pfeil auf und ab oder ein Klick auf den Kanalnamen wählt den Kanal für die Frequenz-Ansicht. Klick auf die EKG-Kurve zeichnet das EKG größer, Rechtsklick kleiner."
             _spectrum.AccessibleName = "Frequenz-Ansicht"
             _imp.AccessibleName = "Impedanzen der Elektroden"
             _montageView.AccessibleName = "Kopfschema der Verschaltung"
@@ -149,6 +152,8 @@ Namespace UI
             If keyData = Keys.Escape Then Return _left.CloseOverview()
             ' P = Abspielen/Anhalten, Pfeiltasten und Bild auf/ab = blättern (wenn kein Eingabefeld aktiv ist)
             If TypeOf activeControl Is ComboBox OrElse TypeOf activeControl Is ImpedanceView Then Return False
+            ' im Erklärtext blättern Bild auf/ab den Text
+            If TypeOf activeControl Is InfoCard AndAlso (keyData = Keys.PageDown OrElse keyData = Keys.PageUp) Then Return False
             ' + und − ändern die Amplitude (auch mit Umschalttaste, z. B. + auf englischer Tastatur)
             If (keyData And (Keys.Control Or Keys.Alt)) = Keys.None Then
                 Select Case keyData And Keys.KeyCode
@@ -275,35 +280,48 @@ Namespace UI
             ' ---- Amplitude ----
             ControlPane.AddSection(flow, "Amplitude")
             ControlPane.AddLabel(flow, "Empfindlichkeit (EEG)", "kleinere Zahl = größere Kurven")
-            Dim sensRow As New FlowLayoutPanel With {.FlowDirection = FlowDirection.LeftToRight, .WrapContents = False,
-                                                     .Size = New Size(ControlWidth, 40), .Margin = New Padding(0, 2, 0, 4), .BackColor = Theme.Card}
-            _btnSensMinus = MakeButton("−", Theme.AccentLight, Theme.AccentDark)
-            _btnSensMinus.Size = New Size(52, 36)
-            _btnSensMinus.Font = Theme.FontHeading
-            _btnSensPlus = MakeButton("+", Theme.AccentLight, Theme.AccentDark)
-            _btnSensPlus.Size = New Size(52, 36)
-            _btnSensPlus.Font = Theme.FontHeading
-            _lblSens.AutoSize = False
-            _lblSens.Size = New Size(ControlWidth - 52 * 2 - 18, 36)
-            _lblSens.TextAlign = ContentAlignment.MiddleCenter
-            _lblSens.Font = Theme.FontHeading
-            _lblSens.ForeColor = Theme.TextDark
-            _btnSensMinus.Margin = New Padding(0)
-            _btnSensPlus.Margin = New Padding(0)
-            _lblSens.Margin = New Padding(4, 0, 4, 0)
-            sensRow.Controls.Add(_btnSensMinus)
-            sensRow.Controls.Add(_lblSens)
-            sensRow.Controls.Add(_btnSensPlus)
-            flow.Controls.Add(sensRow)
+            AddStepper(flow, _btnSensMinus, _lblSens, _btnSensPlus)
             _tips.SetToolTip(_btnSensMinus, "EEG-Kurven kleiner (größere µV/mm-Zahl). Tastatur: −. Das EKG bleibt gleich.")
             _tips.SetToolTip(_btnSensPlus, "EEG-Kurven größer (kleinere µV/mm-Zahl). Tastatur: +. Das EKG bleibt gleich.")
             AddHandler _btnSensMinus.Click, Sub() StepSensitivity(+1)
             AddHandler _btnSensPlus.Click, Sub() StepSensitivity(-1)
+            _btnSensMinus.AccessibleName = "EEG-Kurven kleiner"
+            _btnSensPlus.AccessibleName = "EEG-Kurven größer"
+
+            ControlPane.AddLabel(flow, "Empfindlichkeit (EKG)", "unabhängig vom EEG")
+            AddStepper(flow, _btnEcgMinus, _lblEcg, _btnEcgPlus)
+            _btnEcgMinus.AccessibleName = "EKG-Kurve kleiner"
+            _btnEcgPlus.AccessibleName = "EKG-Kurve größer"
+            _tips.SetToolTip(_btnEcgMinus, "EKG-Kurve kleiner (größere µV/mm-Zahl). Auch per Rechtsklick auf die EKG-Kurve.")
+            _tips.SetToolTip(_btnEcgPlus, "EKG-Kurve größer (kleinere µV/mm-Zahl). Auch per Klick auf die EKG-Kurve.")
+            AddHandler _btnEcgMinus.Click, Sub() OnEcgAmplitudeClicked(Me, -1)
+            AddHandler _btnEcgPlus.Click, Sub() OnEcgAmplitudeClicked(Me, 1)
 
             ' ---- Anzeige ----
             ControlPane.AddSection(flow, "Anzeige")
             ControlPane.SetupToggle(flow, _tglRaw, "Rohsignal grau unterlegen", Theme.TraceRaw)
             ControlPane.SetupToggle(flow, _tglRemoved, "Entfernten Anteil rot zeigen", Theme.Removed)
+        End Sub
+
+        ''' <summary>Zeile aus −, aktuellem Wert und +.</summary>
+        Private Shared Sub AddStepper(flow As FlowLayoutPanel, ByRef minus As Button, value As Label, ByRef plus As Button)
+            Dim row As New FlowLayoutPanel With {.FlowDirection = FlowDirection.LeftToRight, .WrapContents = False,
+                                                 .Size = New Size(ControlWidth, 40), .Margin = New Padding(0, 2, 0, 4), .BackColor = Theme.Card}
+            minus = MakeButton("−", Theme.AccentLight, Theme.AccentDark)
+            plus = MakeButton("+", Theme.AccentLight, Theme.AccentDark)
+            For Each b In {minus, plus}
+                b.Size = New Size(52, 36)
+                b.Font = Theme.FontHeading
+                b.Margin = New Padding(0)
+            Next
+            value.AutoSize = False
+            value.Size = New Size(ControlWidth - 52 * 2 - 18, 36)
+            value.TextAlign = ContentAlignment.MiddleCenter
+            value.Font = Theme.FontHeading
+            value.ForeColor = Theme.TextDark
+            value.Margin = New Padding(4, 0, 4, 0)
+            row.Controls.AddRange({minus, value, plus})
+            flow.Controls.Add(row)
         End Sub
 
         ''' <summary>Reiter »Signal«: Provokation, Hirnaktivität, Artefakte.</summary>
@@ -360,7 +378,7 @@ Namespace UI
             _lblTime.Font = Theme.FontBold
             ' Bedienhinweis zweizeilig; passt er nicht ganz hinein, wird er ausgeblendet statt abgeschnitten
             ' (Bildschirmleser bekommen ihn über die Beschreibung der EEG-Kurven)
-            Const hintText As String = "Klick auf Kanalnamen: Frequenz-Ansicht" & vbLf & "Klick auf EKG-Kurve: EKG-Größe"
+            Const hintText As String = "Klick auf Kanalnamen: Frequenz-Ansicht" & vbLf & "Klick auf EKG-Kurve: größer, Rechtsklick: kleiner"
             Dim lblHint As New Label With {.AutoSize = True, .Margin = New Padding(24, 2, 0, 0), .ForeColor = Theme.TextMuted, .Font = Theme.FontSmall,
                                            .Text = hintText}
             bar.Controls.AddRange({btnBack, _btnPlay, btnFwd, _lblTime, lblHint})
@@ -372,7 +390,12 @@ Namespace UI
                               Dim need = lblHint.PreferredSize.Width + lblHint.Margin.Horizontal
                               lblHint.Visible = used + need <= bar.ClientSize.Width - bar.Padding.Horizontal
                           End Sub
-            AddHandler bar.Resize, Sub() fitHint()
+            AddHandler bar.Resize, Sub()
+                                       ' reicht der Platz nicht, entfällt »von 66 s«
+                                       _timeRoom = bar.ClientSize.Width - bar.Padding.Horizontal - _lblTime.Left
+                                       UpdateTimeLabel()
+                                       fitHint()
+                                   End Sub
             AddHandler _lblTime.SizeChanged, Sub() fitHint()
 
             ' EEG-Karte
@@ -512,6 +535,14 @@ Namespace UI
             idx = Math.Max(0, Math.Min(EcgSensitivityOptions.Length - 1, idx - direction))
             _settings.EcgSensitivity = EcgSensitivityOptions(idx)
             _eeg.EcgSensitivity = _settings.EcgSensitivity
+            ShowEcgSensitivity()
+        End Sub
+
+        Private Sub ShowEcgSensitivity()
+            Dim hasEcg = _settings.Montage.EcgChannel >= 0
+            _lblEcg.Text = SensLabel(_settings.EcgSensitivity)
+            _btnEcgPlus.Enabled = hasEcg AndAlso _settings.EcgSensitivity > EcgSensitivityOptions.First()
+            _btnEcgMinus.Enabled = hasEcg AndAlso _settings.EcgSensitivity < EcgSensitivityOptions.Last()
         End Sub
 
         Private Sub OnChannelClicked(sender As Object, ch As Integer)
@@ -563,6 +594,8 @@ Namespace UI
             _lblSens.Text = SensLabel(_settings.Sensitivity)
             _btnSensPlus.Enabled = _settings.Sensitivity > SensitivityOptions.First()
             _btnSensMinus.Enabled = _settings.Sensitivity < SensitivityOptions.Last()
+
+            ShowEcgSensitivity()
 
             _lblMontage.Text = montage.Summary
             _montageView.Montage = montage
@@ -725,13 +758,19 @@ Namespace UI
             ApplySweepToView()
         End Sub
 
+        Private _timeRoom As Integer = Integer.MaxValue
+
         Private Sub UpdateTimeLabel()
+            Dim total = $"  von {EegSimulator.Duration.ToString("0", De)} s"
+            Dim position As String
             If _sweep Then
-                _lblTime.Text = $"Schreibt bei {(_pageStart + _sweepPos).ToString("0.0", De)} s  von {EegSimulator.Duration.ToString("0", De)} s"
+                position = $"Schreibt bei {(_pageStart + _sweepPos).ToString("0.0", De)} s"
             Else
                 Dim pageEnd = Math.Min(_viewStart + WindowSec, EegSimulator.Duration)
-                _lblTime.Text = $"{_viewStart.ToString("0", De)} – {pageEnd.ToString("0", De)} s  von {EegSimulator.Duration.ToString("0", De)} s"
+                position = $"{_viewStart.ToString("0", De)} – {pageEnd.ToString("0", De)} s"
             End If
+            Dim fits = TextRenderer.MeasureText(position & total, _lblTime.Font).Width <= _timeRoom
+            _lblTime.Text = If(fits, position & total, position)
         End Sub
 
         Protected Overrides Sub Dispose(disposing As Boolean)

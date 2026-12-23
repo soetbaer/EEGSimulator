@@ -30,6 +30,29 @@ Namespace UI
         ''' <summary>Hält laufende Kurven an (beim Verlassen des Bereichs).</summary>
         Public MustOverride Sub Pause()
 
+        Private _showLessons As Boolean = True
+        Private _showControls As Boolean = True
+
+        ''' <summary>Blendet die Erklärung (links) und die Regler (rechts) ein oder aus. Die Kurven nutzen den freien Platz.</summary>
+        Public Sub ShowPanes(lessons As Boolean, controls As Boolean)
+            _showLessons = lessons
+            _showControls = controls
+            ApplyPanes(Me)
+        End Sub
+
+        ''' <summary>Überträgt den Zustand auf alle Leisten unterhalb von <paramref name="root"/>, auch auf später aufgebaute Abschnitte.</summary>
+        Protected Sub ApplyPanes(root As Control)
+            For Each c As Control In root.Controls
+                If TypeOf c Is LessonPane Then
+                    c.Visible = _showLessons
+                ElseIf TypeOf c Is ControlPane Then
+                    c.Visible = _showControls
+                Else
+                    ApplyPanes(c)
+                End If
+            Next
+        End Sub
+
         ''' <summary>Tastenkürzel des Bereichs. True, wenn die Taste verarbeitet wurde.</summary>
         Public MustOverride Function HandleKey(keyData As Keys, activeControl As Control) As Boolean
 

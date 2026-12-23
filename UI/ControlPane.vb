@@ -75,8 +75,9 @@ Namespace UI
         End Sub
 
         Public Shared Sub AddHint(flow As FlowLayoutPanel, text As String)
-            flow.Controls.Add(New Label With {.Text = text, .Font = Theme.FontSmall, .ForeColor = Theme.TextMuted, .AutoSize = False,
-                                              .Size = New Size(ControlWidth, 34), .Margin = New Padding(0, 0, 0, 2)})
+            ' wächst mit dem Text, damit nichts abgeschnitten wird
+            flow.Controls.Add(New Label With {.Text = text, .Font = Theme.FontSmall, .ForeColor = Theme.TextMuted, .AutoSize = True,
+                                              .MaximumSize = New Size(ControlWidth, 0), .Margin = New Padding(0, 0, 0, 5)})
         End Sub
 
         Public Shared Sub AddSubLabel(flow As FlowLayoutPanel, text As String)

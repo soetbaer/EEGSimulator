@@ -55,6 +55,7 @@ Namespace UI
             Dim tw = TextRenderer.MeasureText(title, Theme.FontBold).Width
             Dim legendLeft = DrawLegend(g, sc, tw + 4 * sc)
             If legendLeft < tw + 4 * sc Then title = $"Frequenzen  ·  {ChannelName}"
+            If legendLeft < TextRenderer.MeasureText(title, Theme.FontBold).Width + 12 * sc Then title = ChannelName
             TextRenderer.DrawText(g, title, Theme.FontBold, New Point(CInt(12 * sc), CInt(8 * sc)), Theme.TextDark)
             Dim hx = CInt(12 * sc + tw + 14 * sc)
             If hx + TextRenderer.MeasureText(hint, Theme.FontSmall).Width < legendLeft - 10 * sc Then
@@ -180,6 +181,8 @@ Namespace UI
                 g.DrawLine(p, x, plot.Top, x, plot.Bottom)
             End Using
             Dim sz = TextRenderer.MeasureText(text, Theme.FontSmallBold)
+            ' rechts vom Rand abgeschnitten? Dann links an die Linie
+            If Not labelLeft AndAlso x + sz.Width + 8 * sc > plot.Right + 16 * sc Then labelLeft = True
             Dim tx = If(labelLeft, x - sz.Width - 4 * sc, x + 4 * sc)
             Dim r As New RectangleF(tx - 3 * sc, plot.Top + 4 * sc, sz.Width + 6 * sc, sz.Height + 2 * sc)
             Using b As New SolidBrush(Color.FromArgb(235, Color.White)), path = Theme.RoundRect(r, 4 * sc)

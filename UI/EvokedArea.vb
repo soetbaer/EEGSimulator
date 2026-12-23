@@ -70,6 +70,7 @@ Namespace UI
                                                                    _sections(index + 1).Page.Open(lessonMode:=True)
                                                                End Sub
                 End If
+                ApplyPanes(s.Page)
                 _host.Controls.Add(s.Page)
             End If
             _current = index

@@ -118,8 +118,9 @@ Namespace UI
             TextRenderer.DrawText(g, NerveCurveView.GainText(_settings.FGain / 10, "mV"), Theme.FontSmall, New Point(CInt(barX + 3 * s), CInt(barY - division / 2 - 8 * s)), Theme.TextDark, TextFormatFlags.NoPadding)
             TextRenderer.DrawText(g, "neg. ▲", Theme.FontSmall, New Point(CInt(p.Right + 8 * s), CInt(p.Top)), Theme.TextMuted)
 
+            Dim free = 0.0F
             For marker = 0 To 2
-                DrawMarker(g, s, p, marker)
+                free = DrawMarker(g, s, p, marker, free)
             Next
             If Focused Then
                 Using pen As New Pen(Theme.Accent, 2 * s)
@@ -144,9 +145,10 @@ Namespace UI
             Next
         End Sub
 
-        Private Sub DrawMarker(g As Graphics, s As Single, p As RectangleF, marker As Integer)
+        ''' <summary>Zeichnet Strich und Schild. Das Schild beginnt frühestens bei <paramref name="free"/>; zurück kommt der nächste freie Platz.</summary>
+        Private Function DrawMarker(g As Graphics, s As Single, p As RectangleF, marker As Integer, free As Single) As Single
             Dim ms = MarkerMs(marker)
-            If Double.IsNaN(ms) OrElse (marker = 2 AndAlso _result.F.Count < 2) Then Return
+            If Double.IsNaN(ms) OrElse (marker = 2 AndAlso _result.F.Count < 2) Then Return free
             Dim x = XOf(ms)
             Using pen As New Pen(Theme.MarkerLine, If(marker = _marker, 2.0F, 1.4F) * s) With {.DashStyle = DashStyle.Dash}
                 g.DrawLine(pen, x, p.Top, x, p.Bottom)
@@ -158,8 +160,10 @@ Namespace UI
             Dim w = TextRenderer.MeasureText(label, Theme.FontSmallBold, Size.Empty, TextFormatFlags.NoPadding).Width
             ' M am linken Rand, kürzeste links, längste rechts vom Strich, damit sich die Schilder nicht überdecken
             Dim left = If(marker = 1, x - w - 2 * s, If(marker = 0, Math.Max(p.Left, x - w / 2.0F), x + 2 * s))
+            left = Math.Min(Math.Max(left, free), Width - w - 2 * s)
             TextRenderer.DrawText(g, label, Theme.FontSmallBold, New Point(CInt(left), CInt(p.Top - 18 * s)), Theme.AccentDark, TextFormatFlags.NoPadding)
-        End Sub
+            Return left + w + 8 * s
+        End Function
 
         ' ---------- Maus und Tastatur ----------
 
