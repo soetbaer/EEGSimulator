@@ -154,7 +154,7 @@ Namespace Simulation
         Public Const StepMs As Double = 0.02
         Public Const SplOffset As Integer = 24
         ''' <summary>Um so viel leiser kommt der Klick über den Schädelknochen am anderen Ohr an.</summary>
-        Private Const CrossLoss As Integer = 55
+        Private Const CrossLoss As Integer = 50
         Public ReadOnly WaveNames As String() = {"I", "II", "III", "IV", "V"}
 
         Private Structure Wave
@@ -172,7 +172,7 @@ Namespace Simulation
             Dim loss = 0
             If ear = 0 Then
                 Select Case s.Finding
-                    Case AepFinding.Conductive : loss = 30
+                    Case AepFinding.Conductive : loss = 35
                     Case AepFinding.HighTone : loss = 10
                     Case AepFinding.Deaf : loss = 115
                 End Select
@@ -202,12 +202,12 @@ Namespace Simulation
             Dim sensation = level - ThresholdOf(s, ear), damage = Lesion(s, ear)
             ' 0,1 ms je 10 dB bis 60 dB hinab (Maurer), darunter nimmt die Verspätung schneller zu
             Dim x = sensation + 5
-            Dim late = (70 - x) * 0.01 + 0.2 * Math.Pow(Math.Max(0, 60 - x) / 10, 1.5)
+            Dim late = (70 - x) * 0.01 + 0.0625 * Math.Pow(Math.Max(0, 60 - x) / 10, 2)
             Dim cold = 37 - s.Temperature
             Dim ms = {1.6, 2.73, 3.83, 5.03, 5.7}
             Dim size = {0.24, 0.12, 0.24, 0.2, 0.4}
             Dim width = {0.18, 0.2, 0.22, 0.17, 0.22}
-            Dim least = {25, 35, 20, 35, 8}
+            Dim least = {20, 35, 20, 35, 8}
             Dim waves(4) As Wave
             For i = 0 To 4
                 Dim central = ms(i) - ms(0)

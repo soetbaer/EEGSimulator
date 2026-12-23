@@ -84,7 +84,7 @@ Namespace Services
                     "• Wöhrle JC: Elektroneurografische Techniken (NLG). In: Berlit P (Hrsg.): Klinische Neurologie. Springer 2020. Zum Vergleich der Grenzwerte.",
                     "• FND-Kurs 2022: Skripte Evozierte Potentiale. VEP: Streuung bei Gesunden (nach Lowitzsch 1990), Verzug von Flachbildschirmen. SEP: Mittelwerte (nach Buchner und Riffel), Grenzwerte (nach Stöhr), Einfluss der Körpergröße, Deutung mehrerer Kanäle. AEP: Grenzwerte der Wellen I und III, Ursprung der Wellen, Befundmuster.",
                     "• SOP Akustisch evozierte Potenziale. Klin Neurophysiol 2019; 50: 96–106. Grenzwerte (nach Pratt 1999), Hörschwelle, Deutung.",
-                    "• Nihon Kohden: NeuroNavi, elektronische Hilfe zum EP/EMG-Messsystem. Neurographie: Reiz- und Ableitorte, Kabel, Sperrfilter. VEP, SEP und MEP: zum Vergleich von Elektroden, Reiz und Einstellungen.",
+                    "• Nihon Kohden: NeuroNavi, elektronische Hilfe zum EP/EMG-Messsystem. Neurographie: Reiz- und Ableitorte, Kabel, Sperrfilter. VEP, AEP, SEP und MEP: zum Vergleich von Elektroden, Reiz und Einstellungen.",
                     "",
                     "Einzelarbeiten",
                     "• Kappenman ES, Luck SJ: The effects of electrode impedance on data quality and statistical significance in ERP recordings. Psychophysiology 2010; 47: 888–904.",

@@ -364,6 +364,8 @@ Fünf Kapitel mit 26 Lektionen: Vom Klick zur Kurve, Vorbereiten, Der richtige R
 
 Wo sich Quellen widersprechen: Für V/I nennen Milnik und das FND-Skript am Mastoid mehr als 1, die SOP 0,5; NeuroSim verwendet 0,5. Beim Rauschen auf dem Gegenohr nennt die DGKN 20 dB unter dem Klick, die SOP 40 dB, Bücher 30 bis 40 dB; NeuroSim beginnt mit 30 dB und lässt 20 bis 40 dB zu. Als Höchstwert gelten 100 dB (DGKN), die SOP rät zu 90 dB.
 
+Mit NeuroNavi (Nihon Kohden) stimmen Elektroden, Polung, Kopfhörerfarben, Klickdauer, Ursprung der Wellen und die mittleren Abstände überein. Nach dessen Beispielwerten richtet sich, wie stark sich die Wellen bei leisem Klick verspäten (40 dB). NeuroNavi reizt mit 80 bis 90 dB und 10 Klicks je Sekunde, filtert ab 50 Hz, rechnet mit 30 statt 24 dB zwischen HL und SPL; hier bleibt es bei der DGKN.
+
 ### Bewusste Vereinfachungen
 
 - Nur frühe AEP mit Klicks bei Erwachsenen. Mittlere und späte AEP, Tonimpulse und Säuglinge sind nicht enthalten.

@@ -1095,6 +1095,10 @@ Public Class NeuroSimTests
         Assert.True(Double.IsNaN(silent.R.Peak(silent.S, 0, 2)))
         Assert.True(Aep(Sub(s) s.ShowsSpl = True).R.Ears(0).Sensation < 50)
 
+        ' Beispielwerte von NeuroNavi bei 40 dB: I um 2,1 und V um 6,2 ms
+        Assert.InRange(quiet.R.Peak(quiet.S, 0, 0), 1.9, 2.4)
+        Assert.InRange(quiet.R.Peak(quiet.S, 0, 2), 5.9, 6.5)
+
         ' Taubes Ohr: Ohne Rauschen antwortet das andere, mit Rauschen niemand
         Dim deaf = Function(masking As Integer) Aep(Sub(s)
                                                         s.Finding = AepFinding.Deaf
@@ -1107,7 +1111,7 @@ Public Class NeuroSimTests
 
         For Each edit In New Action(Of AepSettings)() {
             Sub(s) s.Intensity = 105, Sub(s) s.Intensity = 30, Sub(s) s.ShowsSpl = True, Sub(s) s.MaskingBelow = 0, Sub(s) s.Rate = 10, Sub(s) s.Rate = 31.3,
-            Sub(s) s.Averages = 250, Sub(s) s.LowCut = 10, Sub(s) s.LowCut = 500, Sub(s) s.HighCut = 1000, Sub(s) s.Impedance = 12,
+            Sub(s) s.Averages = 250, Sub(s) s.LowCut = 500, Sub(s) s.HighCut = 1000, Sub(s) s.Impedance = 12,
             Sub(s) s.Relaxed = False, Sub(s) s.CanalClear = False, Sub(s) s.HeadphonesCorrect = False, Sub(s) s.Markers(1)(2) = 6.6}
             Dim v = Aep(edit)
             Assert.Single(AepReport.TechnicalProblems(v.S, v.R))

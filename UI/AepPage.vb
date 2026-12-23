@@ -14,7 +14,7 @@ Namespace UI
         Private Shared ReadOnly Maskings As Integer() = {20, 30, 40, 0}
         Private Shared ReadOnly Rates As Double() = {10, 11.3, 14.7, 31.3}
         Private Shared ReadOnly AverageCounts As Integer() = {100, 250, 500, 1000, 2000, 4000}
-        Private Shared ReadOnly LowCuts As Integer() = {10, 100, 150, 200, 500}
+        Private Shared ReadOnly LowCuts As Integer() = {10, 50, 100, 150, 200, 500}
         Private Shared ReadOnly HighCuts As Integer() = {1000, 3000, 5000}
         Private Shared ReadOnly Windows As Integer() = {10, 20}
         Private Shared ReadOnly Gains As Double() = {0.1, 0.2, 0.5, 1}

@@ -57,8 +57,8 @@ Namespace Training
                 InfoBlock.Bullet("**Fragen:** Schwerhörig? Seit wann, auf welcher Seite? Gibt es einen Hörtest?"),
                 InfoBlock.Bullet("**Kein AEP** bei Trägern von Hörgerät oder Cochlea-Implantat (DGKN). Im Zweifel ärztlich klären."),
                 InfoBlock.Bullet("Brille, Ohrringe und Haarspangen ablegen."),
-                InfoBlock.Para("Hier steckt Ohrenschmalz im rechten Gehörgang. Der Klick kommt leiser an. Alle Wellen verspäten sich gleich stark und werden kleiner, Welle I verschwindet hier ganz."),
-                InfoBlock.TryIt("Machen Sie rechts den Gehörgang frei und beobachten Sie Welle I und Welle V.")})
+                InfoBlock.Para("Hier steckt Ohrenschmalz im rechten Gehörgang. Der Klick kommt leiser an. Alle Wellen verspäten sich gleich stark und werden kleiner, die **Abstände** bleiben gleich."),
+                InfoBlock.TryIt("Machen Sie rechts den Gehörgang frei und vergleichen Sie Welle I und Welle V.")})
             add(C2, "Elektroden kleben", Lesson.TabLead, "A", Preset(), {
                 InfoBlock.Bullet("**Aktiv (−):** Mastoid, der Knochen hinter dem gereizten Ohr. Das Ohrläppchen geht auch."),
                 InfoBlock.Bullet("**Referenz (+):** Cz auf dem Scheitel"),
@@ -80,7 +80,7 @@ Namespace Training
                 InfoBlock.Bullet("Der Klick kommt am falschen Ohr an, die Elektrode liegt aber am anderen."),
                 InfoBlock.Bullet("**Welle I fehlt**, weil sie nur am gereizten Ohr deutlich zu sehen ist. V ist trotzdem da."),
                 InfoBlock.Bullet("Kranke und gesunde Seite würden im Bericht vertauscht."),
-                InfoBlock.Bullet("Der Schall soll genau in den Gehörgang gehen. Die Muschel darf nicht auf der Elektrode drücken."),
+                InfoBlock.Bullet("Der Schall soll genau in den Gehörgang gehen. Die Muschel darf nicht auf der Elektrode drücken, der Bügel **Cz nicht verschieben**."),
                 InfoBlock.Tip("Vor dem Start einen Klick geben und fragen: **Auf welchem Ohr hören Sie es?** Nur Kopfhörer verwenden, die zum Gerät gehören. Andere sind anders laut."),
                 InfoBlock.TryIt("Setzen Sie den Kopfhörer rechts richtig auf. Welche Welle erscheint?")})
 
@@ -117,10 +117,11 @@ Namespace Training
                                                                                  s.Intensity = 90
                                                                                  s.MaskingBelow = 0
                                                                              End Sub), {
-                InfoBlock.Para("Der Schädelknochen leitet den Klick zum anderen Ohr, um 50 bis 60 dB abgeschwächt. Ist das gereizte Ohr taub, antwortet das andere."),
+                InfoBlock.Para("Der Schädelknochen leitet den Klick zum anderen Ohr, je nach Kopfhörer um 40 bis 60 dB abgeschwächt. Ist das gereizte Ohr taub, antwortet das andere."),
                 InfoBlock.Bullet("Man sieht eine **späte, kleine Welle V** und hält das taube Ohr für schwerhörig."),
                 InfoBlock.Bullet("**Rauschen** auf dem Gegenohr verdeckt den Klick. Man nennt das vertäuben."),
                 InfoBlock.Bullet("Das Rauschen ist **leiser als der Klick**: mindestens 20 dB (DGKN), in vielen Laboren 30 bis 40 dB."),
+                InfoBlock.Bullet("Immer nur **ein Ohr** reizen. Bei beiden zugleich addieren sich die Antworten, und eine kranke Seite fällt nicht auf."),
                 InfoBlock.TryIt("Hier ist das rechte Ohr taub und das Rauschen aus. Schalten Sie es ein. Was bleibt von der Antwort?")})
             add(C3, "Wie viele Klicks je Sekunde?", Lesson.TabDevice, "K", Preset(Sub(s) s.Rate = 10), {
                 InfoBlock.Para("Üblich sind **10 bis 15 Klicks je Sekunde**. Wichtig ist eine **krumme** Zahl, zum Beispiel 14,7."),
@@ -131,7 +132,7 @@ Namespace Training
             Const C4 As String = "Aufzeichnen und auswerten"
             add(C4, "Filter und Analysezeit", Lesson.TabDevice, "A", Preset(Sub(s) s.HighCut = 1000), {
                 InfoBlock.Para("Die Wellen sind schnell und schmal. Der Filter muss sie durchlassen."),
-                InfoBlock.Bullet("Untere Grenzfrequenz **100 bis 200 Hz**"),
+                InfoBlock.Bullet("Untere Grenzfrequenz **höchstens 100 bis 200 Hz**"),
                 InfoBlock.Bullet("Obere Grenzfrequenz mindestens **3000 Hz**"),
                 InfoBlock.Bullet("Analysezeit **10 ms**, bei Kälte, Säuglingen oder starker Verzögerung **20 ms**"),
                 InfoBlock.Bullet("Kein Netzfilter"),
@@ -182,7 +183,7 @@ Namespace Training
                 InfoBlock.Bullet("**Alle** Wellen sind gleich viel verspätet, die Abstände normal."),
                 InfoBlock.Bullet("Die Kurve sieht aus wie bei einem Gesunden, der zu leise gereizt wurde."),
                 InfoBlock.Bullet("Mit lauterem Klick werden die Latenzen normal."),
-                InfoBlock.TryIt("Lesen Sie rechts unter »Gerät«, wie weit der Klick über der Schwelle liegt. Stellen Sie so ein, dass rechts 65 dB ankommen.")})
+                InfoBlock.TryIt("Lesen Sie rechts unter »Gerät«, wie weit der Klick über der Schwelle liegt. Stellen Sie so ein, dass rechts 60 dB ankommen.")})
             add(C5, "Innenohr: hohe Töne fehlen", Lesson.TabSignal, "I", Preset(Sub(s) s.Finding = AepFinding.HighTone), {
                 InfoBlock.Para("Lärm und Alter schädigen zuerst das Hören **hoher Töne**. Der Klick reizt vor allem diesen Bereich."),
                 InfoBlock.Bullet("**Welle I** ist klein und verspätet, manchmal fehlt sie."),
@@ -219,13 +220,14 @@ Namespace Training
                 InfoBlock.TryIt("Vergleichen Sie »Brücke, beide Seiten« mit »Nur noch Welle I«. Welche Messung käme zuerst?")})
             add(C5, "Hören messen ohne zu fragen", Lesson.TabDevice, "V", Preset(Sub(s)
                                                                                     s.Finding = AepFinding.Conductive
-                                                                                    s.Intensity = 50
+                                                                                    s.Intensity = 60
                                                                                 End Sub), {
                 InfoBlock.Para("Welle V bleibt bis nahe an die Hörschwelle sichtbar. So kann man das Gehör prüfen, ohne dass jemand antworten muss."),
                 InfoBlock.Bullet("Von laut nach leise messen und Welle V verfolgen."),
                 InfoBlock.Bullet("Der leiseste Klick mit Welle V liegt etwa **10 bis 20 dB über der Hörschwelle**."),
+                InfoBlock.Bullet("Nahe der Schwelle jede Messung **wiederholen**, sonst hält man Rauschen für Welle V."),
                 InfoBlock.Bullet("Der Klick prüft vor allem hohe Töne. Tiefe Töne braucht man gesondert."),
-                InfoBlock.Tip("Bei Säuglingen kommen alle Wellen später. Für sie gelten eigene Werte."),
+                InfoBlock.Tip("Geprüft wird nur der Weg bis zum Mittelhirn. Ist die **Hörrinde** geschädigt, kann jemand trotz normaler Kurve nichts hören. Für Säuglinge gelten eigene Werte."),
                 InfoBlock.TryIt("Regeln Sie in Schritten von 10 dB leiser. Auf welcher Seite verschwindet Welle V zuerst?")})
             add(C5, "Übungsfall: Schwindel und Ohrgeräusch", Lesson.TabLead, "K", Preset(Sub(s)
                                                                                              s.Finding = AepFinding.Nerve

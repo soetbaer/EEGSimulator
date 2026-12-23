@@ -72,8 +72,7 @@ Namespace Training
             If Not s.Relaxed Then list.Add("Die Person ist **angespannt**. Nacken und Kiefer liefern Muskelpotentiale, die viel größer sind als die Wellen. Bequem lagern, Kopf stützen, Mund leicht öffnen.")
             If s.Impedance > 5 Then list.Add($"Der **Übergangswiderstand** liegt bei {s.Impedance} kΩ. Unter 5 kΩ und an allen Elektroden möglichst gleich.")
             If s.Averages < 1000 Then list.Add($"**{s.Averages} Mittelungen** sind zu wenig. Üblich sind 2000 (DGKN).")
-            If s.LowCut > 200 Then list.Add($"Die **untere Grenzfrequenz** ist mit {s.LowCut} Hz zu hoch. Die Wellen werden flacher und kommen scheinbar zu früh. Richtig sind höchstens 100 bis 200 Hz.")
-            If s.LowCut < 100 Then list.Add($"Die **untere Grenzfrequenz** ist mit {s.LowCut} Hz sehr niedrig. Langsame Störungen verbiegen die Nulllinie. Richtig sind 100 bis 200 Hz.")
+            If s.LowCut > 200 Then list.Add($"Die **untere Grenzfrequenz** ist mit {s.LowCut} Hz zu hoch. Die Wellen werden flacher und kommen scheinbar zu früh. Erlaubt sind höchstens 100 bis 200 Hz (DGKN).")
             If s.HighCut < 3000 Then list.Add($"Die **obere Grenzfrequenz** ist mit {s.HighCut} Hz zu niedrig. Die Gipfel werden runder und kommen scheinbar zu spät. Richtig sind mindestens 3000 Hz.")
             For side As Integer = 0 To 1
                 For wave = 0 To 2
@@ -102,6 +101,7 @@ Namespace Training
 
             If s.Temperature < 36 Then blocks.Add(InfoBlock.Tip($"Bei **{s.Temperature} °C** Körpertemperatur leitet die Hörbahn langsamer, die Abstände wachsen auf beiden Seiten. Unter 34 °C ist die Wirkung deutlich. Vor einer Deutung die Temperatur notieren."))
             If s.Polarity = AepPolarity.Suction OrElse s.Polarity = AepPolarity.Pressure Then blocks.Add(InfoBlock.Tip($"Hier wird nur mit **{If(s.Polarity = AepPolarity.Suction, "Sog", "Druck")}** gereizt. Die Grenzwerte stammen aus Messungen mit Druck und Sog zusammen."))
+            If s.LowCut < 50 Then blocks.Add(InfoBlock.Tip($"Die **untere Grenzfrequenz** von {s.LowCut} Hz ist erlaubt, lässt aber langsame Störungen durch. Schwankt die Nulllinie, hilft ein höherer Wert bis 100 Hz."))
             If s.Shape <> AepVariant.Usual Then blocks.Add(InfoBlock.Tip(ShapeText(s.Shape)))
 
             Dim bad = Rows(s, r).Where(Function(x) x.State = ValueState.Abnormal).ToList()
