@@ -182,6 +182,7 @@ Namespace UI
 
         Protected Overrides Sub OnDpiChanged(e As DpiChangedEventArgs)
             MyBase.OnDpiChanged(e)
+            BeginInvoke(Sub() Invalidate(True)) ' erst neu zeichnen, wenn alles seinen neuen Platz hat
             FitMinimumSize()
         End Sub
 

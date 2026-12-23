@@ -362,16 +362,16 @@ Namespace UI
                               Dim size = TextRenderer.MeasureText(g, text, font, Drawing.Size.Empty, TextFormatFlags.NoPadding)
                               TextRenderer.DrawText(g, text, font, New Point(CInt(sc.Dx + x * sc.Factor - size.Width / 2.0F), CInt(sc.Dy + y * sc.Factor)), color, TextFormatFlags.NoPadding)
                           End Sub
-            centred($"{_settings.DistanceCm} cm", Theme.FontSmallBold, (EyeX + MonitorX()) / 2, 177, ink)
+            centred($"{_settings.DistanceCm} cm", Theme.FontSmallBold.ForScreen(Me), (EyeX + MonitorX()) / 2, 177, ink)
             Dim faceMiddle = FaceLeft + 63, viewMiddle = ViewLeft + 86
-            centred("rechts", Theme.FontSmall, FaceLeft + 26, FaceTop + 113, Theme.TextDark)
-            centred("links", Theme.FontSmall, FaceLeft + 98, FaceTop + 113, Theme.TextDark)
+            centred("rechts", Theme.FontSmall.ForScreen(Me), FaceLeft + 26, FaceTop + 113, Theme.TextDark)
+            centred("links", Theme.FontSmall.ForScreen(Me), FaceLeft + 98, FaceTop + 113, Theme.TextDark)
             If sc.Factor * FieldHeight < 150 * px Then Return
-            centred("Augen der Person", Theme.FontSmallBold, faceMiddle, 8, Theme.TextDark)
-            centred(If(_settings.Patched, $"gemessen: {If(_settings.Eye = 0, "rechts", "links")}", "beide Augen offen"), Theme.FontSmall, faceMiddle, FaceTop + 132,
+            centred("Augen der Person", Theme.FontSmallBold.ForScreen(Me), faceMiddle, 8, Theme.TextDark)
+            centred(If(_settings.Patched, $"gemessen: {If(_settings.Eye = 0, "rechts", "links")}", "beide Augen offen"), Theme.FontSmall.ForScreen(Me), faceMiddle, FaceTop + 132,
                     If(_settings.Patched, Theme.TextMuted, Theme.WarnText))
-            centred("Das sieht die Person", Theme.FontSmallBold, viewMiddle, 8, Theme.TextDark)
-            centred($"1 Karo = {NerveReport.Num(_settings.CheckMinutes, 0)} Bogenminuten", Theme.FontSmall, viewMiddle, FaceTop + 132, Theme.TextMuted)
+            centred("Das sieht die Person", Theme.FontSmallBold.ForScreen(Me), viewMiddle, 8, Theme.TextDark)
+            centred($"1 Karo = {NerveReport.Num(_settings.CheckMinutes, 0)} Bogenminuten", Theme.FontSmall.ForScreen(Me), viewMiddle, FaceTop + 132, Theme.TextMuted)
         End Sub
 
         Private Sub DrawPoint(g As Graphics, sc As (Factor As Single, Dx As Single, Dy As Single), q As ScenePoint)
@@ -384,7 +384,7 @@ Namespace UI
                 g.FillEllipse(b, circle)
                 g.DrawEllipse(ring, circle)
             End Using
-            TextRenderer.DrawText(g, q.Key, Theme.FontSmallBold, Rectangle.Round(circle), Color.White,
+            TextRenderer.DrawText(g, q.Key, Theme.FontSmallBold.ForScreen(Me), Rectangle.Round(circle), Color.White,
                                   TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding Or TextFormatFlags.NoClipping)
             If q.Sign = "" Then Return
             ' Verstärkereingang: Oz − links, Referenz + rechts neben dem Punkt

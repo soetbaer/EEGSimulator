@@ -131,6 +131,9 @@ Namespace UI
             curveCard.BringToFront()
 
             AddHandler frame.Resize, Sub() FitHeights()
+            ' Anzeige beginnt oder die Skalierung wechselt: Beides ändert Höhen, ohne dass sich die Mitte selbst ändert
+            AddHandler frame.VisibleChanged, Sub() FitHeights()
+            AddHandler frame.DpiChangedAfterParent, Sub() FitHeights()
             _center = center
             _frame = frame
             frame.Controls.Add(center)

@@ -273,9 +273,9 @@ Namespace UI
             Dim nCh = _filtered.Length
             Dim rowH = plot.Height / nCh
             ' Kanalnamen (bei vielen Kanälen kleinere Schrift, zweite Zeile nur wenn Platz ist)
-            Dim nameFont = If(rowH < 26 * Sc, Theme.FontSmallBold, Theme.FontChannel)
+            Dim nameFont = If(rowH < 26 * Sc, Theme.FontSmallBold.ForScreen(Me), Theme.FontChannel.ForScreen(Me))
             Dim h1 = TextRenderer.MeasureText("X", nameFont).Height
-            Dim h2 = TextRenderer.MeasureText("X", Theme.FontSmall).Height
+            Dim h2 = TextRenderer.MeasureText("X", Theme.FontSmall.ForScreen(Me)).Height
             For c = 0 To nCh - 1
                 Dim r As New Rectangle(CInt(10 * Sc), CInt(plot.Top + rowH * c), CInt(plot.Left - 14 * Sc), CInt(rowH))
                 Dim ch = _channels(c)
@@ -284,7 +284,7 @@ Namespace UI
                 If subText <> "" AndAlso rowH >= h1 + h2 Then
                     Dim y0 = r.Y + (r.Height - h1 - h2) \ 2
                     TextRenderer.DrawText(g, ch.Label, nameFont, New Point(r.X, y0), col)
-                    TextRenderer.DrawText(g, subText, Theme.FontSmall, New Point(r.X, y0 + h1), Theme.TextMuted)
+                    TextRenderer.DrawText(g, subText, Theme.FontSmall.ForScreen(Me), New Point(r.X, y0 + h1), Theme.TextMuted)
                 Else
                     TextRenderer.DrawText(g, ch.Label, nameFont, r, col, TextFormatFlags.VerticalCenter Or TextFormatFlags.Left)
                 End If
@@ -403,7 +403,7 @@ Namespace UI
                 Dim rel = it.Item1 - origin
                 If rel < fromSec - 0.000001 OrElse rel > toSec + 0.000001 OrElse rel > WindowSeconds Then Continue For
                 Dim x = plot.Left + CSng(rel * secPx)
-                Dim sz = TextRenderer.MeasureText(it.Item2, Theme.FontSmallBold)
+                Dim sz = TextRenderer.MeasureText(it.Item2, Theme.FontSmallBold.ForScreen(Me))
                 Dim r As New Rectangle(CInt(x), 0, sz.Width + CInt(6 * Sc), sz.Height + CInt(2 * Sc))
                 ' im Streifen über den Kurven, damit nichts verdeckt wird; nur wenn dort die Legende steht, knapp darunter
                 r.Y = CInt((plot.Top - r.Height) / 2)
@@ -413,7 +413,7 @@ Namespace UI
                     g.FillRectangle(b, r)
                     g.DrawRectangle(pen, r)
                 End Using
-                TextRenderer.DrawText(g, it.Item2, Theme.FontSmallBold, r, it.Item3, TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+                TextRenderer.DrawText(g, it.Item2, Theme.FontSmallBold.ForScreen(Me), r, it.Item3, TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
             Next
         End Sub
 
@@ -428,8 +428,8 @@ Namespace UI
                 If t > dataEnd + 0.000001 Then Continue For
                 Dim lbl = $"{CInt(Math.Round(t))} s"
                 Dim x = plot.Left + CSng(k * secPx)
-                Dim sz = TextRenderer.MeasureText(lbl, Theme.FontSmall)
-                TextRenderer.DrawText(g, lbl, Theme.FontSmall, New Point(CInt(x - sz.Width / 2), CInt(plot.Bottom + 4 * Sc)), Theme.TextMuted)
+                Dim sz = TextRenderer.MeasureText(lbl, Theme.FontSmall.ForScreen(Me))
+                TextRenderer.DrawText(g, lbl, Theme.FontSmall.ForScreen(Me), New Point(CInt(x - sz.Width / 2), CInt(plot.Bottom + 4 * Sc)), Theme.TextMuted)
             Next
         End Sub
 
@@ -547,9 +547,9 @@ Namespace UI
                 g.DrawLine(p, x - 4 * Sc, yb, x + 4 * Sc, yb)
                 g.DrawLine(p, x - 4 * Sc, yb - h, x + 4 * Sc, yb - h)
             End Using
-            TextRenderer.DrawText(g, $"{uv} µV", Theme.FontSmallBold, New Point(CInt(x + 8 * Sc), CInt(yb - h / 2 - 8 * Sc)), Theme.Trace)
-            TextRenderer.DrawText(g, "Eichung", Theme.FontSmall, New Point(CInt(x - 8 * Sc), CInt(yb - h - 22 * Sc)), Theme.TextMuted)
-            TextRenderer.DrawText(g, "neg. ▲", Theme.FontSmall, New Point(CInt(x - 8 * Sc), CInt(plot.Top + 2 * Sc)), Theme.TextMuted)
+            TextRenderer.DrawText(g, $"{uv} µV", Theme.FontSmallBold.ForScreen(Me), New Point(CInt(x + 8 * Sc), CInt(yb - h / 2 - 8 * Sc)), Theme.Trace)
+            TextRenderer.DrawText(g, "Eichung", Theme.FontSmall.ForScreen(Me), New Point(CInt(x - 8 * Sc), CInt(yb - h - 22 * Sc)), Theme.TextMuted)
+            TextRenderer.DrawText(g, "neg. ▲", Theme.FontSmall.ForScreen(Me), New Point(CInt(x - 8 * Sc), CInt(plot.Top + 2 * Sc)), Theme.TextMuted)
         End Sub
 
         Private Function LegendItems() As List(Of (String, Color))
@@ -563,7 +563,7 @@ Namespace UI
         End Function
 
         Private Function LegendWidths(items As List(Of (String, Color))) As List(Of Integer)
-            Return items.Select(Function(it) TextRenderer.MeasureText(it.Item1, Theme.FontSmall).Width + CInt(28 * Sc)).ToList()
+            Return items.Select(Function(it) TextRenderer.MeasureText(it.Item1, Theme.FontSmall.ForScreen(Me)).Width + CInt(28 * Sc)).ToList()
         End Function
 
         ''' <summary>Linke Kante der Legende im oberen Streifen.</summary>
@@ -590,7 +590,7 @@ Namespace UI
                 Using pen As New Pen(items(i).Item2, 2.5F * Sc)
                     g.DrawLine(pen, cx, y + h / 2, cx + 14 * Sc, y + h / 2)
                 End Using
-                TextRenderer.DrawText(g, items(i).Item1, Theme.FontSmall,
+                TextRenderer.DrawText(g, items(i).Item1, Theme.FontSmall.ForScreen(Me),
                                       New Rectangle(CInt(cx + 18 * Sc), CInt(y), widths(i), CInt(h)), Theme.TextDark,
                                       TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.NoPadding)
                 cx += widths(i)

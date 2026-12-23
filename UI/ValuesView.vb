@@ -59,11 +59,11 @@ Namespace UI
 
         ''' <summary>Spaltenkanten: 40, 26 und 34 %. Passt ein Text so nicht hinein, richten sich die Breiten nach dem Inhalt.</summary>
         Private Function ColumnEdges(left As Single, total As Single, gap As Single) As Single()
-            Dim need = {Headers(0), Headers(1), Headers(2)}.Select(Function(h) WidthOf(h, Theme.FontSmallBold) + gap).ToArray()
+            Dim need = {Headers(0), Headers(1), Headers(2)}.Select(Function(h) WidthOf(h, Theme.FontSmallBold.ForScreen(Me)) + gap).ToArray()
             For Each r In _rows
-                need(0) = Math.Max(need(0), WidthOf(r.Name, Theme.FontSmall) + gap)
-                need(1) = Math.Max(need(1), WidthOf(ValueText(r), Theme.FontSmallBold) + gap)
-                need(2) = Math.Max(need(2), WidthOf(r.Limit, Theme.FontSmall) + gap)
+                need(0) = Math.Max(need(0), WidthOf(r.Name, Theme.FontSmall.ForScreen(Me)) + gap)
+                need(1) = Math.Max(need(1), WidthOf(ValueText(r), Theme.FontSmallBold.ForScreen(Me)) + gap)
+                need(2) = Math.Max(need(2), WidthOf(r.Limit, Theme.FontSmall.ForScreen(Me)) + gap)
             Next
             Dim widths = {total * 0.4F, total * 0.26F, total * 0.34F}
             If Enumerable.Range(0, 3).Any(Function(i) need(i) > widths(i)) Then
@@ -93,22 +93,22 @@ Namespace UI
             Const Flags As TextFormatFlags = TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding
             Dim cell = Function(col As Integer) New Rectangle(CInt(cols(col)), CInt(y), CInt(cols(col + 1) - cols(col) - 6 * s), CInt(h))
 
-            TextRenderer.DrawText(g, Headers(0), Theme.FontSmallBold, cell(0), Theme.TextMuted, Flags)
-            TextRenderer.DrawText(g, Headers(1), Theme.FontSmallBold, cell(1), Theme.TextMuted, Flags)
-            TextRenderer.DrawText(g, Headers(2), Theme.FontSmallBold, cell(2), Theme.TextMuted, Flags)
+            TextRenderer.DrawText(g, Headers(0), Theme.FontSmallBold.ForScreen(Me), cell(0), Theme.TextMuted, Flags)
+            TextRenderer.DrawText(g, Headers(1), Theme.FontSmallBold.ForScreen(Me), cell(1), Theme.TextMuted, Flags)
+            TextRenderer.DrawText(g, Headers(2), Theme.FontSmallBold.ForScreen(Me), cell(2), Theme.TextMuted, Flags)
             y += h
             For Each r In _rows
                 Using p As New Pen(Theme.Border)
                     g.DrawLine(p, left, y, left + total, y)
                 End Using
                 Dim bad = (r.State = ValueState.Abnormal)
-                TextRenderer.DrawText(g, r.Name, Theme.FontSmall, cell(0), Theme.TextDark, Flags)
-                TextRenderer.DrawText(g, ValueText(r), Theme.FontSmallBold, cell(1), If(bad, Theme.WarnText, Theme.TextDark), Flags)
-                TextRenderer.DrawText(g, r.Limit, Theme.FontSmall, cell(2), Theme.TextMuted, Flags)
+                TextRenderer.DrawText(g, r.Name, Theme.FontSmall.ForScreen(Me), cell(0), Theme.TextDark, Flags)
+                TextRenderer.DrawText(g, ValueText(r), Theme.FontSmallBold.ForScreen(Me), cell(1), If(bad, Theme.WarnText, Theme.TextDark), Flags)
+                TextRenderer.DrawText(g, r.Limit, Theme.FontSmall.ForScreen(Me), cell(2), Theme.TextMuted, Flags)
                 y += h
             Next
             If _compact Then Return
-            TextRenderer.DrawText(g, Footnote, Theme.FontSmall,
+            TextRenderer.DrawText(g, Footnote, Theme.FontSmall.ForScreen(Me),
                                   New Rectangle(CInt(left), CInt(y), CInt(total), CInt(h)), Theme.TextMuted, Flags)
         End Sub
 

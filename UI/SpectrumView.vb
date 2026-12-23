@@ -52,14 +52,14 @@ Namespace UI
             ' ---- Titel + Legende ----
             Dim title = $"Frequenz-Ansicht  ·  Kanal {ChannelName}"
             Dim hint = "links = langsame Wellen  ·  rechts = schnelle Wellen"
-            Dim tw = TextRenderer.MeasureText(title, Theme.FontBold).Width
+            Dim tw = TextRenderer.MeasureText(title, Theme.FontBold.ForScreen(Me)).Width
             Dim legendLeft = DrawLegend(g, sc, tw + 4 * sc)
             If legendLeft < tw + 4 * sc Then title = $"Frequenzen  ·  {ChannelName}"
-            If legendLeft < TextRenderer.MeasureText(title, Theme.FontBold).Width + 12 * sc Then title = ChannelName
-            TextRenderer.DrawText(g, title, Theme.FontBold, New Point(CInt(12 * sc), CInt(8 * sc)), Theme.TextDark)
+            If legendLeft < TextRenderer.MeasureText(title, Theme.FontBold.ForScreen(Me)).Width + 12 * sc Then title = ChannelName
+            TextRenderer.DrawText(g, title, Theme.FontBold.ForScreen(Me), New Point(CInt(12 * sc), CInt(8 * sc)), Theme.TextDark)
             Dim hx = CInt(12 * sc + tw + 14 * sc)
-            If hx + TextRenderer.MeasureText(hint, Theme.FontSmall).Width < legendLeft - 10 * sc Then
-                TextRenderer.DrawText(g, hint, Theme.FontSmall, New Point(hx, CInt(10 * sc)), Theme.TextMuted)
+            If hx + TextRenderer.MeasureText(hint, Theme.FontSmall.ForScreen(Me)).Width < legendLeft - 10 * sc Then
+                TextRenderer.DrawText(g, hint, Theme.FontSmall.ForScreen(Me), New Point(hx, CInt(10 * sc)), Theme.TextMuted)
             End If
 
             If _edges Is Nothing OrElse _raw Is Nothing Then Return
@@ -89,7 +89,7 @@ Namespace UI
                 Using b As New SolidBrush(bd.Item4)
                     g.FillRectangle(b, r.X, r.Bottom - 3 * sc, r.Width, 3 * sc)
                 End Using
-                TextRenderer.DrawText(g, bd.Item1, Theme.FontSmallBold, Rectangle.Round(RectangleF.Inflate(r, 4 * sc, 0)), Theme.Blend(bd.Item4, Color.Black, 0.55),
+                TextRenderer.DrawText(g, bd.Item1, Theme.FontSmallBold.ForScreen(Me), Rectangle.Round(RectangleF.Inflate(r, 4 * sc, 0)), Theme.Blend(bd.Item4, Color.Black, 0.55),
                                       TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding)
             Next
 
@@ -117,7 +117,7 @@ Namespace UI
                 For Each pct In {0.25, 0.5, 0.75, 1.0}
                     Dim y = plot.Bottom - CSng(pct) * plot.Height
                     g.DrawLine(p, plot.Left, y, plot.Right, y)
-                    TextRenderer.DrawText(g, $"{pct * 100:0} %", Theme.FontSmall,
+                    TextRenderer.DrawText(g, $"{pct * 100:0} %", Theme.FontSmall.ForScreen(Me),
                                           New Rectangle(0, CInt(y - 8 * sc), CInt(plot.Left - 6 * sc), CInt(16 * sc)), Theme.TextMuted,
                                           TextFormatFlags.Right Or TextFormatFlags.VerticalCenter)
                 Next
@@ -168,19 +168,19 @@ Namespace UI
                     Dim x = xOf(f)
                     g.DrawLine(p, x, plot.Bottom, x, plot.Bottom + 4 * sc)
                     Dim lbl = If(f >= FMax, FormatHz(f) & " Hz", FormatHz(f))
-                    Dim sz = TextRenderer.MeasureText(lbl, Theme.FontSmall)
+                    Dim sz = TextRenderer.MeasureText(lbl, Theme.FontSmall.ForScreen(Me))
                     Dim lx = If(f >= FMax, CInt(x - sz.Width + 4 * sc), CInt(x - sz.Width / 2))
-                    TextRenderer.DrawText(g, lbl, Theme.FontSmall, New Point(lx, CInt(plot.Bottom + 5 * sc)), Theme.TextMuted)
+                    TextRenderer.DrawText(g, lbl, Theme.FontSmall.ForScreen(Me), New Point(lx, CInt(plot.Bottom + 5 * sc)), Theme.TextMuted)
                 Next
             End Using
         End Sub
 
-        Private Shared Sub DrawMarker(g As Graphics, plot As RectangleF, x As Single, text As String, sc As Single, labelLeft As Boolean)
+        Private Sub DrawMarker(g As Graphics, plot As RectangleF, x As Single, text As String, sc As Single, labelLeft As Boolean)
             Using p As New Pen(Theme.TextDark, 1.2F * sc)
                 p.DashStyle = DashStyle.Dash
                 g.DrawLine(p, x, plot.Top, x, plot.Bottom)
             End Using
-            Dim sz = TextRenderer.MeasureText(text, Theme.FontSmallBold)
+            Dim sz = TextRenderer.MeasureText(text, Theme.FontSmallBold.ForScreen(Me))
             ' rechts vom Rand abgeschnitten? Dann links an die Linie
             If Not labelLeft AndAlso x + sz.Width + 8 * sc > plot.Right + 16 * sc Then labelLeft = True
             Dim tx = If(labelLeft, x - sz.Width - 4 * sc, x + 4 * sc)
@@ -188,14 +188,14 @@ Namespace UI
             Using b As New SolidBrush(Color.FromArgb(235, Color.White)), path = Theme.RoundRect(r, 4 * sc)
                 g.FillPath(b, path)
             End Using
-            TextRenderer.DrawText(g, text, Theme.FontSmallBold, New Point(CInt(tx), CInt(plot.Top + 5 * sc)), Theme.TextDark)
+            TextRenderer.DrawText(g, text, Theme.FontSmallBold.ForScreen(Me), New Point(CInt(tx), CInt(plot.Top + 5 * sc)), Theme.TextDark)
         End Sub
 
         ''' <summary>Zeichnet die Legende rechtsbündig und gibt deren linken Rand zurück. Reicht der Platz rechts von
         ''' minLeft nicht, stehen kürzere Texte da.</summary>
         Private Function DrawLegend(g As Graphics, sc As Single, minLeft As Single) As Single
             Dim items = {("vorher", Theme.SpectrumBefore, 0), ("nach dem Filter", Theme.ColAlpha, 0), ("Durchlass des Filters (Skala links)", Theme.Teal, 1), ("wird gedämpft", Color.FromArgb(90, Theme.Removed), 0)}
-            Dim needed = items.Sum(Function(it) TextRenderer.MeasureText(it.Item1, Theme.FontSmall).Width + 32 * sc)
+            Dim needed = items.Sum(Function(it) TextRenderer.MeasureText(it.Item1, Theme.FontSmall.ForScreen(Me)).Width + 32 * sc)
             If Width - 12 * sc - needed < minLeft Then
                 items(1).Item1 = "nachher"
                 items(2).Item1 = "Durchlass"
@@ -205,9 +205,9 @@ Namespace UI
             Dim y = 10 * sc
             For i = items.Length - 1 To 0 Step -1
                 Dim it = items(i)
-                Dim w = TextRenderer.MeasureText(it.Item1, Theme.FontSmall).Width
+                Dim w = TextRenderer.MeasureText(it.Item1, Theme.FontSmall.ForScreen(Me)).Width
                 x -= w
-                TextRenderer.DrawText(g, it.Item1, Theme.FontSmall, New Point(CInt(x), CInt(y)), Theme.TextDark)
+                TextRenderer.DrawText(g, it.Item1, Theme.FontSmall.ForScreen(Me), New Point(CInt(x), CInt(y)), Theme.TextDark)
                 x -= 18 * sc
                 If it.Item3 = 1 Then
                     Using p As New Pen(it.Item2, 2.6F * sc)

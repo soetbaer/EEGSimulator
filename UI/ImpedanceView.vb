@@ -215,11 +215,11 @@ Namespace UI
                 Dim txt = If(v < 1, "<1", v.ToString("0", de))
                 ' auf Gelb ist weiße Schrift nicht lesbar -> dunkle Schrift
                 Dim txtCol = If(col = ColOkay, ColorTranslator.FromHtml("#3A2A00"), Color.White)
-                TextRenderer.DrawText(g, txt, Theme.FontSmallBold, New Rectangle(CInt(c.X - rad), CInt(c.Y - rad), CInt(rad * 2), CInt(rad * 2)),
+                TextRenderer.DrawText(g, txt, Theme.FontSmallBold.ForScreen(Me), New Rectangle(CInt(c.X - rad), CInt(c.Y - rad), CInt(rad * 2), CInt(rad * 2)),
                                       txtCol, TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
                 Dim name = Head.Names(i)
-                Dim sz = TextRenderer.MeasureText(g, name, Theme.FontTiny, Size.Empty, TextFormatFlags.NoPadding)
-                TextRenderer.DrawText(g, name, Theme.FontTiny, New Point(CInt(c.X - sz.Width / 2), CInt(c.Y - rad - sz.Height + 1 * Sc)), Theme.TextMuted,
+                Dim sz = TextRenderer.MeasureText(g, name, Theme.FontTiny.ForScreen(Me), Size.Empty, TextFormatFlags.NoPadding)
+                TextRenderer.DrawText(g, name, Theme.FontTiny.ForScreen(Me), New Point(CInt(c.X - sz.Width / 2), CInt(c.Y - rad - sz.Height + 1 * Sc)), Theme.TextMuted,
                                       TextFormatFlags.NoPadding)
             Next
 
@@ -234,7 +234,7 @@ Namespace UI
                 Using b As New SolidBrush(items(i).Item2)
                     g.FillEllipse(b, x, yy + 4 * Sc, 10 * Sc, 10 * Sc)
                 End Using
-                TextRenderer.DrawText(g, items(i).Item1, Theme.FontSmall, New Point(CInt(x + 14 * Sc), CInt(yy)), Theme.TextDark)
+                TextRenderer.DrawText(g, items(i).Item1, Theme.FontSmall.ForScreen(Me), New Point(CInt(x + 14 * Sc), CInt(yy)), Theme.TextDark)
             Next
         End Sub
 
