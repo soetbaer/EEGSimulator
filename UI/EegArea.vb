@@ -4,6 +4,7 @@ Imports System.Diagnostics
 Imports System.Drawing
 Imports System.Windows.Forms
 Imports NeuroSim.Dsp
+Imports NeuroSim.Services
 Imports NeuroSim.Simulation
 Imports NeuroSim.Training
 
@@ -23,6 +24,7 @@ Namespace UI
         Private _filtered As Double()()
         Private _peaks As List(Of Integer)
         Private _ecgRemaining As Double?
+        Private ReadOnly _titles As (Chapter As String, Title As String)()
         Private _lessonIndex As Integer
         Private _lessonMode As Boolean = True
         Private _suspend As Boolean
@@ -70,7 +72,9 @@ Namespace UI
 
         Public Sub New()
             BackColor = Theme.AppBack
-            _left = New LessonPane(_lessons.Select(Function(l) (l.Chapter, l.Title)))
+            _titles = _lessons.Select(Function(l) (l.Chapter, l.Title)).ToArray()
+            _left = New LessonPane(_titles)
+            _lessonIndex = AppSettings.LastLesson(Title, _titles)
             AddHandler _left.ModeChosen, Sub(lessonMode) SetMode(lessonMode)
             AddHandler _left.LessonChosen, Sub(index) ApplyLesson(index)
 
@@ -454,6 +458,7 @@ Namespace UI
 
         Private Sub ApplyLesson(index As Integer)
             If index < 0 OrElse index >= _lessons.Count Then Return
+            If index <> _lessonIndex Then AppSettings.RememberLesson(Title, _titles, index)
             _lessonIndex = index
             _settings = _lessons(index).Preset.Clone()
             _left.SetLesson(index)

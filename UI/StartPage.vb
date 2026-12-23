@@ -69,9 +69,9 @@ Namespace UI
             AddHandler _settings.Resize, Sub() PlaceSettings()
         End Sub
 
-        ''' <summary>Setzt den Fokus auf die Lektionen des ersten Bereichs, damit Enter direkt startet.</summary>
-        Public Sub FocusDefault()
-            _cards(0).FocusLessons()
+        ''' <summary>Setzt den Fokus auf die Lektionen des zuletzt besuchten Bereichs, damit Enter dort weitermacht.</summary>
+        Public Sub FocusDefault(area As AreaPage)
+            _cards.First(Function(c) c.Area Is area).FocusLessons()
         End Sub
 
         ''' <summary>Vor jedem Anzeigen: Lernstand auf den Schaltflächen und Schalterstellungen (auch im Info-Dialog änderbar).</summary>
@@ -108,7 +108,7 @@ Namespace UI
             _tglShow.Font = Theme.FontBold
             _tglShow.Checked = AppSettings.ShowStartPage
             AddHandler _tglShow.CheckedChanged, Sub() AppSettings.ShowStartPage = _tglShow.Checked
-            SetupLabel(_hintShow, "Aus: NeuroSim öffnet direkt Lektion 1. Wieder einschalten im Info-Dialog (F1).", Theme.FontSmall, Theme.TextMuted)
+            SetupLabel(_hintShow, "Aus: NeuroSim öffnet direkt die letzte Lektion. Wieder einschalten im Info-Dialog (F1).", Theme.FontSmall, Theme.TextMuted)
 
             Const supportText As String = "Unterstützen"
             _footer.Text = $"{AppInfo.Name} {AppInfo.VersionText}  ·  © {AppInfo.CopyrightYear} {AppInfo.Developer}  ·  Nur für die Aus- und Weiterbildung, kein Medizinprodukt  ·  {supportText}"
@@ -226,6 +226,11 @@ Namespace UI
         Private Const StimulusMs As Integer = 450
 
         Private ReadOnly _area As AreaPage
+        Public ReadOnly Property Area As AreaPage
+            Get
+                Return _area
+            End Get
+        End Property
         Private Const CurvePoints As Integer = 220
         Private ReadOnly _curve As Single()
         Private ReadOnly _timer As New System.Windows.Forms.Timer() With {.Interval = 15}
@@ -309,7 +314,7 @@ Namespace UI
         End Sub
 
         Public Sub RefreshState()
-            _btnLessons.Text = If(_area.LessonIndex = 0, "Mit Lektion 1 beginnen", $"Weiter mit Lektion {_area.LessonIndex + 1}")
+            _btnLessons.Text = If(_area.LessonIndex = 0, "Mit Lektion 1 beginnen", $"Weiter mit {_area.LessonLabel}")
         End Sub
 
         ''' <summary>Platzbedarf bei dieser Breite, ohne die Kurve.</summary>

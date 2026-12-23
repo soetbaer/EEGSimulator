@@ -33,7 +33,7 @@ Laden Sie NeuroSim nur von der [Release-Seite](https://github.com/soetbaer/EEGSi
 
 ## Bedienung
 
-- Beim Start zeigt NeuroSim eine **Startseite** mit drei Karten nebeneinander (EEG, Neurographie, Evozierte Potentiale). Darunter stehen immer sichtbar die Schalter für die Update-Suche und die Startseite. Dort wählt man zwischen den Lektionen und „Freier Simulator“. Über **Startseite** in der Kopfzeile kommt man jederzeit zurück; solange das Programm läuft, geht es mit „Weiter mit Lektion …“ an derselben Stelle weiter. Ist der Schalter „Startseite beim Start anzeigen“ aus, öffnet NeuroSim künftig direkt Lektion 1. Wieder einschalten lässt sich die Startseite im Info-Dialog (`F1`) im Reiter **Einstellungen**.
+- Beim Start zeigt NeuroSim eine **Startseite** mit drei Karten nebeneinander (EEG, Neurographie, Evozierte Potentiale). Darunter stehen immer sichtbar die Schalter für die Update-Suche und die Startseite. Dort wählt man zwischen den Lektionen und „Freier Simulator“. Über **Startseite** in der Kopfzeile kommt man jederzeit zurück; mit „Weiter mit Lektion …“ geht es an derselben Stelle weiter, auch nach einem Neustart. Ist der Schalter „Startseite beim Start anzeigen“ aus, öffnet NeuroSim künftig direkt die zuletzt angesehene Lektion. Wieder einschalten lässt sich die Startseite im Info-Dialog (`F1`) im Reiter **Einstellungen**.
 - **Erklärung** (`Strg+L`) und **Regler** (`Strg+R`) in der Kopfzeile blenden die linke und die rechte Leiste ein oder aus. In schmalen Fenstern ist immer nur eine der beiden Leisten zu sehen, damit genug Platz für die Kurven bleibt.
 - **Lektionen** (im Bereich EEG 36 Lektionen in sechs Kapiteln: Grundlagen, Verstärker und Impedanz, Verschaltungen, Filter, Provokation: Augen, HV und FS, Darstellung und Praxis): links lesen, rechts ausprobieren. Mit „Weiter“ geht es zur nächsten Lektion. „Lektion zurücksetzen“ stellt den Ausgangszustand wieder her. Ein Klick auf den Kapitelnamen über dem Text öffnet die **Übersicht** aller Kapitel und Lektionen.
 - **Simulator** (Umschalter oben links): Verschaltung, alle Regler und Signal-Bausteine sind frei wählbar.
@@ -75,6 +75,7 @@ Laden Sie NeuroSim nur von der [Release-Seite](https://github.com/soetbaer/EEGSi
 
 - Die Schaltfläche **Info** (oder `F1`) zeigt Entwickler, Quellen, Haftungsausschluss und Lizenz.
 - **Updates:** Ob NeuroSim beim Start nach neuen Versionen sucht, stellt man auf der Startseite ein (Standard: aus). Ohne Zustimmung wird nichts abgefragt. Mit Zustimmung fragt NeuroSim höchstens einmal am Tag die neueste Versionsnummer bei GitHub ab. Gibt es eine neue Version, lädt es zusätzlich deren Versionshinweise und Prüfsumme von GitHub und bietet sie zum Installieren an. Die Auswahl lässt sich im Info-Dialog ändern; dort gibt es auch „Jetzt nach Updates suchen“. Übertragen werden keine Nutzungsdaten; GitHub sieht technisch bedingt die IP-Adresse.
+- **Einstellungen:** NeuroSim merkt sich die Schalter und die zuletzt geöffnete Lektion je Bereich in `%AppData%\NeuroSim\NeuroSim.config` (XML), getrennt für jeden Windows-Benutzer. Die Datei bleibt auf dem Rechner. Wer sie löscht, beginnt wieder mit den Standardwerten und Lektion 1.
 - Beim Aktualisieren lädt NeuroSim die `NeuroSim.exe` aus dem Release, prüft sie (Größe, Dateityp und die SHA-256-Prüfsumme aus `NeuroSim.exe.sha256`) und ersetzt sich selbst. Fehlt die Prüfsumme oder stimmt sie nicht, wird nichts installiert. Liegt die EXE in einem schreibgeschützten Ordner, verweist der Dialog auf die Release-Seite.
 - **Für Administratoren:** Die Update-Funktion (Suche und Selbst-Update) lässt sich ganz abschalten, entweder durch eine leere Datei `NeuroSim.noupdate` im Ordner der EXE oder durch den Registry-Wert `DisableUpdate` = `1` unter `HKEY_LOCAL_MACHINE\Software\Policies\NeuroSim`. Der Info-Dialog zeigt dann „vom Administrator abgeschaltet“.
 
@@ -113,7 +114,7 @@ Bei jedem Push baut GitHub Actions (`.github/workflows/ci.yml`) die Anwendung un
 | `Dsp/` | Filter (Hochpass/Tiefpass/Notch), FFT, EKG-Template-Subtraktion |
 | `Simulation/` | Generator des simulierten EEG an den 21 Elektroden (`EegSimulator.vb`), Elektroden und ihre Lage (`Head.vb`), Verschaltungen (`Montage.vb`); Nerven mit Orten und Grenzwerten (`Nerves.vb`), Reizantworten (`NerveSimulator.vb`); evozierte Potentiale (`VepSimulator.vb`, `SepSimulator.vb`, `MepSimulator.vb`, `EvokedIntroSimulator.vb`, Rechenhelfer `EvokedMath.vb`) |
 | `Training/` | Einstellungen, Lektionstexte (`LessonCatalog.vb`), Live-Erklärungen (`Explainer.vb`); Neurographie: `NerveLessons.vb`, Messwerte und Erklärungen `NerveReport.vb`; evozierte Potentiale: je Abschnitt `…Lessons.vb` und `…Report.vb` (`EvokedIntro`, `Vep`, `Sep`, `Mep`) |
-| `Services/` | Update-Funktion, Programminformationen, Texte für Quellen und Haftungsausschluss |
+| `Services/` | Update-Funktion, gespeicherte Einstellungen (`AppSettings.vb`), Programminformationen, Texte für Quellen und Haftungsausschluss |
 | `Assets/` | Logo (`logo.svg`) und Programm-Icon |
 | `docs/` | Projektseite für GitHub Pages (`index.html`) und die Screenshots |
 | `Tests/` | Automatische Tests (xUnit) |
