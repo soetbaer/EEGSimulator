@@ -58,7 +58,7 @@ Namespace Training
                 InfoBlock.Bullet("Die Wellen sind kleiner als 1 µV. Man braucht etwa **2000 Klicks**."),
                 InfoBlock.Bullet("Positiv zeigt hier nach **oben**. Das ist die Ausnahme."),
                 InfoBlock.Tip("Vorher das Gehör prüfen: Ohrenschmalz oder Schwerhörigkeit verändern die Kurve."),
-                InfoBlock.TryIt("Stellen Sie im Reiter »Gerät« nur 100 Mittelungen ein. Welche Welle bleibt am längsten sichtbar?")})
+                InfoBlock.TryIt("Stellen Sie im Reiter »Gerät« nur 100 Mittelungen ein. Welche Welle bleibt am längsten sichtbar? Mehr dazu im Abschnitt **AEP** oben in der Leiste.")})
             add(C2, "SEP: über einen Nerv", Lesson.TabLead, Preset(EvokedKind.Somatosensory), {
                 InfoBlock.Para("**Somatosensibel evozierte Potentiale** prüfen die Gefühlsbahn. Man reizt einen Nerv am Handgelenk oder am Innenknöchel mit kurzen Stromstößen."),
                 InfoBlock.Bullet("**Arm:** N20 nach etwa 20 ms"),

@@ -57,7 +57,8 @@ Weil die EXE nicht signiert ist, zeigt Windows beim ersten Start eventuell den H
 
 ### Evozierte Potentiale
 
-- Fünf Abschnitte in der Leiste unter der Kopfzeile: **Einleitung** (was evozierte Potentiale sind, welche Arten es gibt, worauf zu achten ist), **VEP**, **SEP Arme**, **SEP Beine** und **MEP**. Jeder Abschnitt hat eigene Kapitel und einen eigenen Simulator. AEP kommen nur in der Einleitung vor.
+- Sechs Abschnitte in der Leiste unter der Kopfzeile: **Einleitung** (was evozierte Potentiale sind, welche Arten es gibt, worauf zu achten ist), **VEP**, **AEP**, **SEP Arme**, **SEP Beine** und **MEP**. Jeder Abschnitt hat eigene Kapitel und einen eigenen Simulator.
+- **AEP:** 26 Lektionen vom Klick bis zum Befund. Das Bild zeigt Kopfhörer, Elektroden und die Hörbahn mit den Orten der Wellen I, III und V. Hörschwelle, Lautstärke (dB HL oder dB SPL), Rauschen auf dem Gegenohr, Sog und Druck sowie Reizseite und Gegenseite lassen sich ausprobieren. Positiv zeigt nach oben.
 - **SEP:** N. medianus und N. tibialis mit 1, 2, 3 oder 4 Kanälen. Zu jeder Kanalzahl gibt es ein Kapitel mit Warum, Wann, Wo und Wie. Das Bild zeigt den Weg des Signals und den Ort jeder Elektrode, die Kurven darunter tragen dieselbe Farbe.
 - **MEP:** Handmuskel und Schienbeinmuskel, Spulenlage, Reizstärke und Anspannung; die Zeiten von Gehirn und Wurzel ergeben die zentralmotorische Leitungszeit.
 - **VEP** (Schachbrett-Musterumkehr): 20 Lektionen von der Ableitung über Raum, Monitor und Mitarbeit bis zu eigenen Normwerten und Befunden.

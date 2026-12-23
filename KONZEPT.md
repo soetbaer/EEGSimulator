@@ -296,7 +296,7 @@ Wo sich Quellen widersprechen, gilt die DGKN: Der ISCEV-Standard zeigt positiv n
 
 ### Didaktischer Aufbau
 
-Der Bereich ist in fünf Abschnitte geteilt: Einleitung, VEP, SEP Arme, SEP Beine, MEP. Die Einleitung klärt, was evozierte Potentiale sind, welche Arten es gibt und worauf bei allen zu achten ist. Akustisch evozierte Potentiale kommen dort als Verfahren vor, haben aber noch keinen eigenen Abschnitt.
+Der Bereich ist in sechs Abschnitte geteilt: Einleitung, VEP, AEP, SEP Arme, SEP Beine, MEP. Die Einleitung klärt, was evozierte Potentiale sind, welche Arten es gibt und worauf bei allen zu achten ist. Die AEP stehen in Kapitel 8.
 
 Die SEP wachsen Kanal für Kanal. Zu jeder Kanalzahl von 1 bis 4 gibt es ein eigenes Kapitel mit denselben Fragen: Warum, wann, wo und wie? Jeder zusätzliche Kanal beantwortet eine Frage, die der vorige offenließ. Am Ende steht die Suche nach dem Ort der Störung mit allen Kanälen und ein Übungsfall mit technischen Fehlern.
 
@@ -329,7 +329,6 @@ Die DGKN empfiehlt am Arm vier Kanäle und mindestens zwei, am Bein zwei. Ein ei
 | MEP: Schwelle 50 µV bei der Hälfte der Reize, Messung mit 130 % der Schwelle, Anspannung 10 bis 20 %, mindestens 5 Antworten, Seitenunterschied Arm unter 2 ms und Bein unter 3,5 ms, Amplitude mindestens 20 % der Muskelantwort, Kontraindikationen | Leitlinien Klinische Neurophysiologie, 2014, Kapitel A-7 |
 | MEP: Zielgebiet der Hand seitlich von Cz bei C3'/C4', gegenüber dem Muskel. Startpunkt aus der Praxis; NeuroNavi nennt 5 cm seitlich von Cz, Baum C3/C4 (4 bis 5 cm seitlich, 1 cm vor Cz). Schmetterlingsspule mit der Mitte, Rundspule mit der Windung darüber | Leitlinien 2014, Kapitel A-7 (Windung); Baum 2013; Milnik 2012; NeuroNavi |
 | MEP: Grenzwerte für 30 bis 59 Jahre (M. interosseus dorsalis I und M. tibialis anterior) | Kloten, zitiert in Milnik 2012 |
-| AEP: 10 bis 15 Klicks je Sekunde, um 2000 Mittelungen, 10 ms, positiv nach oben | Leitlinien Klinische Neurophysiologie, 2014 |
 
 Wo NeuroNavi (Nihon Kohden) abweicht, etwa beim Beckenkamm der Gegenseite, bei Fpz statt Fz am Bein oder mit 120 % der Schwelle beim MEP, bleibt es bei der DGKN.
 
@@ -339,3 +338,37 @@ Wo NeuroNavi (Nihon Kohden) abweicht, etwa beim Beckenkamm der Gegenseite, bei F
 - Form der Antwort, Rauschen, Reizschwellen, Wirkung von Kälte und Ausmaß der Befunde sind Modellannahmen.
 - Reiz am Bein beidseits, die Facilitation beim MEP und die Innervationspause (Silent period) sind nur vereinfacht oder gar nicht abgebildet.
 - Die Zeichnungen sind nicht maßstäblich.
+
+## 8. Evozierte Potentiale: AEP
+
+### Didaktischer Aufbau
+
+Fünf Kapitel mit 26 Lektionen: Vom Klick zur Kurve, Vorbereiten, Der richtige Reiz, Aufzeichnen und auswerten, Befunde erkennen. Im Mittelpunkt stehen die Fragen, an denen AEP im Alltag scheitern: Hört das Ohr überhaupt genug, sitzt der Kopfhörer richtig, hört das andere Ohr mit? Erst danach folgt die Deutung. Das Bild zeigt den Weg vom Ohr zum Mittelhirn. Stationen, deren Welle fehlt, werden grau.
+
+### Simulationsmodell
+
+- **Kurve:** Summe von fünf glockenförmigen Wellen, Reizartefakt und Rauschen, gefiltert mit Hoch- und Tiefpass. Zwei unabhängige Durchgänge, gemessen wird am Mittelwert. Eine Welle gilt nur als erkennbar, wenn sie über dem Rauschen liegt.
+- **Reizstärke:** Es zählt, was über der Hörschwelle ankommt. Je leiser, desto später und kleiner; Welle V verschwindet zuletzt.
+- **Reizart:** Das Reizartefakt kehrt sich zwischen Sog und Druck um und hebt sich in der Summe auf. Welle IV und V trennen sich unter Sog besser.
+- **Überhören:** Der Klick erreicht das Gegenohr abgeschwächt über den Knochen. Rauschen verdeckt ihn.
+- **Befunde:** Schallleitung wirkt wie ein leiserer Reiz. Störungen an Hörnerv und Hirnstamm verlängern I–III oder III–V. Ausfälle löschen alle Wellen oberhalb des Orts.
+
+### Quellen der Werte
+
+| Wert | Quelle |
+|---|---|
+| Mastoid der Reizseite gegen Cz, Erde Fz, unter 5 kΩ, Filter höchstens 100 bis 200 und mindestens 3000 Hz, 10 oder 20 ms, 10 bis 15 Klicks je Sekunde (ungerade), 2000 Mittelungen und Wiederholung (0,1 ms, 20 %), 60 bis 70 dB über der Hörschwelle, höchstens 100 dB, Sog und Druck getrennt, 0 dB HL ≈ 24 dB SPL, Formvarianten, Einfluss der Temperatur | Leitlinien Klinische Neurophysiologie, 2014; Weise et al., 2021 (DGKN) |
+| V bis 6,4 ms (Seite 0,5), I–III 2,5, III–V 2,4, I–V 4,5 ms (Seite je 0,5), V/I über 0,5 | SOP Akustisch evozierte Potenziale, Klin Neurophysiol 2019 (nach Pratt 1999) |
+| I bis 2,2 ms (Seite 0,3), III bis 4,5 ms (Seite 0,4) | FND-Skript 2022 |
+| Latenz je Reizstärke, Vertäubung 30 bis 40 dB leiser | Milnik 2012; Baum 2013 |
+
+Wo sich Quellen widersprechen: Für V/I nennen Milnik und das FND-Skript am Mastoid mehr als 1, die SOP 0,5; NeuroSim verwendet 0,5. Beim Rauschen auf dem Gegenohr nennt die DGKN 20 dB unter dem Klick, die SOP 40 dB, Bücher 30 bis 40 dB; NeuroSim beginnt mit 30 dB und lässt 20 bis 40 dB zu. Als Höchstwert gelten 100 dB (DGKN), die SOP rät zu 90 dB.
+
+Mit NeuroNavi (Nihon Kohden) stimmen Elektroden, Polung, Kopfhörerfarben, Klickdauer, Ursprung der Wellen und die mittleren Abstände überein. Nach dessen Beispielwerten richtet sich, wie stark sich die Wellen bei leisem Klick verspäten (40 dB). NeuroNavi reizt mit 80 bis 90 dB und 10 Klicks je Sekunde, filtert ab 50 Hz, rechnet mit 30 statt 24 dB zwischen HL und SPL; hier bleibt es bei der DGKN.
+
+### Bewusste Vereinfachungen
+
+- Nur frühe AEP mit Klicks bei Erwachsenen. Mittlere und späte AEP, Tonimpulse und Säuglinge sind nicht enthalten.
+- Der Einfluss von Alter und Geschlecht ist nicht berücksichtigt.
+- Hörschwellen, Knochenleitung, Rauschen, Wirkung von Kälte und Ausmaß der Befunde sind Modellannahmen.
+- Der Ablauf beim irreversiblen Hirnfunktionsausfall ist nicht nachgebildet. Die Lektion erklärt nur, was AEP dort zeigen können.
