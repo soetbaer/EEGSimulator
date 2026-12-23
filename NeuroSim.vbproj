@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>NeuroSim</RootNamespace>
     <AssemblyName>NeuroSim</AssemblyName>
@@ -22,6 +22,8 @@
     <ApplicationIcon>Assets/NeuroSim.ico</ApplicationIcon>
     <!-- erlaubt das Bauen auch auf Nicht-Windows-Systemen (z. B. CI); auf Windows ohne Wirkung -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- WFO1000 betrifft nur den Formular-Designer. Die Oberfläche ist hier vollständig im Code aufgebaut. -->
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

@@ -4,7 +4,7 @@
 
 **EEG, Neurographie und evozierte Potentiale am Simulator verstehen.**
 
-NeuroSim ist eine interaktive Schulungsanwendung (VB.NET, WinForms, .NET 8) für Medizinische Technologinnen und Technologen für Funktionsdiagnostik (MTF) und weiteres Fachpersonal in der Neurophysiologie.
+NeuroSim ist eine interaktive Schulungsanwendung (VB.NET, WinForms, .NET 10) für Medizinische Technologinnen und Technologen für Funktionsdiagnostik (MTF) und weiteres Fachpersonal in der Neurophysiologie.
 Im Bereich **Neurographie** reizt man sechs Standardnerven (Medianus, Ulnaris, Radialis, Peronaeus, Tibialis, Suralis), misst F-Wellen, setzt Latenzmarker und vergleicht die Messwerte mit Grenzwerten.
 Der Bereich **Evozierte Potentiale** beginnt mit einer Einleitung und führt dann durch VEP, SEP der Arme, SEP der Beine (je 1 bis 4 Kanäle) und MEP: richtig reizen, ableiten, mitteln, ausmessen und den Ort einer Störung finden.
 Im Bereich **EEG** zeigt sie an simulierten Kurven, wie die Aufnahmekette arbeitet und wie sich diese Einstellungen auswirken:
@@ -77,7 +77,7 @@ Laden Sie NeuroSim nur von der [Release-Seite](https://github.com/soetbaer/EEGSi
 
 ## Bauen und Starten
 
-Voraussetzung ist Visual Studio 2022 (Workload „.NET-Desktopentwicklung“) oder das .NET 8 SDK unter Windows.
+Voraussetzung ist Visual Studio 2026 (Workload „.NET-Desktopentwicklung“) oder das .NET 10 SDK unter Windows.
 
 ```
 dotnet run
@@ -91,7 +91,7 @@ Eine einzelne EXE ohne .NET-Installation auf dem Schulungsrechner erzeugen:
 dotnet publish NeuroSim.vbproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none
 ```
 
-Die EXE liegt danach in `bin\Release\net8.0-windows\win-x64\publish\`.
+Die EXE liegt danach in `bin\Release\net10.0-windows\win-x64\publish\`.
 
 ## Tests und CI
 
