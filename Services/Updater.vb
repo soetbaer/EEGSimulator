@@ -6,6 +6,7 @@ Imports System.Net.Http
 Imports System.Reflection
 Imports System.Security.Cryptography
 Imports System.Text.Json
+Imports System.Threading
 
 Namespace Services
 
@@ -75,7 +76,7 @@ Namespace Services
         Public Property PageUrl As String = AppInfo.ReleasesUrl
         ''' <summary>Download-Adresse der EXE oder Nothing, wenn das Release keine EXE enthält.</summary>
         Public Property DownloadUrl As String
-        ''' <summary>SHA-256-Prüfsumme der EXE (hex), sofern dem Release eine .sha256-Datei beiliegt.</summary>
+        ''' <summary>SHA-256-Prüfsumme der EXE (hex) aus der .sha256-Datei des Releases. Ohne sie wird nicht installiert.</summary>
         Public Property Sha256 As String
         Public Property IsNewer As Boolean
 
@@ -84,6 +85,15 @@ Namespace Services
                 Return $"{Version.Major}.{Version.Minor}.{Math.Max(0, Version.Build)}"
             End Get
         End Property
+    End Class
+
+    ''' <summary>Die Echtheit eines Updates ließ sich nicht bestätigen. Die Datei darf nicht verwendet werden.</summary>
+    Public NotInheritable Class UpdateVerificationException
+        Inherits Exception
+
+        Public Sub New(message As String)
+            MyBase.New(message)
+        End Sub
     End Class
 
     ''' <summary>
@@ -108,6 +118,11 @@ Namespace Services
         Public Const DisableFileName As String = "NeuroSim.noupdate"
         ''' <summary>Registry-Schlüssel (HKEY_LOCAL_MACHINE) mit dem Wert DisableUpdate = 1.</summary>
         Public Const PolicyKey As String = "Software\Policies\NeuroSim"
+
+        ' Grenzen für die heruntergeladene EXE (zurzeit etwa 72 MB) und längste Pause ohne neue Daten
+        Private Const MinExeBytes As Long = 1000000
+        Private Const MaxExeBytes As Long = 500000000
+        Private Shared ReadOnly StallTimeout As TimeSpan = TimeSpan.FromSeconds(60)
 
         Private Sub New()
         End Sub
@@ -296,15 +311,8 @@ Namespace Services
             End Using
             If info Is Nothing OrElse Not info.IsNewer Then Return info
 
-            ' Prüfsumme, sofern dem Release eine Datei NeuroSim.exe.sha256 beiliegt
-            Try
-                Using client = NewClient(10)
-                    Using resp = Await client.GetAsync(info.DownloadUrl & ".sha256")
-                        If resp.IsSuccessStatusCode Then info.Sha256 = ParseSha256(Await resp.Content.ReadAsStringAsync())
-                    End Using
-                End Using
-            Catch
-            End Try
+            ' Prüfsumme der EXE. Ohne sie verweigert DownloadAndInstallAsync die Installation.
+            info.Sha256 = Await FetchSha256Async(info.DownloadUrl)
 
             ' Versionshinweise, auch der übersprungenen Versionen. Fehler sind hier unkritisch.
             Try
@@ -320,6 +328,70 @@ Namespace Services
             Catch
             End Try
             Return info
+        End Function
+
+        ''' <summary>Lädt die Prüfsumme zur EXE (NeuroSim.exe.sha256 im selben Release) oder gibt Nothing zurück.</summary>
+        Private Shared Async Function FetchSha256Async(downloadUrl As String) As Task(Of String)
+            Try
+                Using client = NewClient(10)
+                    Using resp = Await client.GetAsync(downloadUrl & ".sha256")
+                        If resp.IsSuccessStatusCode Then Return ParseSha256(Await resp.Content.ReadAsStringAsync())
+                    End Using
+                End Using
+            Catch
+            End Try
+            Return Nothing
+        End Function
+
+        ''' <summary>
+        ''' Lädt eine EXE nach targetPath und prüft Größe, Dateityp und SHA-256-Prüfsumme.
+        ''' Schlägt etwas fehl oder wird abgebrochen, bleibt keine Datei zurück.
+        ''' </summary>
+        Public Shared Async Function DownloadVerifiedAsync(client As HttpClient, url As String, expectedSha256 As String, targetPath As String,
+                                                           progress As IProgress(Of Double), cancel As CancellationToken) As Task
+            Dim expected = ParseSha256(expectedSha256)
+            If expected Is Nothing Then Throw New UpdateVerificationException("Zur neuen Version fehlt eine gültige Prüfsumme.")
+            Try
+                Dim done As Long = 0
+                Dim first(1) As Byte
+                Dim actual As String
+                ' HttpClient.Timeout gilt nur bis zu den Kopfzeilen, deshalb überwacht "stall" jeden Lesevorgang
+                Using stall = CancellationTokenSource.CreateLinkedTokenSource(cancel), hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256)
+                    Try
+                        Using resp = Await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, stall.Token)
+                            resp.EnsureSuccessStatusCode()
+                            Dim total = resp.Content.Headers.ContentLength
+                            Using src = Await resp.Content.ReadAsStreamAsync(stall.Token), dst = New FileStream(targetPath, FileMode.Create, FileAccess.Write, FileShare.None)
+                                Dim buffer(81919) As Byte
+                                While True
+                                    stall.CancelAfter(StallTimeout)
+                                    Dim n = Await src.ReadAsync(buffer.AsMemory(0, buffer.Length), stall.Token)
+                                    If n <= 0 Then Exit While
+                                    For i = 0 To n - 1
+                                        If done + i >= first.Length Then Exit For
+                                        first(CInt(done + i)) = buffer(i)
+                                    Next
+                                    done += n
+                                    If done > MaxExeBytes Then Throw New InvalidDataException("Die heruntergeladene Datei ist zu groß.")
+                                    hash.AppendData(buffer, 0, n)
+                                    Await dst.WriteAsync(buffer.AsMemory(0, n), stall.Token)
+                                    If progress IsNot Nothing AndAlso total.HasValue AndAlso total.Value > 0 Then progress.Report(done / CDbl(total.Value))
+                                End While
+                            End Using
+                        End Using
+                    Catch ex As OperationCanceledException When Not cancel.IsCancellationRequested
+                        Throw New TimeoutException("Der Download ist stehen geblieben.")
+                    End Try
+                    actual = Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant()
+                End Using
+                cancel.ThrowIfCancellationRequested()
+                If done < MinExeBytes Then Throw New InvalidDataException("Die heruntergeladene Datei ist unvollständig.")
+                If first(0) <> AscW("M"c) OrElse first(1) <> AscW("Z"c) Then Throw New InvalidDataException("Die heruntergeladene Datei ist kein Windows-Programm.")
+                If actual <> expected Then Throw New UpdateVerificationException("Die Prüfsumme der heruntergeladenen Datei stimmt nicht.")
+            Catch
+                TryDelete(targetPath)
+                Throw
+            End Try
         End Function
 
         Private Shared ReadOnly Property ExePath As String
@@ -343,7 +415,7 @@ Namespace Services
         ''' Rückgabe True: Die neue Version ist gestartet, diese Instanz muss beendet werden.
         ''' Rückgabe False: Die neue Version ist installiert, ließ sich aber nicht starten.
         ''' </summary>
-        Public Shared Async Function DownloadAndInstallAsync(info As UpdateInfo, progress As IProgress(Of Double)) As Task(Of Boolean)
+        Public Shared Async Function DownloadAndInstallAsync(info As UpdateInfo, progress As IProgress(Of Double), cancel As CancellationToken) As Task(Of Boolean)
             If info Is Nothing OrElse String.IsNullOrEmpty(info.DownloadUrl) Then Throw New InvalidOperationException("Das Release enthält keine EXE-Datei.")
             If DisabledByAdministrator Then Throw New InvalidOperationException("Die Update-Funktion wurde vom Administrator abgeschaltet.")
             If Not CanSelfUpdate Then Throw New InvalidOperationException("Die Anwendung läuft im Entwicklungsmodus und kann sich nicht selbst ersetzen.")
@@ -351,40 +423,14 @@ Namespace Services
             Dim newPath = exe & ".new"
             Dim oldPath = exe & ".old"
 
-            Using client = NewClient(600)
-                Using resp = Await client.GetAsync(info.DownloadUrl, HttpCompletionOption.ResponseHeadersRead)
-                    resp.EnsureSuccessStatusCode()
-                    Dim total = resp.Content.Headers.ContentLength
-                    Using src = Await resp.Content.ReadAsStreamAsync(), dst = New FileStream(newPath, FileMode.Create, FileAccess.Write, FileShare.None)
-                        Dim buffer(81919) As Byte
-                        Dim done As Long = 0
-                        While True
-                            Dim n = Await src.ReadAsync(buffer.AsMemory(0, buffer.Length))
-                            If n <= 0 Then Exit While
-                            Await dst.WriteAsync(buffer.AsMemory(0, n))
-                            done += n
-                            If progress IsNot Nothing AndAlso total.HasValue AndAlso total.Value > 0 Then progress.Report(done / CDbl(total.Value))
-                        End While
-                    End Using
-                End Using
-            End Using
+            ' Ohne Prüfsumme wird nichts installiert. Fehlte sie bei der Suche (z. B. Netzstörung), jetzt noch einmal versuchen.
+            Dim sha = info.Sha256
+            If String.IsNullOrEmpty(sha) Then sha = Await FetchSha256Async(info.DownloadUrl)
+            If String.IsNullOrEmpty(sha) Then Throw New UpdateVerificationException("Die Prüfsumme der neuen Version ließ sich nicht laden.")
 
-            ' Prüfen: plausible Größe, Windows-Programm, ggf. Prüfsumme
-            Try
-                Dim fi As New FileInfo(newPath)
-                If fi.Length < 1000000 Then Throw New InvalidDataException("Die heruntergeladene Datei ist unvollständig.")
-                Using fs = File.OpenRead(newPath)
-                    If fs.ReadByte() <> AscW("M"c) OrElse fs.ReadByte() <> AscW("Z"c) Then Throw New InvalidDataException("Die heruntergeladene Datei ist kein Windows-Programm.")
-                    If Not String.IsNullOrEmpty(info.Sha256) Then
-                        fs.Position = 0
-                        Dim hash = Convert.ToHexString(SHA256.HashData(fs)).ToLowerInvariant()
-                        If hash <> info.Sha256 Then Throw New InvalidDataException("Die Prüfsumme der heruntergeladenen Datei stimmt nicht.")
-                    End If
-                End Using
-            Catch
-                TryDelete(newPath)
-                Throw
-            End Try
+            Using client = NewClient(60)
+                Await DownloadVerifiedAsync(client, info.DownloadUrl, sha, newPath, progress, cancel)
+            End Using
 
             ' Austauschen: Eine laufende EXE darf unter Windows umbenannt werden
             TryDelete(oldPath)

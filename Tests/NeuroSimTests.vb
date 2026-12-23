@@ -502,6 +502,95 @@ Public Class NeuroSimTests
         Assert.Null(Updater.ParseSha256(New String("z"c, 64)))
     End Sub
 
+    ''' <summary>Liefert ohne Netzwerk immer dieselbe Antwort.</summary>
+    Private NotInheritable Class FakeHandler
+        Inherits Net.Http.HttpMessageHandler
+
+        Private ReadOnly _data As Byte()
+        Private ReadOnly _status As Net.HttpStatusCode
+
+        Public Sub New(data As Byte(), Optional status As Net.HttpStatusCode = Net.HttpStatusCode.OK)
+            _data = data
+            _status = status
+        End Sub
+
+        Protected Overrides Function SendAsync(request As Net.Http.HttpRequestMessage, cancellationToken As Threading.CancellationToken) As Task(Of Net.Http.HttpResponseMessage)
+            Return Task.FromResult(New Net.Http.HttpResponseMessage(_status) With {.Content = New Net.Http.ByteArrayContent(_data)})
+        End Function
+    End Class
+
+    Private Shared Function FakeExe(Optional size As Integer = 1200000) As Byte()
+        Dim data(size - 1) As Byte
+        data(0) = CByte(AscW("M"c))
+        data(1) = CByte(AscW("Z"c))
+        Return data
+    End Function
+
+    Private Shared Function HashOf(data As Byte()) As String
+        Return Convert.ToHexString(Security.Cryptography.SHA256.HashData(data))
+    End Function
+
+    ''' <summary>Führt den Download gegen eine vorgegebene Antwort aus. Rückgabe: Fehler (oder Nothing) und ob die Zieldatei existiert.</summary>
+    Private Shared Async Function TryDownload(data As Byte(), sha As String, Optional status As Net.HttpStatusCode = Net.HttpStatusCode.OK,
+                                              Optional cancelled As Boolean = False) As Task(Of (Fehler As Exception, DateiDa As Boolean))
+        Dim target = IO.Path.Combine(IO.Path.GetTempPath(), "NeuroSim-Test-" & Guid.NewGuid().ToString("N"))
+        Try
+            Dim err As Exception = Nothing
+            Using client As New Net.Http.HttpClient(New FakeHandler(data, status))
+                Try
+                    Await Updater.DownloadVerifiedAsync(client, "https://example.invalid/NeuroSim.exe", sha, target, Nothing, New Threading.CancellationToken(cancelled))
+                Catch ex As Exception
+                    err = ex
+                End Try
+            End Using
+            Return (err, IO.File.Exists(target))
+        Finally
+            IO.File.Delete(target)
+        End Try
+    End Function
+
+    <Fact>
+    Public Async Function Download_mit_passender_Pruefsumme_wird_angenommen() As Task
+        Dim data = FakeExe()
+        Dim r = Await TryDownload(data, HashOf(data))
+        Assert.Null(r.Fehler)
+        Assert.True(r.DateiDa)
+    End Function
+
+    <Theory>
+    <InlineData(Nothing)>
+    <InlineData("")>
+    <InlineData("keine Prüfsumme")>
+    <InlineData("0000000000000000000000000000000000000000000000000000000000000000")>
+    Public Async Function Download_ohne_oder_mit_falscher_Pruefsumme_wird_verworfen(sha As String) As Task
+        Dim r = Await TryDownload(FakeExe(), sha)
+        Assert.IsType(Of UpdateVerificationException)(r.Fehler)
+        Assert.False(r.DateiDa)
+    End Function
+
+    <Fact>
+    Public Async Function Download_unvollstaendig_oder_kein_Programm_wird_verworfen() As Task
+        Dim small = FakeExe(1000)
+        Dim r = Await TryDownload(small, HashOf(small))
+        Assert.IsType(Of IO.InvalidDataException)(r.Fehler)
+        Assert.False(r.DateiDa)
+        Dim noExe(1199999) As Byte
+        r = Await TryDownload(noExe, HashOf(noExe))
+        Assert.IsType(Of IO.InvalidDataException)(r.Fehler)
+        Assert.False(r.DateiDa)
+    End Function
+
+    <Fact>
+    Public Async Function Download_Serverfehler_und_Abbruch_hinterlassen_keine_Datei() As Task
+        Dim data = FakeExe()
+        Dim r = Await TryDownload(data, HashOf(data), Net.HttpStatusCode.NotFound)
+        Assert.IsType(Of Net.Http.HttpRequestException)(r.Fehler)
+        Assert.False(r.DateiDa)
+        r = Await TryDownload(data, HashOf(data), cancelled:=True)
+        Assert.IsAssignableFrom(Of OperationCanceledException)(r.Fehler)
+        Assert.False(r.DateiDa)
+    End Function
+
     Private Const ReleasesJson As String =
         "[{""tag_name"":""1.0.3"",""draft"":false,""prerelease"":false,""body"":""Kurz gesagt.\r\n\r\n## Neu\r\n- **Neues Kapitel:** Text mit `Code`.\r\n\r\n## Installation\r\n`NeuroSim.exe` herunterladen.\r\n\r\n## Hinweis\r\nKein Medizinprodukt.""}," &
         "{""tag_name"":""1.0.4-beta"",""draft"":false,""prerelease"":true,""body"":""## Neu\n- Vorschau""}," &
