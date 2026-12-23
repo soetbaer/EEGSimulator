@@ -122,6 +122,9 @@ Namespace Services
         ' Grenzen für die heruntergeladene EXE (zurzeit etwa 72 MB) und längste Pause ohne neue Daten
         Private Const MinExeBytes As Long = 1000000
         Private Const MaxExeBytes As Long = 500000000
+        ' Grenzen für Textantworten: Die Prüfsummen-Datei ist nur eine Zeile lang
+        Private Const MaxSmallFileBytes As Long = 4096
+        Private Const MaxNotesBytes As Long = 5000000
         Private Shared ReadOnly StallTimeout As TimeSpan = TimeSpan.FromSeconds(60)
 
         Private Sub New()
@@ -288,9 +291,10 @@ Namespace Services
             End Get
         End Property
 
-        Private Shared Function NewClient(timeoutSeconds As Integer, Optional followRedirects As Boolean = True) As HttpClient
+        Private Shared Function NewClient(timeoutSeconds As Integer, Optional followRedirects As Boolean = True,
+                                          Optional maxTextBytes As Long = MaxSmallFileBytes) As HttpClient
             Dim handler As New HttpClientHandler With {.AllowAutoRedirect = followRedirects}
-            Dim c As New HttpClient(handler) With {.Timeout = TimeSpan.FromSeconds(timeoutSeconds)}
+            Dim c As New HttpClient(handler) With {.Timeout = TimeSpan.FromSeconds(timeoutSeconds), .MaxResponseContentBufferSize = maxTextBytes}
             c.DefaultRequestHeaders.UserAgent.ParseAdd("NeuroSim-Updater")
             Return c
         End Function
@@ -316,7 +320,7 @@ Namespace Services
 
             ' Versionshinweise, auch der übersprungenen Versionen. Fehler sind hier unkritisch.
             Try
-                Using client = NewClient(10)
+                Using client = NewClient(10, maxTextBytes:=MaxNotesBytes)
                     client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json")
                     Using resp = Await client.GetAsync(ApiReleasesUrl)
                         If resp.IsSuccessStatusCode Then
@@ -351,6 +355,8 @@ Namespace Services
                                                            progress As IProgress(Of Double), cancel As CancellationToken) As Task
             Dim expected = ParseSha256(expectedSha256)
             If expected Is Nothing Then Throw New UpdateVerificationException("Zur neuen Version fehlt eine gültige Prüfsumme.")
+            ' Immer eine neue Datei anlegen, nie in eine schon vorhandene (womöglich fremde oder verknüpfte) schreiben
+            TryDelete(targetPath)
             Try
                 Dim done As Long = 0
                 Dim first(1) As Byte
@@ -361,7 +367,7 @@ Namespace Services
                         Using resp = Await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, stall.Token)
                             resp.EnsureSuccessStatusCode()
                             Dim total = resp.Content.Headers.ContentLength
-                            Using src = Await resp.Content.ReadAsStreamAsync(stall.Token), dst = New FileStream(targetPath, FileMode.Create, FileAccess.Write, FileShare.None)
+                            Using src = Await resp.Content.ReadAsStreamAsync(stall.Token), dst = New FileStream(targetPath, FileMode.CreateNew, FileAccess.Write, FileShare.None)
                                 Dim buffer(81919) As Byte
                                 While True
                                     stall.CancelAfter(StallTimeout)
@@ -421,7 +427,6 @@ Namespace Services
             If Not CanSelfUpdate Then Throw New InvalidOperationException("Die Anwendung läuft im Entwicklungsmodus und kann sich nicht selbst ersetzen.")
             Dim exe = ExePath
             Dim newPath = exe & ".new"
-            Dim oldPath = exe & ".old"
 
             ' Ohne Prüfsumme wird nichts installiert. Fehlte sie bei der Suche (z. B. Netzstörung), jetzt noch einmal versuchen.
             Dim sha = info.Sha256
@@ -432,23 +437,43 @@ Namespace Services
                 Await DownloadVerifiedAsync(client, info.DownloadUrl, sha, newPath, progress, cancel)
             End Using
 
-            ' Austauschen: Eine laufende EXE darf unter Windows umbenannt werden
-            TryDelete(oldPath)
-            File.Move(exe, oldPath)
+            ' Die Sperre bleibt bis nach dem Start bestehen, damit genau die geprüfte Datei startet
+            Using ReplaceVerified(exe, newPath, sha)
+                Try
+                    Process.Start(New ProcessStartInfo(exe) With {.UseShellExecute = True})
+                Catch
+                    Return False
+                End Try
+            End Using
+            Return True
+        End Function
+
+        ''' <summary>
+        ''' Setzt newPath an die Stelle von exe (die alte Datei wird zu ".old") und prüft die eingesetzte Datei noch einmal
+        ''' auf der Platte. Die Rückgabe hält sie gegen Ändern, Löschen und Umbenennen gesperrt. Stimmt sie nicht, etwa weil
+        ''' ein anderes Programm sie nach dem Download ausgetauscht hat, kommt die alte Datei zurück.
+        ''' </summary>
+        Public Shared Function ReplaceVerified(exe As String, newPath As String, expectedSha256 As String) As FileStream
+            Dim oldPath = exe & ".old"
+            Dim lock As FileStream = Nothing
+            Dim moved = False
             Try
+                ' Eine laufende EXE darf unter Windows umbenannt werden
+                TryDelete(oldPath)
+                File.Move(exe, oldPath)
+                moved = True
                 File.Move(newPath, exe)
+                lock = New FileStream(exe, FileMode.Open, FileAccess.Read, FileShare.Read)
+                If Convert.ToHexString(SHA256.HashData(lock)).ToLowerInvariant() <> expectedSha256 Then
+                    Throw New UpdateVerificationException("Die heruntergeladene Datei wurde auf diesem Rechner verändert.")
+                End If
+                Return lock
             Catch
-                File.Move(oldPath, exe)     ' zurückrollen
+                lock?.Dispose()
+                If moved Then File.Move(oldPath, exe, overwrite:=True)     ' zurückrollen
                 TryDelete(newPath)
                 Throw
             End Try
-
-            Try
-                Process.Start(New ProcessStartInfo(exe) With {.UseShellExecute = True})
-            Catch
-                Return False
-            End Try
-            Return True
         End Function
 
         ''' <summary>Räumt Reste eines früheren Updates weg (beim Start aufrufen).</summary>
