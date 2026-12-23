@@ -29,6 +29,8 @@ Die fertige `NeuroSim.exe` gibt es unter [Releases](https://github.com/soetbaer/
 
 Weil die EXE nicht signiert ist, zeigt Windows beim ersten Start eventuell den Hinweis „Der Computer wurde durch Windows geschützt“. Über **Weitere Informationen → Trotzdem ausführen** lässt sie sich starten.
 
+Laden Sie NeuroSim nur von der [Release-Seite](https://github.com/soetbaer/EEGSimulator/releases) oder der Projektseite. Wer die Datei prüfen möchte, vergleicht in PowerShell die Ausgabe von `Get-FileHash NeuroSim.exe` mit dem Wert in `NeuroSim.exe.sha256` beim Release. Bei Versionen nach 1.0.4 bestätigt außerdem `gh attestation verify NeuroSim.exe --repo soetbaer/EEGSimulator` (GitHub CLI) die Herkunft.
+
 ## Bedienung
 
 - Beim Start zeigt NeuroSim eine **Startseite** mit drei Karten nebeneinander (EEG, Neurographie, Evozierte Potentiale). Darunter stehen immer sichtbar die Schalter für die Update-Suche und die Startseite. Dort wählt man zwischen den Lektionen und „Freier Simulator“. Über **Startseite** in der Kopfzeile kommt man jederzeit zurück; solange das Programm läuft, geht es mit „Weiter mit Lektion …“ an derselben Stelle weiter. Ist der Schalter „Startseite beim Start anzeigen“ aus, öffnet NeuroSim künftig direkt Lektion 1. Wieder einschalten lässt sich die Startseite im Info-Dialog (`F1`).
@@ -70,7 +72,7 @@ Weil die EXE nicht signiert ist, zeigt Windows beim ersten Start eventuell den H
 
 - Die Schaltfläche **Info** (oder `F1`) zeigt Entwickler, Quellen, Haftungsausschluss und Lizenz.
 - **Updates:** Ob NeuroSim beim Start nach neuen Versionen sucht, stellt man auf der Startseite ein (Standard: aus). Ohne Zustimmung wird nichts abgefragt. Mit Zustimmung fragt NeuroSim höchstens einmal am Tag die neueste Versionsnummer bei GitHub ab. Gibt es eine neue Version, lädt es zusätzlich deren Versionshinweise und Prüfsumme von GitHub und bietet sie zum Installieren an. Die Auswahl lässt sich im Info-Dialog ändern; dort gibt es auch „Jetzt nach Updates suchen“. Übertragen werden keine Nutzungsdaten; GitHub sieht technisch bedingt die IP-Adresse.
-- Beim Aktualisieren lädt NeuroSim die `NeuroSim.exe` aus dem Release, prüft sie (Größe, Dateityp und, falls dem Release eine `NeuroSim.exe.sha256` beiliegt, die SHA-256-Prüfsumme) und ersetzt sich selbst. Liegt die EXE in einem schreibgeschützten Ordner, verweist der Dialog auf die Release-Seite.
+- Beim Aktualisieren lädt NeuroSim die `NeuroSim.exe` aus dem Release, prüft sie (Größe, Dateityp und die SHA-256-Prüfsumme aus `NeuroSim.exe.sha256`) und ersetzt sich selbst. Fehlt die Prüfsumme oder stimmt sie nicht, wird nichts installiert. Liegt die EXE in einem schreibgeschützten Ordner, verweist der Dialog auf die Release-Seite.
 - **Für Administratoren:** Die Update-Funktion (Suche und Selbst-Update) lässt sich ganz abschalten, entweder durch eine leere Datei `NeuroSim.noupdate` im Ordner der EXE oder durch den Registry-Wert `DisableUpdate` = `1` unter `HKEY_LOCAL_MACHINE\Software\Policies\NeuroSim`. Der Info-Dialog zeigt dann „vom Administrator abgeschaltet“.
 
 ## Bauen und Starten
@@ -131,7 +133,9 @@ Bei jedem Push baut GitHub Actions (`.github/workflows/ci.yml`) die Anwendung un
 3. Beides auf `main` bringen.
 4. Auf GitHub unter **Actions → Release veröffentlichen → Run workflow** (Branch `main`) starten. Der Lauf baut und testet die Anwendung und legt das Release mit dem Tag `X.Y.Z` sowie `NeuroSim.exe` und `NeuroSim.exe.sha256` an. Gibt es die Version schon, bricht er ab, außer `replace` ist angehakt.
 
-Die Update-Funktion liest die Tag-Nummer des neuesten Releases, vergleicht sie mit der Programmversion und lädt `NeuroSim.exe` aus diesem Release. Die Datei `NeuroSim.exe.sha256` ist freiwillig; liegt sie bei, wird die Prüfsumme der heruntergeladenen EXE damit verglichen.
+Die Update-Funktion liest die Tag-Nummer des neuesten Releases, vergleicht sie mit der Programmversion und lädt `NeuroSim.exe` aus diesem Release. Die Datei `NeuroSim.exe.sha256` ist Pflicht: Ohne sie oder bei abweichender Prüfsumme installiert die Update-Funktion nichts. Der Lauf legt sie selbst an.
+
+Zusätzlich hinterlegt der Lauf für die EXE einen Herkunftsnachweis (Attestation) bei GitHub. Er belegt, dass die Datei in diesem Repository gebaut wurde.
 
 ## NeuroSim unterstützen
 

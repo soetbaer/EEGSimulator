@@ -241,6 +241,8 @@ Namespace UI
         Inherits Form
 
         Private ReadOnly _info As UpdateInfo
+        ' Schließen des Dialogs bricht einen laufenden Download ab
+        Private ReadOnly _cancel As New Threading.CancellationTokenSource()
         Private ReadOnly _btnInstall As FlatButton = FlatButton.Primary("Jetzt aktualisieren")
         Private ReadOnly _btnPage As FlatButton = FlatButton.Secondary("Release-Seite öffnen")
         Private ReadOnly _btnLater As FlatButton = FlatButton.Secondary("Später")
@@ -365,6 +367,11 @@ Namespace UI
             box.AppendText(text)
         End Sub
 
+        Protected Overrides Sub OnFormClosing(e As FormClosingEventArgs)
+            MyBase.OnFormClosing(e)
+            If Not e.Cancel Then _cancel.Cancel()
+        End Sub
+
         Private Async Sub OnInstall(sender As Object, e As EventArgs)
             _btnInstall.Enabled = False
             _btnLater.Enabled = False
@@ -373,7 +380,7 @@ Namespace UI
             _lblState.Text = "Neue Version wird heruntergeladen …"
             Try
                 Dim progress As New Progress(Of Double)(Sub(p) _bar.Value = CInt(Math.Max(0, Math.Min(1, p)) * 100))
-                Dim started = Await Updater.DownloadAndInstallAsync(_info, progress)
+                Dim started = Await Updater.DownloadAndInstallAsync(_info, progress, _cancel.Token)
                 If started Then
                     ' Die neue Version läuft bereits – diese Instanz beenden
                     Application.Exit()
@@ -383,7 +390,16 @@ Namespace UI
                     _lblState.Text = "Die neue Version ist installiert, konnte aber nicht gestartet werden. Bitte NeuroSim schließen und neu starten."
                     _btnLater.Enabled = True
                 End If
+            Catch ex As UpdateVerificationException
+                If _cancel.IsCancellationRequested Then Return
+                ' Hier nicht zum Herunterladen von Hand raten: Die Datei dort wäre dieselbe
+                _bar.Visible = False
+                _lblState.ForeColor = Theme.WarnText
+                _lblState.Text = ex.Message & " Es wurde nichts installiert, Ihre Version bleibt unverändert. Bitte versuchen Sie es später noch einmal."
+                _btnLater.Enabled = True
+                AcceptButton = _btnLater
             Catch ex As Exception
+                If _cancel.IsCancellationRequested Then Return
                 _bar.Visible = False
                 _lblState.ForeColor = Theme.WarnText
                 _lblState.Text = "Das Update konnte nicht installiert werden (" & ex.Message & "). Bitte laden Sie die neue Version von der Release-Seite herunter."
