@@ -48,6 +48,8 @@ Namespace UI
             Controls.Add(_text)
             _buttons.BringToFront()
             AddHandler _buttons.Resize, Sub() FitButtons()
+            AddHandler _text.TextChanged, Sub() FitHeight()
+            AddHandler Resize, Sub() FitHeight()
         End Sub
 
         Public Sub SetPoints(points As ScenePoint(), selected As String)
@@ -64,6 +66,26 @@ Namespace UI
             Dim role = If(point.Sign = "−", "Aktive Elektrode ", If(point.Sign = "+", "Referenz ", ""))
             _text.Text = $"{role}{point.Name}{If(point.Sign = "", "", $" ({point.Sign})")}: {point.Text}"
         End Sub
+
+        ''' <summary>
+        ''' Passt die Höhe dem Text an. Ändert sie sich, während das Fenster gerade neu angeordnet wird, ordnet sich die
+        ''' Karte danach noch einmal: Sonst bliebe das Bild auf den Schaltflächen liegen.
+        ''' </summary>
+        Private Sub FitHeight()
+            Dim h = CInt(34 * DeviceDpi / 96.0F) + FitText(_text)
+            If Height = h Then Return
+            Height = h
+            If IsHandleCreated Then BeginInvoke(Sub() Parent?.PerformLayout())
+        End Sub
+
+        ''' <summary>Zwei Zeilen hoch, in schmalen Fenstern so hoch wie der Text. Gibt die Höhe zurück.</summary>
+        Public Shared Function FitText(label As Label) As Integer
+            Dim sc = label.DeviceDpi / 96.0F
+            Dim needed = label.GetPreferredSize(New Size(Math.Max(1, label.Width), 0)).Height
+            Dim h = Math.Max(CInt(40 * sc), needed)
+            If label.Height <> h Then label.Height = h
+            Return h
+        End Function
 
         Private Sub Rebuild(points As ScenePoint())
             _buttons.SuspendLayout()

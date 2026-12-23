@@ -57,13 +57,38 @@ Namespace UI
             Invalidate()
         End Sub
 
+        ''' <summary>Spaltenkanten: 40, 26 und 34 %. Passt ein Text so nicht hinein, richten sich die Breiten nach dem Inhalt.</summary>
+        Private Function ColumnEdges(left As Single, total As Single, gap As Single) As Single()
+            Dim need = {Headers(0), Headers(1), Headers(2)}.Select(Function(h) WidthOf(h, Theme.FontSmallBold) + gap).ToArray()
+            For Each r In _rows
+                need(0) = Math.Max(need(0), WidthOf(r.Name, Theme.FontSmall) + gap)
+                need(1) = Math.Max(need(1), WidthOf(ValueText(r), Theme.FontSmallBold) + gap)
+                need(2) = Math.Max(need(2), WidthOf(r.Limit, Theme.FontSmall) + gap)
+            Next
+            Dim widths = {total * 0.4F, total * 0.26F, total * 0.34F}
+            If Enumerable.Range(0, 3).Any(Function(i) need(i) > widths(i)) Then
+                Dim spare = total - need.Sum()
+                ' zu wenig Platz für alles: jede Spalte gibt anteilig ab
+                widths = need.Select(Function(n) If(spare >= 0, n + spare / 3, n * total / need.Sum())).ToArray()
+            End If
+            Return {left, left + widths(0), left + widths(0) + widths(1), left + total}
+        End Function
+
+        Private Shared Function WidthOf(text As String, font As Font) As Single
+            Return TextRenderer.MeasureText(text, font, Size.Empty, TextFormatFlags.NoPadding).Width
+        End Function
+
+        Private Shared Function ValueText(r As MeasuredValue) As String
+            Return r.Value & If(r.State = ValueState.Abnormal, "  auffällig", "")
+        End Function
+
         Protected Overrides Sub OnPaint(e As PaintEventArgs)
             Dim g = e.Graphics
             g.Clear(BackColor)
             Dim s = DeviceDpi / 96.0F
             Dim h = RowPixels() * s
             Dim left = 14 * s, total = Width - 2 * left
-            Dim cols = {left, left + total * 0.4F, left + total * 0.66F, left + total}
+            Dim cols = ColumnEdges(left, total, 14 * s)
             Dim y = 6 * s
             Const Flags As TextFormatFlags = TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPadding
             Dim cell = Function(col As Integer) New Rectangle(CInt(cols(col)), CInt(y), CInt(cols(col + 1) - cols(col) - 6 * s), CInt(h))
@@ -78,7 +103,7 @@ Namespace UI
                 End Using
                 Dim bad = (r.State = ValueState.Abnormal)
                 TextRenderer.DrawText(g, r.Name, Theme.FontSmall, cell(0), Theme.TextDark, Flags)
-                TextRenderer.DrawText(g, r.Value & If(bad, "  auffällig", ""), Theme.FontSmallBold, cell(1), If(bad, Theme.WarnText, Theme.TextDark), Flags)
+                TextRenderer.DrawText(g, ValueText(r), Theme.FontSmallBold, cell(1), If(bad, Theme.WarnText, Theme.TextDark), Flags)
                 TextRenderer.DrawText(g, r.Limit, Theme.FontSmall, cell(2), Theme.TextMuted, Flags)
                 y += h
             Next

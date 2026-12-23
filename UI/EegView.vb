@@ -104,7 +104,8 @@ Namespace UI
 
         Public Sub New()
             SetStyle(ControlStyles.AllPaintingInWmPaint Or ControlStyles.OptimizedDoubleBuffer Or
-                     ControlStyles.UserPaint Or ControlStyles.ResizeRedraw, True)
+                     ControlStyles.UserPaint Or ControlStyles.ResizeRedraw Or ControlStyles.Selectable, True)
+            TabStop = True
             BackColor = Theme.Paper
         End Sub
 
@@ -153,6 +154,7 @@ Namespace UI
 
         Protected Overrides Sub OnMouseClick(e As MouseEventArgs)
             MyBase.OnMouseClick(e)
+            Focus()
             Dim row = RowAt(e.Y)
             If row < 0 Then Return
             If IsOnEcgTrace(e.Location) Then
@@ -161,6 +163,37 @@ Namespace UI
             ElseIf e.Button = MouseButtons.Left Then
                 RaiseEvent ChannelClicked(Me, row)
             End If
+        End Sub
+
+        ''' <summary>Pfeil auf und ab wählen den Kanal, sie sollen nicht den Fokus weiterschieben.</summary>
+        Protected Overrides Function IsInputKey(keyData As Keys) As Boolean
+            Return keyData = Keys.Up OrElse keyData = Keys.Down OrElse MyBase.IsInputKey(keyData)
+        End Function
+
+        Protected Overrides Sub OnKeyDown(e As KeyEventArgs)
+            MyBase.OnKeyDown(e)
+            If _filtered Is Nothing OrElse (e.KeyCode <> Keys.Up AndAlso e.KeyCode <> Keys.Down) Then Return
+            Dim row = SelectedChannel + If(e.KeyCode = Keys.Down, 1, -1)
+            If row >= 0 AndAlso row < _filtered.Length Then RaiseEvent ChannelClicked(Me, row)
+            e.Handled = True
+        End Sub
+
+        Protected Overrides Sub OnGotFocus(e As EventArgs)
+            MyBase.OnGotFocus(e) : Invalidate()
+        End Sub
+
+        Protected Overrides Sub OnLostFocus(e As EventArgs)
+            MyBase.OnLostFocus(e) : Invalidate()
+        End Sub
+
+        ''' <summary>Rahmen um den Namen des gewählten Kanals, solange die Kurven den Fokus haben.</summary>
+        Private Sub DrawFocus(g As Graphics, plot As RectangleF)
+            If Not Focused OrElse SelectedChannel < 0 OrElse SelectedChannel >= _filtered.Length Then Return
+            Dim rowH = plot.Height / _filtered.Length
+            Dim r As New RectangleF(3 * Sc, plot.Top + rowH * SelectedChannel + 2 * Sc, plot.Left - 6 * Sc, rowH - 4 * Sc)
+            Using p As New Pen(Theme.Accent, 2 * Sc), path = Theme.RoundRect(r, 4 * Sc)
+                g.DrawPath(p, path)
+            End Using
         End Sub
 
         Protected Overrides Sub OnResize(e As EventArgs)
@@ -258,6 +291,7 @@ Namespace UI
             Next
             Dim oldMode = g.SmoothingMode
             g.SmoothingMode = SmoothingMode.AntiAlias
+            DrawFocus(g, plot)
             DrawCalibration(g, plot, DeviceDpi / 25.4F)
             DrawLegend(g, plot)
             g.SmoothingMode = oldMode

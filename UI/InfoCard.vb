@@ -76,11 +76,18 @@ Namespace UI
             ResizeRedraw = True
             AutoScroll = True
             BackColor = Theme.Card
+            ' mit der Tastatur erreichbar und verschiebbar
+            SetStyle(ControlStyles.Selectable, True)
+            TabStop = True
+            AccessibleRole = AccessibleRole.Text
         End Sub
 
         Public Sub SetBlocks(blocks As IEnumerable(Of InfoBlock), resetScroll As Boolean)
             Dim pos = AutoScrollPosition
             _blocks = blocks.ToList()
+            ' gezeichneter Text ist für Bildschirmleser sonst nicht vorhanden
+            AccessibleDescription = String.Join(vbLf, _blocks.Where(Function(b) b.Text <> "").
+                                                Select(Function(b) (b.Text & " " & b.ValueText).Replace("**", "").Trim()))
             UpdateExtent()
             If resetScroll Then
                 AutoScrollPosition = New Point(0, 0)
@@ -109,6 +116,43 @@ Namespace UI
             Invalidate()
         End Sub
 
+        Protected Overrides Function IsInputKey(keyData As Keys) As Boolean
+            Select Case keyData
+                Case Keys.Up, Keys.Down, Keys.PageUp, Keys.PageDown, Keys.Home, Keys.End : Return True
+            End Select
+            Return MyBase.IsInputKey(keyData)
+        End Function
+
+        Protected Overrides Sub OnKeyDown(e As KeyEventArgs)
+            MyBase.OnKeyDown(e)
+            Dim y = -AutoScrollPosition.Y, line = CInt(40 * DeviceDpi / 96.0F)
+            Select Case e.KeyCode
+                Case Keys.Up : y -= line
+                Case Keys.Down : y += line
+                Case Keys.PageUp : y -= Height - line
+                Case Keys.PageDown : y += Height - line
+                Case Keys.Home : y = 0
+                Case Keys.End : y = AutoScrollMinSize.Height
+                Case Else : Return
+            End Select
+            AutoScrollPosition = New Point(0, Math.Max(0, y))
+            e.Handled = True
+            Invalidate()
+        End Sub
+
+        Protected Overrides Sub OnMouseDown(e As MouseEventArgs)
+            MyBase.OnMouseDown(e)
+            Focus()
+        End Sub
+
+        Protected Overrides Sub OnGotFocus(e As EventArgs)
+            MyBase.OnGotFocus(e) : Invalidate()
+        End Sub
+
+        Protected Overrides Sub OnLostFocus(e As EventArgs)
+            MyBase.OnLostFocus(e) : Invalidate()
+        End Sub
+
         Protected Overrides Sub OnScroll(se As ScrollEventArgs)
             MyBase.OnScroll(se)
             Invalidate()
@@ -123,6 +167,12 @@ Namespace UI
             MyBase.OnPaint(e)
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
             LayoutBlocks(e.Graphics, True)
+            If Focused AndAlso ShowFocusCues Then
+                Dim sc = DeviceDpi / 96.0F
+                Using p As New Pen(Theme.Accent, 2 * sc), path = Theme.RoundRect(New RectangleF(4 * sc, 4 * sc, ClientSize.Width - 8 * sc, ClientSize.Height - 8 * sc), 6 * sc)
+                    e.Graphics.DrawPath(p, path)
+                End Using
+            End If
         End Sub
 
         Private Shared ReadOnly BoldFonts As New Dictionary(Of Font, Font)

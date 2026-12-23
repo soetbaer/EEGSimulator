@@ -26,11 +26,11 @@ Namespace UI
             _name.Text = name
             _name.Font = Theme.FontBold
             _name.ForeColor = Theme.TextDark
-            _name.SetBounds(0, 0, 170, 22)
+            _name.SetBounds(0, 0, 200, 22)
             _value.Font = Theme.FontBold
             _value.ForeColor = Theme.AccentDark
             _value.TextAlign = ContentAlignment.TopRight
-            _value.SetBounds(170, 0, Width - 170, 22)
+            _value.SetBounds(200, 0, Width - 200, 22)
             _track.AutoSize = False
             _track.SetRange(minimum, maximum)
             _track.TickStyle = TickStyle.None

@@ -18,9 +18,19 @@ Namespace UI
         Private ReadOnly _areaButtons As New List(Of FlatButton)
         Private ReadOnly _header As Panel
         Private ReadOnly _start As StartPage
-        Private ReadOnly _btnHome As FlatButton = HeaderButton("Startseite", 112)
+        Private ReadOnly _btnHome As FlatButton = HeaderButton("Startseite", 108)
         Private ReadOnly _tips As New ToolTip() With {.AutoPopDelay = 15000, .InitialDelay = 400}
+        Private ReadOnly _btnLessons As FlatButton = HeaderButton("Erklärung", 100)
+        Private ReadOnly _btnControls As FlatButton = HeaderButton("Regler", 80)
         Private _current As AreaPage
+
+        ' ---------- Seitenleisten ----------
+        ''' <summary>Unter dieser Breite (bei 100 %) bleibt neben den Kurven nur Platz für eine Leiste.</summary>
+        Private Const CompactWidth As Integer = 1240
+        Private _wideLessons As Boolean = True
+        Private _wideControls As Boolean = True
+        ''' <summary>Im schmalen Fenster offene Leiste: 0 = Erklärung, 1 = Regler, −1 = keine.</summary>
+        Private _compactPane As Integer = 0
 
         Public Sub New()
             SuspendLayout()
@@ -32,7 +42,7 @@ Namespace UI
             Font = Theme.FontBase
             BackColor = Theme.AppBack
             Size = New Size(1500, 920)
-            MinimumSize = New Size(1180, 660)
+            MinimumSize = New Size(960, 540)
             StartPosition = FormStartPosition.CenterScreen
             WindowState = FormWindowState.Maximized
             KeyPreview = True
@@ -61,15 +71,15 @@ Namespace UI
             Dim header As New Panel With {.Dock = DockStyle.Top, .Height = 64, .BackColor = Theme.HeaderBack}
 
             Dim nav As New FlowLayoutPanel With {.Dock = DockStyle.Left, .FlowDirection = FlowDirection.LeftToRight, .WrapContents = False,
-                                                 .AutoSize = True, .Padding = New Padding(14, 0, 0, 0), .BackColor = Theme.HeaderBack}
+                                                 .AutoSize = True, .Padding = New Padding(10, 0, 0, 0), .BackColor = Theme.HeaderBack}
             nav.Controls.Add(New LogoMark With {.Size = New Size(44, 64), .Margin = New Padding(0)})
             nav.Controls.Add(New Label With {.Text = AppInfo.Name, .Font = Theme.FontAppTitle, .ForeColor = Theme.HeaderText, .AutoSize = True,
-                                             .Margin = New Padding(4, 16, 28, 0)})
+                                             .Margin = New Padding(4, 16, 8, 0)})
             AddHandler _btnHome.Click, Sub() ShowStartPage()
             nav.Controls.Add(_btnHome)
             For Each area In _areas
                 Dim target = area
-                Dim b = HeaderButton(area.Title, Math.Max(96, 40 + 9 * area.Title.Length))
+                Dim b = HeaderButton(area.Title, Math.Max(76, 40 + 7 * area.Title.Length))
                 b.AccessibleRole = AccessibleRole.PageTab
                 AddHandler b.Click, Sub() SwitchTo(target)
                 _areaButtons.Add(b)
@@ -82,7 +92,11 @@ Namespace UI
             btnInfo.AccessibleName = "Info über NeuroSim: Quellen, Haftungsausschluss, Lizenz, Updates"
             _tips.SetToolTip(btnInfo, "Über NeuroSim: Entwickler, Quellen, Haftungsausschluss, Lizenz und Updates (F1)")
             AddHandler btnInfo.Click, Sub() ShowInfo()
-            side.Controls.Add(btnInfo)
+            _tips.SetToolTip(_btnLessons, "Leiste links ein- oder ausblenden (Strg+L)")
+            _tips.SetToolTip(_btnControls, "Leiste rechts ein- oder ausblenden (Strg+R)")
+            AddHandler _btnLessons.Click, Sub() TogglePane(0)
+            AddHandler _btnControls.Click, Sub() TogglePane(1)
+            side.Controls.AddRange({_btnLessons, _btnControls, btnInfo})
 
             header.Controls.Add(nav)
             header.Controls.Add(side)
@@ -90,7 +104,7 @@ Namespace UI
         End Function
 
         Private Shared Function HeaderButton(text As String, width As Integer) As FlatButton
-            Dim b As New FlatButton With {.Text = text, .Font = Theme.FontBold, .Size = New Size(width, 38), .Margin = New Padding(0, 13, 6, 0)}
+            Dim b As New FlatButton With {.Text = text, .Font = Theme.FontBold, .Size = New Size(width, 38), .Margin = New Padding(0, 13, 2, 0)}
             b.SetColors(Theme.HeaderBack, Theme.HeaderText)
             Return b
         End Function
@@ -114,11 +128,69 @@ Namespace UI
             Next
         End Sub
 
+        Private Function IsCompact() As Boolean
+            Return ClientSize.Width < CompactWidth * DeviceDpi / 96.0F
+        End Function
+
+        Private Function PaneVisible(pane As Integer) As Boolean
+            If IsCompact() Then Return _compactPane = pane
+            Return If(pane = 0, _wideLessons, _wideControls)
+        End Function
+
+        Private Sub TogglePane(pane As Integer)
+            Dim show = Not PaneVisible(pane)
+            If IsCompact() Then
+                _compactPane = If(show, pane, -1)
+            ElseIf pane = 0 Then
+                _wideLessons = show
+            Else
+                _wideControls = show
+            End If
+            ApplyPanes()
+        End Sub
+
+        ''' <summary>Überträgt den Zustand der Leisten auf alle Bereiche und die beiden Schaltflächen.</summary>
+        Private Sub ApplyPanes()
+            Dim lessons = PaneVisible(0), controls = PaneVisible(1)
+            SuspendLayout()
+            For Each area In _areas
+                area.ShowPanes(lessons, controls)
+            Next
+            For Each item In {(_btnLessons, lessons), (_btnControls, controls)}
+                item.Item1.SetColors(If(item.Item2, Theme.Blend(Theme.HeaderBack, Color.White, 0.18), Theme.HeaderBack), Theme.HeaderText)
+                item.Item1.AccessibleDescription = If(item.Item2, "eingeblendet", "ausgeblendet")
+            Next
+            ResumeLayout()
+        End Sub
+
+        Protected Overrides Sub OnResize(e As EventArgs)
+            MyBase.OnResize(e)
+            If _start IsNot Nothing AndAlso WindowState <> FormWindowState.Minimized Then ApplyPanes()
+        End Sub
+
+        ''' <summary>Auf kleinen oder stark vergrößerten Bildschirmen darf die Mindestgröße nicht über den Rand reichen.</summary>
+        Private Sub FitMinimumSize()
+            Dim room = Screen.FromControl(Me).WorkingArea.Size
+            MinimumSize = New Size(Math.Min(MinimumSize.Width, room.Width), Math.Min(MinimumSize.Height, room.Height))
+        End Sub
+
+        Protected Overrides Sub OnLoad(e As EventArgs)
+            MyBase.OnLoad(e)
+            FitMinimumSize()
+            ApplyPanes()
+        End Sub
+
+        Protected Overrides Sub OnDpiChanged(e As DpiChangedEventArgs)
+            MyBase.OnDpiChanged(e)
+            FitMinimumSize()
+        End Sub
+
         ''' <summary>Wechsel über die Kopfzeile: Der Bereich zeigt sich so, wie er verlassen wurde.</summary>
         Private Sub SwitchTo(area As AreaPage)
             Dim fromStart = _start.Visible
             ShowArea(area)
             _start.Visible = False
+            ShowPaneButtons(True)
             If fromStart Then CheckForUpdatesOnStart()
         End Sub
 
@@ -130,6 +202,7 @@ Namespace UI
             ' verdeckte Bedienelemente sollen mit der Tabulatortaste nicht erreichbar sein
             _current.Visible = False
             MarkHeader(_btnHome)
+            ShowPaneButtons(False)
             If IsHandleCreated Then _start.FocusDefault()
         End Sub
 
@@ -138,7 +211,18 @@ Namespace UI
             ShowArea(area)
             area.Open(lessonMode)
             _start.Visible = False
+            ' Wer Lektionen wählt, braucht die Erklärung; im freien Simulator zuerst die Regler
+            If lessonMode Then _wideLessons = True Else _wideControls = True
+            _compactPane = If(lessonMode, 0, 1)
+            ApplyPanes()
+            ShowPaneButtons(True)
             CheckForUpdatesOnStart()
+        End Sub
+
+        ''' <summary>Auf der Startseite gibt es keine Leisten.</summary>
+        Private Sub ShowPaneButtons(visible As Boolean)
+            _btnLessons.Visible = visible
+            _btnControls.Visible = visible
         End Sub
 
         Private Sub ShowInfo()
@@ -179,6 +263,10 @@ Namespace UI
         Protected Overrides Function ProcessCmdKey(ByRef msg As Message, keyData As Keys) As Boolean
             If keyData = Keys.F1 Then
                 ShowInfo()
+                Return True
+            End If
+            If Not _start.Visible AndAlso (keyData = (Keys.Control Or Keys.L) OrElse keyData = (Keys.Control Or Keys.R)) Then
+                TogglePane(If(keyData = (Keys.Control Or Keys.L), 0, 1))
                 Return True
             End If
             ' Auf der Startseite wirken die Tastenkürzel der Bereiche nicht

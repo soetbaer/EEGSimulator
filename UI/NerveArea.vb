@@ -39,6 +39,11 @@ Namespace UI
         Private ReadOnly _fwaves As New FWaveView()
         Private ReadOnly _values As New ValuesView()
         Private _valueCard As Panel
+        Private _schemaCard As Panel
+        Private _center As Panel
+        Private _frame As Panel
+        ''' <summary>Kleinste Höhe der Kurven bei 100 %.</summary>
+        Private Const MinCurveHeight As Integer = 160
 
         Private ReadOnly _cmbNerve As New ComboBox()
         Private ReadOnly _study As New SegmentBar({"Motorisch", "Sensibel", "F-Welle"}, AccessibleRole.RadioButton, subtle:=True)
@@ -136,7 +141,9 @@ Namespace UI
         ' =====================================================================
 
         Private Function BuildCenter() As Control
-            Dim center As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(14, 12, 14, 14), .BackColor = Theme.AppBack}
+            _center = New Panel With {.Dock = DockStyle.Top, .Padding = New Padding(14, 12, 14, 14), .BackColor = Theme.AppBack}
+            _frame = New Panel With {.Dock = DockStyle.Fill, .BackColor = Theme.AppBack, .AutoScroll = True}
+            Dim center = _center
 
             ' ---- Schema mit den Punkten ----
             Dim schemaInner As New Panel With {.Dock = DockStyle.Fill, .BackColor = Theme.Card, .Padding = New Padding(14, 8, 14, 6)}
@@ -154,11 +161,13 @@ Namespace UI
             _pointText.Font = Theme.FontSmall
             _pointText.ForeColor = Theme.TextDark
             _pointText.Padding = New Padding(0, 4, 0, 0)
+            AddHandler _pointText.TextChanged, Sub() PointBar.FitText(_pointText)
+            AddHandler _pointText.Resize, Sub() PointBar.FitText(_pointText)
             schemaInner.Controls.Add(_schema)
             schemaInner.Controls.Add(_points)
             schemaInner.Controls.Add(_pointText)
             _schema.BringToFront()
-            Dim schemaCard = Card(schemaInner, DockStyle.Top)
+            _schemaCard = Card(schemaInner, DockStyle.Top)
 
             ' ---- Kurven ----
             _curves.Dock = DockStyle.Fill
@@ -187,18 +196,36 @@ Namespace UI
 
             center.Controls.Add(curveCard)
             center.Controls.Add(New Panel With {.Dock = DockStyle.Top, .Height = 12, .BackColor = Theme.AppBack})
-            center.Controls.Add(schemaCard)
+            center.Controls.Add(_schemaCard)
             center.Controls.Add(New Panel With {.Dock = DockStyle.Bottom, .Height = 12, .BackColor = Theme.AppBack})
             center.Controls.Add(_valueCard)
             curveCard.BringToFront()
 
-            ' Das Schema gibt bei niedrigem Fenster Höhe an die Kurven ab
-            AddHandler center.Resize, Sub()
-                                          Dim sc = DeviceDpi / 96.0F
-                                          schemaCard.Height = CInt(Math.Max(208 * sc, Math.Min(340 * sc, center.Height * 0.35F)))
-                                      End Sub
-            Return center
+            AddHandler _frame.Resize, Sub() FitHeights()
+            _frame.Controls.Add(center)
+            Return _frame
         End Function
+
+        ''' <summary>
+        ''' Teilt die Höhe auf Schema, Kurven und Messwerte auf. In niedrigen Fenstern rückt die Tabelle zusammen,
+        ''' reicht der Platz auch dann nicht, lässt sich die Mitte verschieben.
+        ''' </summary>
+        ''' <remarks>
+        ''' Muss bei jeder Größenänderung neu rechnen: Beim Start vergrößert Windows bei 125 oder 150 % auch Höhen,
+        ''' die schon passend gesetzt waren. Die Tabelle verdeckte dadurch die Kurven.
+        ''' </remarks>
+        Private Sub FitHeights()
+            If _frame Is Nothing Then Return
+            Dim sc = DeviceDpi / 96.0F, room = _frame.Height
+            _values.Compact = room < 600 * sc
+            Dim table = CInt(_values.HeightFor(_values.RowCount) * sc)
+            Dim schema = CInt(Math.Max(208 * sc, Math.Min(340 * sc, room * 0.35F)))
+            _center.Height = Math.Max(room, schema + table + CInt((MinCurveHeight + 24) * sc) + _center.Padding.Vertical)
+            _schemaCard.Height = schema
+            _valueCard.Height = table
+            _points.Height = CInt(34 * sc)
+            PointBar.FitText(_pointText)
+        End Sub
 
         Private Shared Function Card(content As Control, dock As DockStyle) As Panel
             Dim c As New Panel With {.Dock = dock, .Padding = New Padding(1), .BackColor = Theme.Border}
@@ -602,8 +629,7 @@ Namespace UI
             If _result.F Is Nothing Then _curves.SetData(_settings, _result) Else _fwaves.SetData(_settings, _result)
             Dim rows = NerveReport.Rows(_settings, _result)
             _values.SetRows(rows)
-            Dim h = CInt(_values.HeightFor(rows.Count) * DeviceDpi / 96.0F)
-            If _valueCard.Height <> h Then _valueCard.Height = h
+            FitHeights()
             UpdateInfo(resetScroll:=False)
         End Sub
 
