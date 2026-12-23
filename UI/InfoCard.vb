@@ -85,6 +85,9 @@ Namespace UI
         Public Sub SetBlocks(blocks As IEnumerable(Of InfoBlock), resetScroll As Boolean)
             Dim pos = AutoScrollPosition
             _blocks = blocks.ToList()
+            For Each b In _blocks
+                b.Text = KeepUnits(b.Text)
+            Next
             ' gezeichneter Text ist für Bildschirmleser sonst nicht vorhanden
             AccessibleDescription = String.Join(vbLf, _blocks.Where(Function(b) b.Text <> "").
                                                 Select(Function(b) (b.Text & " " & b.ValueText).Replace("**", "").Trim()))
@@ -96,6 +99,13 @@ Namespace UI
             End If
             Invalidate()
         End Sub
+
+        ''' <summary>Zahl und Einheit bleiben in derselben Zeile, z. B. »34 °C«.</summary>
+        Public Shared Function KeepUnits(text As String) As String
+            Return UnitGap.Replace(text, ChrW(160))
+        End Function
+
+        Private Shared ReadOnly UnitGap As New System.Text.RegularExpressions.Regex("(?<=\d) (?=(°C|%|ms|s|Hz|kHz|kΩ|µV|mV|mA|cm|mm|m/s|dB|µV/mm)(?![\p{L}\d]))")
 
         Private Sub UpdateExtent()
             If Not IsHandleCreated Then Return

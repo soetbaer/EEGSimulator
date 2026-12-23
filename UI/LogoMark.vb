@@ -22,6 +22,7 @@ Namespace UI
         Public Sub New()
             SetStyle(ControlStyles.AllPaintingInWmPaint Or ControlStyles.OptimizedDoubleBuffer Or ControlStyles.UserPaint Or ControlStyles.ResizeRedraw, True)
             BackColor = Theme.HeaderBack
+            TabStop = False
         End Sub
 
         Protected Overrides Sub OnPaint(e As PaintEventArgs)

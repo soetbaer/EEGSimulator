@@ -25,6 +25,7 @@ Namespace UI
                      ControlStyles.UserPaint Or ControlStyles.ResizeRedraw, True)
             BackColor = Theme.Card
             Size = New Size(272, 300)
+            TabStop = False
         End Sub
 
         Public Property Montage As Montage

@@ -33,6 +33,7 @@ Namespace UI
             SetStyle(ControlStyles.AllPaintingInWmPaint Or ControlStyles.OptimizedDoubleBuffer Or
                      ControlStyles.UserPaint Or ControlStyles.ResizeRedraw, True)
             BackColor = Theme.Card
+            TabStop = False
         End Sub
 
         Public Sub SetData(edges As Double(), rawBars As Double(), filtBars As Double(), response As Func(Of Double, Double))

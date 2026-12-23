@@ -138,7 +138,6 @@ Namespace UI
             ControlPane.AddHint(flow, "Misst gesunde Personen mit den jetzigen Einstellungen von Raum, Monitor und Gerät.")
             ControlPane.SetupCombo(_cmbGroup, Groups.Select(Function(n) $"{n} gesunde Personen"))
             _cmbGroup.AccessibleName = "Größe der Gruppe"
-            _cmbGroup.SelectedIndex = 1
             flow.Controls.Add(_cmbGroup)
             flow.Controls.Add(_btnNorm)
             flow.Controls.Add(_btnBook)
@@ -185,6 +184,7 @@ Namespace UI
             _cmbWindow.SelectedIndex = Array.IndexOf(Windows, Settings.WindowMs)
             _cmbGain.SelectedIndex = Array.IndexOf(Gains, Settings.Gain)
             _cmbFinding.SelectedIndex = CInt(Settings.Finding)
+            _cmbGroup.SelectedIndex = Array.IndexOf(Groups, 20)
         End Sub
 
         ' =====================================================================

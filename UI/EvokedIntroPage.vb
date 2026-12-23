@@ -41,7 +41,7 @@ Namespace UI
 
             Dim device = Options.Page(Lesson.TabDevice)
             ControlPane.AddSection(device, "Mitteln")
-            ControlPane.AddLabel(device, "Mittelungen je Durchgang", "wie viele Antworten übereinandergelegt werden")
+            ControlPane.AddLabel(device, "Mittelungen je Durchgang", "Zahl der übereinandergelegten Antworten")
             AddCombo(device, _cmbAverages, "Mittelungen je Durchgang", AverageOptions.Select(Function(n) If(n = 1, "1 Reiz, nicht gemittelt", $"{n} Reize")), Sub(i) Settings.Averages = AverageOptions(i))
             ControlPane.AddSection(device, "Reizfrequenz")
             AddToggle(device, _tglLocked, "Glatte Zahl, z. B. 5 je Sekunde", Sub(v) Settings.LockedToMains = v)
