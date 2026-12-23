@@ -206,7 +206,7 @@ Namespace Training
             L.Add(Make(ChapterFWave, "Was ist die F-Welle?", Lesson.TabLead, "1", GoodF(NerveId.Median),
                 InfoBlock.Para("Ein Reiz am Handgelenk läuft in beide Richtungen. Nach unten zum Muskel: Das gibt die **M-Antwort**. Und nach oben zum Rückenmark. Dort antworten einige wenige Nervenzellen und schicken die Erregung zurück. Kurz darauf zuckt der Muskel ein zweites Mal, ganz schwach. Das ist die **F-Welle**."),
                 InfoBlock.Bullet("Sie ist klein: höchstens 5 bis 10 % der M-Antwort (DGKN)."),
-                InfoBlock.Bullet("Sie kommt spät: am Arm nach rund 25 bis 30 ms, am Bein nach rund 45 bis 55 ms."),
+                InfoBlock.Bullet("Sie kommt spät: am Arm im Mittel nach rund 27 ms, am Bein je nach Körpergröße nach rund 43 bis 50 ms (Baum)."),
                 InfoBlock.Bullet("Sie wechselt: Bei jedem Reiz antworten andere Zellen. Latenz und Form ändern sich, manchmal bleibt sie aus."),
                 InfoBlock.Tip("Die F-Welle ist kein Reflex, sie braucht nur motorische Fasern. Sie prüft den **ganzen Weg** bis zum Rückenmark, auch den Teil nahe der Wurzel, den man mit den üblichen Reizorten nicht erreicht."),
                 InfoBlock.Para("In der Mitte stehen alle zehn Reize untereinander. Links der Trennlinie sehen Sie die M-Antworten, rechts zehnmal größer die F-Wellen."),
@@ -292,7 +292,7 @@ Namespace Training
                 InfoBlock.Para("Beim **Guillain-Barré-Syndrom (GBS)** entzünden sich die Nerven oft zuerst nahe der Wurzel. Dort liegt kein Reizort. Die übliche Messung an Arm und Bein kann in den ersten Tagen normal sein."),
                 InfoBlock.Bullet("M-Antwort und DML sind normal."),
                 InfoBlock.Bullet("Die F-Wellen kommen **zu spät** (Leitung verlangsamt) oder **zu selten** (Leitungsblock)."),
-                InfoBlock.Tip("Bei Verdacht auf ein GBS gehören F-Welle und A-Welle deshalb zur Untersuchung dazu (DGKN)."),
+                InfoBlock.Tip("Bei Verdacht auf ein GBS gehören F-Welle und A-Welle deshalb zur Untersuchung dazu (DGKN, bei Kindern ausdrücklich genannt)."),
                 InfoBlock.Warning("Beim Bandscheibenvorfall mit Druck auf eine einzelne Wurzel hilft die F-Welle nicht weiter (DGKN). Der Muskel wird aus mehreren Wurzeln versorgt, die gesunden liefern weiter normale F-Wellen."),
                 InfoBlock.TryIt("Wechseln Sie im Reiter »Ableitung« auf »Motorisch«: Alle Werte sind normal. Vergleichen Sie danach die F-Wellen mit »Geschädigte Markscheiden«.")))
 

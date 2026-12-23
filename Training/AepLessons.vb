@@ -27,17 +27,17 @@ Namespace Training
             add(C1, "Was sind AEP?", Lesson.TabLead, "K", Preset(), {
                 InfoBlock.Para("**AEP** heißt akustisch evozierte Potentiale. Ein Ohr hört kurze Klicks. Elektroden am Kopf zeichnen auf, wie das Signal durch Hörnerv und Hirnstamm läuft."),
                 InfoBlock.Bullet("Alles geschieht in den ersten **10 Millisekunden**."),
-                InfoBlock.Bullet("Die Antwort ist kleiner als **ein halbes Mikrovolt**. Darum braucht es rund 2000 Klicks je Ohr."),
+                InfoBlock.Bullet("Die Antwort ist kleiner als **1 Mikrovolt**. Darum braucht es rund 2000 Klicks je Ohr."),
                 InfoBlock.Bullet("Die Person muss nichts tun. Es geht auch im Schlaf und im Koma."),
                 InfoBlock.Para("Diese frühen Antworten heißen auch **FAEP** oder **BERA**. Spätere Antworten aus der Hirnrinde gibt es ebenfalls, sie spielen hier keine Rolle."),
                 InfoBlock.Tip("Bei den AEP zeigt **positiv nach oben**. Das ist die Ausnahme unter den evozierten Potentialen."),
                 InfoBlock.TryIt("Klicken Sie im Bild auf die Punkte I, III und V und folgen Sie dem Weg vom Ohr zum Mittelhirn.")})
             add(C1, "Fünf Wellen, fünf Stationen", Lesson.TabLead, "I", Preset(Sub(s) s.ShowAllWaves = True), {
                 InfoBlock.Para("Man zählt die Gipfel mit römischen Zahlen. Jede Welle steht für eine Station der Hörbahn:"),
-                InfoBlock.Bullet("**I:** Hörnerv nahe der Schnecke, um 1,7 ms"),
+                InfoBlock.Bullet("**I:** Hörnerv nahe der Schnecke, um 1,6 ms"),
                 InfoBlock.Bullet("**II:** Eintritt des Hörnervs in den Hirnstamm"),
-                InfoBlock.Bullet("**III:** unterer Teil der Brücke, um 3,9 ms"),
-                InfoBlock.Bullet("**IV und V:** Weg durch die obere Brücke bis zum Mittelhirn, V um 5,7 ms"),
+                InfoBlock.Bullet("**III:** unterer Teil der Brücke, um 3,8 ms"),
+                InfoBlock.Bullet("**IV und V:** Weg durch die obere Brücke bis zum Mittelhirn, V um 5,7 ms (Mittelwerte bei 70 dB, Milnik)"),
                 InfoBlock.Para("Für die Auswertung zählen **I, III und V**. II und IV fehlen auch bei vielen Gesunden."),
                 InfoBlock.Tip("Die Zuordnung ist vereinfacht. An den späteren Wellen sind mehrere Orte beteiligt, und ab der Brücke läuft das Signal auf beiden Seiten."),
                 InfoBlock.TryIt("Schalten Sie rechts »Auch II und IV beschriften« aus und wieder ein.")})
@@ -175,7 +175,7 @@ Namespace Training
                 InfoBlock.Bullet("**IV und V** liegen auf der Gegenseite weiter auseinander."),
                 InfoBlock.Bullet("**Welle III** ist auf der Gegenseite meist kleiner."),
                 InfoBlock.Tip("Gemessen und mit Grenzwerten verglichen wird immer die **Reizseite**."),
-                InfoBlock.TryIt("Vergleichen Sie beide Kurven bei 1,7 ms. Wo ist Welle I?")})
+                InfoBlock.TryIt("Vergleichen Sie beide Kurven bei 1,6 ms. Wo ist Welle I?")})
 
             Const C5 As String = "Befunde erkennen"
             add(C5, "Der Klick kommt zu leise an", Lesson.TabSignal, "K", Preset(Sub(s) s.Finding = AepFinding.Conductive), {

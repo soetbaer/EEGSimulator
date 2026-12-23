@@ -1325,4 +1325,42 @@ Public Class NeuroSimTests
         Next
     End Sub
 
+    ' ---------- Belege der Inhalte ----------
+
+    <Fact>
+    Public Sub Zitierte_Arbeiten_stehen_im_Quellenverzeichnis()
+        Dim sources = NeuroSim.Services.LegalTexts.Sources
+        For Each work In {"Peltola", "Kasteleijn-Nolst Trenité", "ANS/BSCN", "Nasreddine", "Coull", "Trinka", "First Aid for Seizures", "Rossini", "Ann Rehabil Med 2017", "Weise", "Kordek"}
+            Assert.Contains(work, sources)
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub Fotostimulation_stoppt_bei_jedem_epilepsietypischen_Potential()
+        Dim warnings = LessonCatalog.Create().Where(Function(l) l.Title.StartsWith("Foto")).
+            SelectMany(Function(l) l.Blocks).Where(Function(b) b.Kind = NeuroSim.UI.BlockKind.Warning AndAlso b.Text.Contains("stoppen")).ToList()
+        Assert.Equal(2, warnings.Count)
+        Assert.All(warnings, Sub(b) Assert.Contains("epilepsietypische Potentiale auftreten (DGKN)", b.Text))
+    End Sub
+
+    <Fact>
+    Public Sub SEP_ab_32_Grad_kein_technischer_Fehler_und_gesund()
+        For Each limb In {SepLimb.Arm, SepLimb.Leg}
+            Dim v = Sep(limb, Sub(s) s.SkinTemperature = 32)
+            Assert.Empty(SepReport.TechnicalProblems(v.S, v.R))
+            Assert.Empty(SepReport.Abnormalities(v.S, v.R))
+            Dim cold = Sep(limb, Sub(s) s.SkinTemperature = 31)
+            Assert.Contains(SepReport.TechnicalProblems(cold.S, cold.R), Function(t) t.Contains("zu kalt"))
+        Next
+    End Sub
+
+    <Fact>
+    Public Sub AEP_Einleitung_zeigt_dieselben_Latenzen_wie_der_AEP_Bereich()
+        Dim intro = EvokedIntroSimulator.PeaksOf(EvokedKind.Auditory)
+        Dim text = String.Join(" ", AepLessons.Create().First(Function(l) l.Title.StartsWith("Fünf Wellen")).Blocks.Select(Function(b) b.Text))
+        For Each peak In intro
+            Assert.Contains($"um {peak.Item2.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("de-DE"))} ms", text)
+        Next
+    End Sub
+
 End Class

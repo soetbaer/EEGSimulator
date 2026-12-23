@@ -40,7 +40,7 @@ Namespace Training
                 InfoBlock.Bullet("**Name:** N oder P für die Richtung, dahinter die ungefähre Zeit in ms. P100 heißt: positiv, nach etwa 100 ms."),
                 InfoBlock.Bullet("**Latenz:** Zeit vom Reiz bis zum Gipfel. Der wichtigste Wert."),
                 InfoBlock.Bullet("**Amplitude:** Höhe, meist von einem Gipfel zum nächsten. Sie schwankt stark, deshalb vor allem rechts und links vergleichen."),
-                InfoBlock.Bullet("**Abstand der Gipfel:** Zeit zwischen zwei Stationen. Er zeigt, wo die Leitung langsam ist, und hängt kaum von Körpergröße oder Temperatur ab."),
+                InfoBlock.Bullet("**Abstand der Gipfel:** Zeit zwischen zwei Stationen. Er zeigt, wo die Leitung langsam ist, und hängt weniger von Körpergröße und Hauttemperatur ab als die Latenz. Eine Auskühlung des ganzen Körpers verlängert auch ihn."),
                 InfoBlock.Tip("Merkhilfe: **Spät** spricht für die Markscheide, **klein** für verlorene Fasern."),
                 InfoBlock.TryIt("Finden Sie in der Kurve N75, P100 und N145. Welche zeigen nach oben?")})
 
@@ -69,7 +69,7 @@ Namespace Training
                 InfoBlock.Para("**Motorisch evozierte Potentiale** gehen den umgekehrten Weg. Eine Magnetspule reizt das Gehirn, die Antwort misst man am Muskel."),
                 InfoBlock.Bullet("Geprüft wird die **Pyramidenbahn**."),
                 InfoBlock.Bullet("Die Antwort ist mehrere Millivolt groß, tausendmal größer als ein SEP."),
-                InfoBlock.Warning("Wegen des starken Magnetfelds gibt es **Gegenanzeigen**, zum Beispiel Herzschrittmacher, Metall im Kopf und Epilepsie."),
+                InfoBlock.Warning("Wegen des starken Magnetfelds gibt es **Gegenanzeigen**, zum Beispiel Herzschrittmacher und Metall im Kopf. Bei Epilepsie und Schwangerschaft entscheidet die Ärztin oder der Arzt (DGKN)."),
                 InfoBlock.TryIt("Mehr dazu im Abschnitt **MEP**.")})
 
             Const C3 As String = "Worauf ist zu achten?"
@@ -79,7 +79,7 @@ Namespace Training
                 InfoBlock.Bullet("**Fragen:** Beschwerden, Vorerkrankungen, Implantate, Medikamente, Sehhilfe, Gehör"),
                 InfoBlock.Bullet("**Bequem lagern**, Kopf stützen, warmer und ruhiger Raum, vorher zur Toilette"),
                 InfoBlock.Bullet("Schmuck, Creme und Haarspray stören, Handy aus"),
-                InfoBlock.Bullet("**Körpergröße** messen. Beim SEP an Arm und Bein auch die Hauttemperatur, mindestens 34 °C."),
+                InfoBlock.Bullet("**Körpergröße** messen. Beim SEP an Arm und Bein auch die Hauttemperatur: über 32 °C (DGKN), am besten 34 °C (FND)."),
                 InfoBlock.TryIt("Schalten Sie rechts »Muskeln entspannt« ein.")})
             add(C3, "Elektroden und Widerstand", Lesson.TabLead, Preset(EvokedKind.Visual, Sub(s) s.Impedance = 16), {
                 InfoBlock.Para("Bei so kleinen Signalen zählt jede Elektrode."),
