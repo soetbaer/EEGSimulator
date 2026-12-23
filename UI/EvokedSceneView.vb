@@ -101,6 +101,8 @@ Namespace UI
             Dim c As New PointF(sc.Dx + disc.X * sc.Factor, sc.Dy + disc.Y * sc.Factor)
             Dim selected = p.Key = _selected
             Dim r = If(selected, 13.0F, 11.0F) * px * Math.Max(0.82F, Math.Min(1.0F, sc.Factor))
+            ' in niedrigen Fenstern ragte das Zeichen am Punkt oben aus dem Bild
+            If p.Sign <> "" Then c.Y = Math.Max(c.Y, r * 0.85F + 7.5F * px)
             Dim circle As New RectangleF(c.X - r, c.Y - r, 2 * r, 2 * r)
             Using b As New SolidBrush(p.Color), ring As New Pen(If(selected, Theme.TextDark, Color.White), 2 * px)
                 g.FillEllipse(b, circle)

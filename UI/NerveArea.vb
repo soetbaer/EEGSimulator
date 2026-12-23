@@ -168,7 +168,8 @@ Namespace UI
             _pointText.ForeColor = Theme.TextDark
             _pointText.Padding = New Padding(0, 4, 0, 0)
             AddHandler _pointText.TextChanged, Sub() PointBar.FitText(_pointText)
-            AddHandler _pointText.Resize, Sub() PointBar.FitText(_pointText)
+            ' Nicht am Resize des Textes selbst: Das liefe mitten im Andocken, und der Text bliebe an der alten Stelle liegen
+            AddHandler schemaInner.Resize, Sub() PointBar.FitText(_pointText)
             schemaInner.Controls.Add(_schema)
             schemaInner.Controls.Add(_points)
             schemaInner.Controls.Add(_pointText)

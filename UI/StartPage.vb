@@ -66,7 +66,6 @@ Namespace UI
             Controls.Add(_settings)
             ' auch wenn nur eine Bildlaufleiste erscheint und die Fläche dadurch schmaler wird
             AddHandler _page.ClientSizeChanged, Sub() PlaceCards()
-            AddHandler _settings.Resize, Sub() PlaceSettings()
         End Sub
 
         ''' <summary>Setzt den Fokus auf die Lektionen des zuletzt besuchten Bereichs, damit Enter dort weitermacht.</summary>
@@ -165,8 +164,12 @@ Namespace UI
             _placing = False
         End Sub
 
+        ''' <summary>
+        ''' Ordnet die Leiste unten an. Rechnet mit der Breite der ganzen Seite: Die Höhe muss feststehen, bevor die Leiste
+        ''' angedockt wird. Sonst rutscht bei zweizeiligen Hinweisen die letzte Zeile aus dem Fenster.
+        ''' </summary>
         Private Sub PlaceSettings()
-            Dim span = ContentSpan(_settings.ClientSize.Width)
+            Dim span = ContentSpan(ClientSize.Width)
             Dim half = (span.Width - Px(Gap)) \ 2
             Dim indent = Px(ToggleTextIndent)
             Dim y = Px(10)

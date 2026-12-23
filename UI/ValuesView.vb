@@ -67,6 +67,8 @@ Namespace UI
             Next
             Dim widths = {total * 0.4F, total * 0.26F, total * 0.34F}
             If Enumerable.Range(0, 3).Any(Function(i) need(i) > widths(i)) Then
+                ' wird es eng, rücken zuerst die Spalten zusammen
+                If need.Sum() > total Then need = need.Select(Function(n) n - gap / 2).ToArray()
                 Dim spare = total - need.Sum()
                 ' zu wenig Platz für alles: jede Spalte gibt anteilig ab
                 widths = need.Select(Function(n) If(spare >= 0, n + spare / 3, n * total / need.Sum())).ToArray()
